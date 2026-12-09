@@ -1,5 +1,7 @@
 import styles from './footer.module.css';
 import { profile, socials } from '@/content/profile';
+import { getBrusselsYear } from '@/lib/current-year';
+import { CurrentYear } from './current-year';
 import { IndexLabel, TextLink } from './editorial';
 export function Footer() {
   return (
@@ -19,7 +21,9 @@ export function Footer() {
         </div>
       </div>
       <div className={styles.footerBase}>
-        <span>Jimmy Cabuy · Brussels, BE</span>
+        <span>
+          {profile.name} · Brussels, BE · <CurrentYear initialYear={getBrusselsYear()} />
+        </span>
         <nav aria-label="Social links">
           {socials
             .filter((x) => x.label !== 'Email')
