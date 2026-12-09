@@ -6,7 +6,6 @@
   top: 0;
   z-index: 6;
   background: var(--paper);
-  border-block: 1px solid var(--rule);
   min-height: 3.2rem;
   margin-bottom: 1.1rem;
   font-size: clamp(0.74rem, 1.3vw, 0.86rem);
