@@ -7,14 +7,26 @@ import { PointerPreview } from './pointer-preview';
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
   if (project.cover)
     return (
-      <div className={styles.projectCover}>
+      <div
+        className={
+          project.visual === 'brands'
+            ? `${styles.projectCover} ${styles.brandPhoto}`
+            : styles.projectCover
+        }
+      >
         <Media
           image={project.cover}
           alt={project.cover.alt}
           sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
-
           priority={priority}
         />
+        {project.visual === 'brands' && (
+          <ul className={styles.brandTags} aria-label="Expert brands">
+            {project.links.map(({ href, label }) => (
+              <li key={href}>{label}</li>
+            ))}
+          </ul>
+        )}
       </div>
     );
   const field = project.media[0];
@@ -23,29 +35,6 @@ export function ProjectCover({ project, priority = false }: { project: Project; 
       <Media image={field} alt="" sizes="(max-width: 700px) 36vw, 26vw" />
     </div>
   ) : null;
-  if (project.visual === 'brands')
-    return (
-      <div
-        className={`${styles.projectCover} ${styles.wordCover} ${styles.brandsCover}`}
-        role="img"
-        aria-label="Editorial artwork: KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC"
-      >
-        <div className={styles.coverTop}>
-          <span>DECATHLON</span>
-          <span>EXPERT BRANDS</span>
-        </div>
-        {photo}
-        <div className={styles.wordStack} aria-hidden>
-          <span>KIPRUN</span>
-          <span>SIMOND</span>
-          <span>VAN RYSEL</span>
-          <span>SOLOGNAC</span>
-        </div>
-        <div className={styles.coverBottom} aria-hidden>
-          <span>Four specialist brands</span>
-        </div>
-      </div>
-    );
   return (
     <div
       className={`${styles.projectCover} ${styles.wordCover} ${styles.c2cCover}`}

@@ -7,7 +7,6 @@
   gap: var(--masthead-gap);
   border-bottom: 1px solid var(--rule);
 }
-/* Shared by the page header and the dialog so the brand, rule and toggle stay put. */
 .brandLink {
   display: inline-flex;
   align-items: center;

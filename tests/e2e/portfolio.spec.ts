@@ -275,3 +275,20 @@ test('hides native scrollbars without blocking document scrolling', async ({ pag
   await page.keyboard.press('Space');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
+
+test('shows the Expert Brands photo and all four labels on the cover', async ({ page }) => {
+  await page.goto('/');
+  const featured = page.getByRole('link', { name: /^Expert Brands/ }).getByTestId('featured-cover');
+  await expect(featured.locator('img')).toHaveAttribute('src', /expert-brands\.webp/);
+  const names = ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC'];
+  for (const name of names) {
+    await expect(featured.getByText(name, { exact: true })).toBeVisible();
+  }
+  await featured.click();
+  const cover = page.getByTestId('case-cover');
+  await expect(
+    cover.getByRole('img', { name: 'A trail runner leaping between red rocks' }),
+  ).toBeVisible();
+  const tags = cover.getByRole('list', { name: 'Expert brands' });
+  await expect(tags.getByRole('listitem')).toHaveText(names);
+});

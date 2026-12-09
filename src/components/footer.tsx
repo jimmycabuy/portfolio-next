@@ -7,7 +7,6 @@ import { IndexLabel, TextLink } from './editorial';
 const subscribe = () => () => {};
 
 export function Footer() {
-  // Read the browser's year rather than freezing it into the static build.
   const year = useSyncExternalStore(
     subscribe,
     () => new Date().getFullYear(),

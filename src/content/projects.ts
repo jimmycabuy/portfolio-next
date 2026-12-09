@@ -61,6 +61,7 @@ export const projects: readonly Project[] = [
     kind: 'E-commerce / Front-end',
     group: 'featured',
     visual: 'brands',
+    cover: asset('expert-brands', 'cover', 'A trail runner leaping between red rocks'),
     intro: 'Four distinct sports brands, with a shared approach to building the web.',
     context:
       'KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC each have their own editorial voice and product range. The project spans their brand websites.',

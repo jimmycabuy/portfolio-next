@@ -254,5 +254,10 @@
     "src": "/media/screens/tdj-studio-about-mobile.webp",
     "width": 390,
     "height": 1165
+  },
+  "expert-brands": {
+    "src": "/media/covers/expert-brands.webp",
+    "width": 1536,
+    "height": 1024
   }
 }
