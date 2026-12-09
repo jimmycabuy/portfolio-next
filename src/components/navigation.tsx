@@ -2,12 +2,14 @@
 import styles from './navigation.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import type { Navigation } from '@/content/models';
 import { motionTokens } from '@/lib/motion';
 
-export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: () => void }) {
+type OnNavigate = NonNullable<ComponentProps<typeof Link>['onNavigate']>;
+
+export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: OnNavigate }) {
   return (
     <Link href="/" className={styles.brandLink} onNavigate={onNavigate}>
       <span className={styles.monogram} aria-hidden>
@@ -76,34 +78,76 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const navigating = useRef(false);
-  const closeAnimation = useRef<Animation | null>(null);
+  const links = useRef<HTMLElement>(null);
+  const closeAnimations = useRef<Animation[]>([]);
+
   function close() {
     const panel = dialog.current;
-    if (!panel?.open) return;
+    if (!panel?.open || closeAnimations.current.length) return;
     if (
-      navigating.current ||
       typeof panel.animate !== 'function' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      closeAnimation.current?.cancel();
-      closeAnimation.current = null;
       panel.close();
       return;
     }
-    if (closeAnimation.current) return;
-    const animation = panel.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: motionTokens.duration.fast * 1000,
-      easing: `cubic-bezier(${motionTokens.ease.join(',')})`,
+
+    const labels = Array.from(links.current?.querySelectorAll('a > span') ?? []).reverse();
+    const starts = labels.map((label) => {
+      const { opacity, transform } = getComputedStyle(label);
+      return { label, frame: { opacity, transform } };
+    });
+    panel.dataset.closing = '';
+    const fast = motionTokens.duration.fast * 1000;
+    const total = motionTokens.duration.medium * 1000;
+    const stagger = (motionTokens.stagger * 1000) / 2;
+    const easing = `cubic-bezier(${motionTokens.ease.join(',')})`;
+    const drift = starts.map(({ label, frame }, index) =>
+      label.animate([frame, { opacity: 0, transform: 'translateY(-0.2em)' }], {
+        duration: fast,
+        delay: Math.min(index * stagger, total - fast),
+        easing,
+        fill: 'both',
+      }),
+    );
+    const wash = panel.animate([{ opacity: 1 }, { opacity: 1, offset: 0.56, easing }, { opacity: 0 }], {
+      duration: total,
       fill: 'forwards',
     });
-    closeAnimation.current = animation;
-    animation.onfinish = () => {
-      if (closeAnimation.current === animation) {
-        closeAnimation.current = null;
-        panel.close();
-        animation.cancel();
-      }
+    closeAnimations.current = [...drift, wash];
+    wash.onfinish = () => {
+      if (!closeAnimations.current.includes(wash)) return;
+      panel.close();
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      closeAnimations.current = [];
+      delete panel.dataset.closing;
     };
+  }
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 44rem)');
+    const reset = () => {
+      if (mobile.matches || !dialog.current?.open) return;
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      closeAnimations.current = [];
+      delete dialog.current.dataset.closing;
+      dialog.current.close();
+    };
+    mobile.addEventListener('change', reset);
+    return () => {
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      mobile.removeEventListener('change', reset);
+    };
+  }, []);
+
+  function go(event: Parameters<OnNavigate>[0], href: string) {
+    if (closeAnimations.current.length) {
+      event.preventDefault();
+      return;
+    }
+    navigating.current = path.replace(/\/$/, '') !== href.replace(/\/$/, '');
+    if (!navigating.current) event.preventDefault();
+    close();
   }
   return (
     <div className={styles.mobileNav}>
@@ -133,8 +177,10 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
           close();
         }}
         onClose={() => {
+          if (dialog.current?.open) return;
           setOpen(false);
-          if (!navigating.current) trigger.current?.focus();
+          const destination = navigating.current ? document.getElementById('content') : trigger.current;
+          destination?.focus({ preventScroll: true });
         }}
       >
         <div className="wrap">
@@ -142,27 +188,18 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
             Navigation
           </h2>
           <div className={styles.masthead}>
-            <BrandLink
-              name={brandName}
-              onNavigate={() => {
-                navigating.current = path !== '/';
-                close();
-              }}
-            />
+            <BrandLink name={brandName} onNavigate={(event) => go(event, '/')} />
             <button type="button" className={styles.menuToggle} onClick={close} ref={closeButton}>
               Close <span aria-hidden>×</span>
             </button>
           </div>
-          <nav aria-label="Mobile navigation" className={styles.mobileDialogNav}>
+          <nav aria-label="Mobile navigation" className={styles.mobileDialogNav} ref={links}>
             {items.map((item, index) => (
               <Link
                 key={item.href}
                 href={item.href}
                 style={{ '--link-order': index } as CSSProperties}
-                onNavigate={() => {
-                  navigating.current = path.replace(/\/$/, '') !== item.href.replace(/\/$/, '');
-                  close();
-                }}
+                onNavigate={(event) => go(event, item.href)}
                 aria-current={
                   isSectionActive(path, item.href)
                     ? path === item.href || path === item.href + '/'

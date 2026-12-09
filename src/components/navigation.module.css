@@ -190,20 +190,22 @@
     animation-delay: calc(var(--link-order) * var(--motion-stagger));
   }
 
-  .mobileDialog[open] .mobileDialogNav a:focus-visible span {
+  .mobileDialog[open]:not([data-closing]) .mobileDialogNav a:focus-visible span {
     animation: none;
+  }
+
+  .mobileDialog[data-closing] .mobileDialogNav a span {
+    animation-play-state: paused;
   }
 
   @keyframes menu-label-arrive {
     from {
-      clip-path: inset(0 -0.3em 66% -0.2em);
       opacity: 0.65;
-      translate: 0 0.34em;
+      transform: translateY(0.34em);
     }
     to {
-      clip-path: inset(-0.15em -0.3em -0.2em -0.2em);
       opacity: 1;
-      translate: none;
+      transform: none;
     }
   }
 }
