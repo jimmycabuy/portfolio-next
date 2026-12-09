@@ -10,7 +10,7 @@ export function ProjectCover({ project, priority = false }: { project: Project; 
         <Media
           image={project.cover}
           alt={project.cover.alt}
-          sizes="(max-width: 700px) 100vw, 65vw"
+          sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
           className="fit-cover"
           priority={priority}
         />
@@ -94,6 +94,11 @@ export function WorkList({
                 <h3>{p.label}</h3>
                 <span>{p.kind}</span>
               </div>
+              {p.cover && (
+                <div className="work-thumb" aria-hidden>
+                  <Media image={p.cover} alt="" sizes="(max-width: 704px) 64px, 112px" />
+                </div>
+              )}
               <span className="row-year">{p.year}</span>
               <span className="row-plus" aria-hidden>
                 +
@@ -105,11 +110,13 @@ export function WorkList({
     </PointerPreview>
   );
 }
-function Feature({ project, index, linked }: { project: Project; index: number; linked: boolean }) {
-  const inner = (
-    <>
-      <ProjectCover project={project} />
-      <div className="feature-info" data-preview={linked ? project.slug : undefined}>
+function Feature({ project, index }: { project: Project; index: number }) {
+  return (
+    <Link className="feature" href={`/projects/${project.slug}`}>
+      <div aria-hidden="true">
+        <ProjectCover project={project} />
+      </div>
+      <div className="feature-info">
         <span className="row-index" aria-hidden>
           {String(index + 1).padStart(2, '0')}
         </span>
@@ -117,44 +124,22 @@ function Feature({ project, index, linked }: { project: Project; index: number; 
           <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
-        {linked && (
-          <span className="row-plus" aria-hidden>
-            +
-          </span>
-        )}
+        <span className="row-plus" aria-hidden>
+          +
+        </span>
       </div>
-    </>
-  );
-  return linked ? (
-    <Link className="feature" href={`/projects/${project.slug}`}>
-      {inner}
     </Link>
-  ) : (
-    <article className="feature feature-static">{inner}</article>
   );
 }
-export function FeaturedProjects({
-  projects,
-  mode = 'index',
-}: {
-  projects: readonly Project[];
-  mode?: 'index' | 'showcase';
-}) {
-  const linked = mode === 'index';
-  const previews = Object.fromEntries(
-    projects.flatMap((p) => {
-      const image = p.cover ?? p.media[0];
-      return image ? [[p.slug, { image, label: p.label }]] : [];
-    }),
-  );
-  const grid = (
+
+export function FeaturedProjects({ projects }: { projects: readonly Project[] }) {
+  return (
     <ol className="featured-grid">
       {projects.map((p, i) => (
         <li key={p.slug}>
-          <Feature project={p} index={i} linked={linked} />
+          <Feature project={p} index={i} />
         </li>
       ))}
     </ol>
   );
-  return linked ? <PointerPreview items={previews}>{grid}</PointerPreview> : grid;
 }

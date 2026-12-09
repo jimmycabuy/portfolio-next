@@ -63,14 +63,16 @@ export default function Home() {
         </div>
       </section>
       <section className="wrap section" aria-labelledby="work-heading">
-        <Divider index="01">Portfolio</Divider>
+        <Divider index="01" aside={<TextLink href="/projects">All projects</TextLink>}>
+          Portfolio
+        </Divider>
         <h2 className="section-title" id="work-heading">
           Selected work
           <span className="point" aria-hidden>
             .
           </span>
         </h2>
-        <FeaturedProjects projects={featured} mode="showcase" />
+        <FeaturedProjects projects={featured} />
       </section>
       <section className="wrap section side-story" aria-labelledby="about-heading">
         <Divider index="02">Away from the keyboard</Divider>

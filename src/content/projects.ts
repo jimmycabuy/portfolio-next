@@ -110,6 +110,40 @@ export const projects: readonly Project[] = [
     cover: asset('2-tdj', 'cover', 'thedailyjim photography website project artwork'),
     media: screenshots('thedailyjim', 'tdj', 7, 7),
   },
+  {
+    slug: 'uwork',
+    label: 'Uwork',
+    title: 'Uwork',
+    year: '2022',
+    kind: 'Mobile app / Product design',
+    group: 'independent',
+    intro: 'A mobile app concept that brings job seekers and employers together.',
+    context: 'Uwork started at La Capsule as a bootcamp project exploring a simpler hiring experience.',
+    role: 'UI/UX design and mobile development.',
+    contribution:
+      'I helped turn the concept into a working prototype for connecting candidates and employers.',
+    stack: ['React Native', 'Node.js', 'MongoDB'],
+    links: [{ label: 'Watch the Uwork demo', href: 'https://youtu.be/pDvhGFhw3gk' }],
+    cover: asset('1-uwork', 'cover', 'Uwork app project artwork'),
+    media: screenshots('Uwork', 'uwork', 2, 6),
+  },
+  {
+    slug: 'jimpad',
+    label: 'Jim’s Pad',
+    title: 'Jim’s Pad',
+    year: '2023',
+    kind: 'Web app / Design and development',
+    group: 'independent',
+    intro: 'A small web app for creating, editing and organizing notes.',
+    context: 'Jim’s Pad is a personal project built around the everyday habit of writing things down.',
+    role: 'Web designer and developer.',
+    contribution:
+      'I designed and built the interface and the flows for adding, editing and deleting notes.',
+    stack: ['SvelteKit', 'Tailwind CSS', 'Firebase', 'GSAP'],
+    links: [{ label: 'Open Jim’s Pad', href: 'https://jimnotespad.vercel.app/' }],
+    cover: asset('5-jimpad', 'cover', 'Jim’s Pad project artwork'),
+    media: screenshots('Jim’s Pad', 'jimpad', 4, 4),
+  },
 ];
 export const featured = projects.filter((p) => p.group === 'featured');
 export const independent = projects.filter((p) => p.group === 'independent');
