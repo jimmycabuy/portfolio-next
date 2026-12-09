@@ -20,23 +20,28 @@ export async function generateMetadata({ params }: Params) {
 function Screens({
   items,
   title,
+  index,
   mobile = false,
 }: {
   items: readonly ProjectMedia[];
   title: string;
+  index: string;
   mobile?: boolean;
 }) {
   if (!items.length) return null;
   return (
-    <section className="wrap section" aria-label={title}>
-      <Divider index={mobile ? '03' : '02'}>{title}</Divider>
+    <section className="wrap case-section" aria-labelledby={`shots-${index}`}>
+      <Divider index={index}>{title}</Divider>
+      <h2 className="sr-only" id={`shots-${index}`}>
+        {title}
+      </h2>
       <div className={'case-media-grid' + (mobile ? ' mobile-screens' : '')}>
         {items.map((item) => (
           <figure className="case-shot" key={item.src}>
             <Media
               image={item}
               alt={item.alt}
-              sizes={mobile ? '(max-width: 700px) 48vw, 22vw' : '(max-width: 700px) 48vw, 45vw'}
+              sizes={mobile ? '(max-width: 700px) 44vw, 24vw' : '(max-width: 700px) 90vw, 42vw'}
             />
             {item.animation && (
               <figcaption className="figure-caption">
@@ -56,15 +61,15 @@ export default async function ProjectPage({ params }: Params) {
   if (!p) notFound();
   const section = workSection(p);
   return (
-    <>
+    <article className="case-study">
       <WorkBreadcrumb title={p.label} section={section} />
       <div className="case-heading">
         <PageIntro index="01" label="Case study" title={p.title} description={p.intro} />
       </div>
-      <figure className="wrap case-hero">
+      <div className="wrap case-hero">
         <ProjectCover project={p} priority />
-      </figure>
-      <section className="wrap section" aria-labelledby="case-context">
+      </div>
+      <section className="wrap case-section" aria-labelledby="case-context">
         <Divider index="01">Overview</Divider>
         <div className="case-grid">
           <dl className="case-facts">
@@ -116,11 +121,21 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         </div>
       </section>
-      <Screens title="Desktop screenshots" items={p.media.filter((x) => x.kind === 'desktop')} />
-      <Screens title="Mobile screenshots" items={p.media.filter((x) => x.kind === 'mobile')} mobile />
-      <nav className="wrap case-pager section" aria-label="Back to work">
+      <Screens
+        title="Desktop screenshots"
+        index="02"
+        items={p.media.filter((x) => x.kind === 'desktop')}
+      />
+      <Screens
+        title="Mobile screenshots"
+        index="03"
+        items={p.media.filter((x) => x.kind === 'mobile')}
+        mobile
+      />
+
+      <nav className="wrap case-pager case-section" aria-label="Back to work">
         <TextLink href={`/projects#${section}`}>Back to Work</TextLink>
       </nav>
-    </>
+    </article>
   );
 }

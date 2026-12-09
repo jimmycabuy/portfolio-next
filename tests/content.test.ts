@@ -8,14 +8,16 @@ import { experience, navigation, profile } from '@/content/profile';
 import { galleryIndex } from '@/components/gallery-grid';
 const publicFile = (path: string) => existsSync(new URL('../public' + path, import.meta.url));
 describe('portfolio content', () => {
-  it('exposes only the selected case studies and curated photography project', () => {
+  it('prioritizes selected work and retains the independent projects', () => {
     expect(projects.map((p) => p.slug)).toEqual([
       'decathlon-c2c',
       'decathlon-expert-brands',
       'evidensy',
       'thedailyjim',
+      'uwork',
+      'jimpad',
     ]);
-    expect(independent.map((p) => p.slug)).toEqual(['thedailyjim']);
+    expect(independent.map((p) => p.slug)).toEqual(['thedailyjim', 'uwork', 'jimpad']);
     expect(workSection(featured[0]!)).toBe('selected');
     expect(workSection(independent[0]!)).toBe('independent');
     expect(getProject('unknown')).toBeUndefined();

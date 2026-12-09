@@ -124,5 +124,95 @@
     "src": "/media/screens/tdj-screen-mobile-7.webp",
     "width": 832,
     "height": 1800
+  },
+  "1-uwork": {
+    "src": "/media/covers/1-uwork.webp",
+    "width": 1800,
+    "height": 1200
+  },
+  "5-jimpad": {
+    "src": "/media/covers/5-jimpad.webp",
+    "width": 1800,
+    "height": 1200
+  },
+  "jimpad-screen-1": {
+    "src": "/media/screens/jimpad-screen-1.webp",
+    "width": 1800,
+    "height": 1169
+  },
+  "jimpad-screen-2": {
+    "src": "/media/screens/jimpad-screen-2.webp",
+    "width": 1800,
+    "height": 1169
+  },
+  "jimpad-screen-3": {
+    "src": "/media/screens/jimpad-screen-3.webp",
+    "width": 1800,
+    "height": 1169
+  },
+  "jimpad-screen-4": {
+    "src": "/media/screens/jimpad-screen-4.webp",
+    "width": 1800,
+    "height": 1169
+  },
+  "jimpad-screen-mobile-1": {
+    "src": "/media/screens/jimpad-screen-mobile-1.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "jimpad-screen-mobile-2": {
+    "src": "/media/screens/jimpad-screen-mobile-2.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "jimpad-screen-mobile-3": {
+    "src": "/media/screens/jimpad-screen-mobile-3.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "jimpad-screen-mobile-4": {
+    "src": "/media/screens/jimpad-screen-mobile-4.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-1": {
+    "src": "/media/screens/uwork-screen-1.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "uwork-screen-2": {
+    "src": "/media/screens/uwork-screen-2.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "uwork-screen-mobile-1": {
+    "src": "/media/screens/uwork-screen-mobile-1.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-mobile-2": {
+    "src": "/media/screens/uwork-screen-mobile-2.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-mobile-3": {
+    "src": "/media/screens/uwork-screen-mobile-3.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-mobile-4": {
+    "src": "/media/screens/uwork-screen-mobile-4.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-mobile-5": {
+    "src": "/media/screens/uwork-screen-mobile-5.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "uwork-screen-mobile-6": {
+    "src": "/media/screens/uwork-screen-mobile-6.webp",
+    "width": 832,
+    "height": 1800
   }
 }

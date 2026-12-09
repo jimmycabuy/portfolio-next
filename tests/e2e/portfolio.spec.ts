@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-test('opens projects only from Work and gets back to the right section', async ({ page }) => {
+test('opens projects from Home and Work and returns to the right section', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Jimmy Cabuy', exact: true })).toBeVisible();
   if (process.env.PW_CAPTURE === '1') {
@@ -12,10 +12,14 @@ test('opens projects only from Work and gets back to the right section', async (
   }
   await expect(page.getByRole('img', { name: /portrait of Jimmy/i })).toHaveJSProperty('complete', true);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Explore work', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Work', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /Decathlon C2C/ }).click();
+  const selected = page.getByRole('region', { name: 'Selected work' });
+  await expect(selected.getByRole('link')).toHaveCount(4);
+  await selected.getByRole('link', { name: 'All projects', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Work', exact: false }).first()).toBeVisible();
+  await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(6);
+  await page.goto('/');
+  const featured = selected.getByRole('link', { name: 'Decathlon C2C', exact: true });
+  await featured.locator('.project-cover').click();
   await expect(page.getByRole('heading', { name: 'Decathlon / C2C', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Visit the marketplace' })).toHaveAttribute(
     'href',
@@ -44,6 +48,17 @@ test('opens projects only from Work and gets back to the right section', async (
   await expect(
     page.getByRole('navigation', { name: 'Work sections' }).getByRole('link', { name: 'Independent' }),
   ).toHaveAttribute('aria-current', 'location');
+  for (const [slug, title] of [
+    ['uwork', 'Uwork'],
+    ['jimpad', 'Jim’s Pad'],
+  ] as const) {
+    await page.getByRole('link', { name: new RegExp(title, 'i') }).click();
+    await expect(page).toHaveURL(new RegExp(`/projects/${slug}/?$`));
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: /mobile screenshot/ }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Work', exact: true }).click();
+    await expect(page).toHaveURL(/projects\/?#independent$/);
+  }
   await page.getByRole('link', { name: /thedailyjim/ }).click();
   await expect(page.getByRole('heading', { name: 'thedailyjim', exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: /mobile screenshot/ })).toHaveCount(7);
@@ -92,6 +107,8 @@ test('handles mobile navigation without horizontal overflow', async ({ page, isM
     '/',
     '/projects',
     '/projects/decathlon-expert-brands',
+    '/projects/uwork',
+    '/projects/jimpad',
     '/about',
     '/gallery',
     '/contact',
@@ -147,4 +164,29 @@ test('moves pointer previews and respects reduced motion', async ({ page, isMobi
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(box.x + box.width * 0.42, box.y + box.height * 0.42);
   await expect(preview).toBeHidden();
+});
+
+test('aligns the case study layout and makes desktop captures readable on phones', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/projects/evidensy');
+  const cover = page.locator('.case-hero');
+  const shots = page.getByRole('region', { name: 'Desktop screenshots' });
+  const a = await cover.boundingBox();
+  const b = await shots.boundingBox();
+  if (!a || !b) throw new Error('Missing cover or screenshot section');
+  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+  expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+  const pictures = shots.locator('figure');
+  const first = await pictures.nth(0).boundingBox();
+  const second = await pictures.nth(1).boundingBox();
+  if (!first || !second) throw new Error('Missing case study pictures');
+  if (isMobile) {
+    expect(first.width).toBeCloseTo(a.width, 0);
+    expect(second.y).toBeGreaterThan(first.y + first.height);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    expect(second.y).toBeCloseTo(first.y, 0);
+  }
 });
