@@ -73,7 +73,6 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
     dialog = useRef<HTMLDialogElement>(null),
     closeButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [pointerFocus, setPointerFocus] = useState(false);
   const path = usePathname();
   const reduced = useReducedMotion();
   const navigating = useRef(false);
@@ -81,17 +80,15 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
     dialog.current?.close();
   }
   return (
-    <div className={styles.mobileNav} onKeyDownCapture={() => setPointerFocus(false)}>
+    <div className={styles.mobileNav}>
       <button
         type="button"
         className={styles.menuToggle}
-        data-pointer-focus={pointerFocus || undefined}
         ref={trigger}
         aria-haspopup="dialog"
         aria-controls="mobile-menu"
         aria-expanded={open}
-        onClick={(event) => {
-          setPointerFocus(event.detail > 0);
+        onClick={() => {
           navigating.current = false;
           dialog.current?.showModal();
           closeButton.current?.focus();
@@ -122,16 +119,7 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
                 close();
               }}
             />
-            <button
-              type="button"
-              className={styles.menuToggle}
-              data-pointer-focus={pointerFocus || undefined}
-              onClick={(event) => {
-                setPointerFocus(event.detail > 0);
-                close();
-              }}
-              ref={closeButton}
-            >
+            <button type="button" className={styles.menuToggle} onClick={close} ref={closeButton}>
               Close <span aria-hidden>×</span>
             </button>
           </div>

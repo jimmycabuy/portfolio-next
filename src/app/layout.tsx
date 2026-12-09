@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { PointerFocus } from '@/components/pointer-focus';
 import { profile } from '@/content/profile';
 import { origin } from '@/lib/site';
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <PointerFocus />
         <a className="skip-link" href="#content">
           Skip to content
         </a>
