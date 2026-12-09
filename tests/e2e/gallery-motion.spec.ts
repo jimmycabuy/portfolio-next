@@ -41,6 +41,17 @@ test('swipes between photos and ignores short, vertical and cancelled drags', as
   await swipe(86, 8);
   await expect(dialog.getByRole('status')).toContainText('1 /');
   await expect(active).toHaveAttribute('data-direction', '-1');
+
+  await frame.dispatchEvent('pointerdown', { ...gesture, clientX: 120, clientY: 120 });
+  await frame.dispatchEvent('pointermove', { ...gesture, clientX: 34, clientY: 128 });
+  await expect(frame).toHaveAttribute('data-dragging', 'true');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByTestId('photo-grid').getByRole('button').first().tap();
+  await expect(frame).not.toHaveAttribute('data-dragging');
+  expect(
+    await frame.evaluate((element: HTMLElement) => element.style.getPropertyValue('--swipe-x')),
+  ).toBe('');
 });
 
 test('keeps focus and photo controls usable with or without animation', async ({ page }) => {
@@ -67,4 +78,36 @@ test('keeps focus and photo controls usable with or without animation', async ({
   await close.click();
   await expect(dialog).toBeHidden();
   await expect(first).toBeFocused();
+});
+
+test('reserves the lightbox frame while its full photograph is loading', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    (url) => decodeURIComponent(url.href).includes('/media/photos/full/agafay.webp'),
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+  );
+
+  try {
+    await page.goto('/gallery');
+    await page.getByTestId('photo-grid').getByRole('button').first().click();
+    const dialog = page.getByRole('dialog', { name: 'Agafay Desert' });
+    const frame = dialog.locator('picture');
+    const active = frame.getByRole('img');
+    await expect(active).not.toHaveAttribute('data-ready');
+    const pendingHeight = await frame.evaluate((element) => element.clientHeight);
+    expect(pendingHeight).toBeGreaterThan(0);
+
+    release();
+    await expect(active).toHaveAttribute('data-ready', 'true');
+    const readyHeight = await frame.evaluate((element) => element.clientHeight);
+    expect(readyHeight).toBe(pendingHeight);
+  } finally {
+    release();
+  }
 });

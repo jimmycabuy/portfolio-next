@@ -87,11 +87,11 @@
     animation: cover-settle var(--motion-medium) var(--motion-ease);
   }
 
-  .pair[data-revealed] .imageFrame img {
-    animation: frame-enter var(--motion-slow) var(--motion-ease) backwards;
+  .imageFrame[data-revealed] img {
+    animation: frame-fade-enter var(--motion-slow) var(--motion-ease) backwards;
   }
 
-  .pair[data-revealed] .phone .imageFrame img {
+  .phone .imageFrame[data-revealed] img {
     animation-delay: var(--motion-stagger);
   }
 }
@@ -102,7 +102,20 @@
   }
 }
 
-@keyframes frame-enter {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .imageFrame[data-revealed] img {
+    animation-name: frame-mask-enter;
+  }
+}
+
+@keyframes frame-fade-enter {
+  from {
+    opacity: 0.76;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes frame-mask-enter {
   from {
     clip-path: inset(0 0 14% 0);
     transform: scale(1.018);

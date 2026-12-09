@@ -82,10 +82,10 @@ function CaseChapter({
         <h2 id={titleId}>{chapter.title}</h2>
         <p>{chapter.description}</p>
       </EditorialReveal>
-      <EditorialReveal className={caseStyles.pair}>
+      <div className={caseStyles.pair}>
         {items.map((item) => (
           <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
-            <div className={caseStyles.imageFrame}>
+            <EditorialReveal className={caseStyles.imageFrame}>
               <Media
                 image={item}
                 alt={item.alt}
@@ -95,11 +95,11 @@ function CaseChapter({
                     : '(max-width: 700px) 90vw, 65vw'
                 }
               />
-            </div>
+            </EditorialReveal>
             {item.caption && <figcaption>{item.caption}</figcaption>}
           </figure>
         ))}
-      </EditorialReveal>
+      </div>
     </section>
   );
 }

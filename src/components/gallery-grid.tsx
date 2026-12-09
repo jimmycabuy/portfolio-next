@@ -1,17 +1,91 @@
 'use client';
 import styles from './gallery-grid.module.css';
 import editorialStyles from './editorial.module.css';
-import { getImageProps } from 'next/image';
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import Image, { getImageProps } from 'next/image';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
+import { flushSync } from 'react-dom';
 import type { GalleryPhoto } from '@/content/gallery';
 
 const PAGE = 20;
 const SWIPE_THRESHOLD = 48;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function markReady(image: HTMLImageElement | null) {
-  if (image?.complete && image.naturalWidth > 0) image.dataset.ready = 'true';
+function revealThumbnail(image: HTMLImageElement) {
+  if (image.dataset.inView && image.complete && image.naturalWidth > 0) image.dataset.ready = 'true';
 }
+
+const PhotoTiles = memo(function PhotoTiles({
+  items,
+  limit,
+  open,
+  tileRefs,
+}: {
+  items: readonly GalleryPhoto[];
+  limit: number;
+  open: (index: number, trigger: HTMLButtonElement) => void;
+  tileRefs: RefObject<(HTMLButtonElement | null)[]>;
+}) {
+  const grid = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (reducedMotion() || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!(target instanceof HTMLImageElement)) continue;
+        if (isIntersecting) {
+          target.dataset.inView = 'true';
+          revealThumbnail(target);
+        } else delete target.dataset.inView;
+      }
+    });
+    grid.current?.querySelectorAll<HTMLImageElement>('img:not([data-ready])').forEach((image) => {
+      observer.observe(image);
+    });
+    return () => observer.disconnect();
+  }, [limit, items]);
+
+  return (
+    <ul className={styles.galleryGrid} aria-label="Photographs" data-testid="photo-grid" ref={grid}>
+      {items.slice(0, limit).map((photo, index) => {
+        const mobile = getImageProps({ ...photo.thumbnail, alt: '', sizes: '47vw' }).props;
+        const desktop = getImageProps({ ...photo.landscapeThumbnail, alt: '', sizes: '23vw' }).props;
+        return (
+          <li key={photo.name}>
+            <button
+              className={styles.galleryButton}
+              type="button"
+              ref={(element) => {
+                tileRefs.current[index] = element;
+              }}
+              onClick={(event) => open(index, event.currentTarget)}
+              aria-haspopup="dialog"
+            >
+              <picture className={styles.galleryTile}>
+                <source media="(max-width: 700px)" srcSet={mobile.srcSet ?? mobile.src} sizes="47vw" />
+                <img {...desktop} alt="" onLoad={(event) => revealThumbnail(event.currentTarget)} />
+              </picture>
+              <span className={styles.galleryLabel}>
+                <strong>{photo.place}</strong>
+                <span>{photo.country}</span>
+                <span className={styles.galleryNumber}>{String(index + 1).padStart(2, '0')}</span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
+
 export function galleryIndex(index: number, total: number, step: number) {
   if (total < 1) return 0;
   return (((index + step) % total) + total) % total;
@@ -23,18 +97,21 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
   const dialog = useRef<HTMLDialogElement>(null),
     returnTo = useRef<HTMLButtonElement>(null);
   const pointer = useRef<{ id: number; x: number; y: number; reduced: boolean } | null>(null);
+  const stage = useRef<HTMLPictureElement>(null);
+  const dragFrame = useRef<number | null>(null);
+  const dragOffset = useRef(0);
   const more = useRef<HTMLButtonElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const item = selected !== null ? items[selected] : undefined;
   const alt = item ? `${item.place}, ${item.country}. Photo by Jimmy Cabuy.` : '';
-  function open(index: number, trigger: HTMLButtonElement) {
+  const open = useCallback((index: number, trigger: HTMLButtonElement) => {
     const viewer = dialog.current;
     if (!viewer || viewer.open) return;
     returnTo.current = trigger;
     delete viewer.dataset.closing;
-    setSelection({ index, direction: 0 });
+    flushSync(() => setSelection({ index, direction: 0 }));
     viewer.showModal();
-  }
+  }, []);
   function close() {
     const viewer = dialog.current;
     if (!viewer?.open || viewer.dataset.closing) return;
@@ -76,14 +153,28 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     if (Math.abs(dx) > Math.abs(dy) * 1.25) {
-      e.currentTarget.dataset.dragging = 'true';
-      e.currentTarget.style.setProperty('--swipe-x', `${Math.max(-30, Math.min(30, dx * 0.26))}px`);
+      dragOffset.current = Math.max(-30, Math.min(30, dx * 0.26));
+      const target = e.currentTarget;
+      if (dragFrame.current !== null) return;
+      dragFrame.current = requestAnimationFrame(() => {
+        dragFrame.current = null;
+        target.dataset.dragging = 'true';
+        target.style.setProperty('--swipe-x', `${dragOffset.current}px`);
+      });
     }
   }
-  function resetPointer(target: HTMLPictureElement) {
+  function cancelDragFrame() {
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
+  }
+  useEffect(() => cancelDragFrame, []);
+  function resetPointer(target: HTMLPictureElement | null) {
+    cancelDragFrame();
     pointer.current = null;
-    delete target.dataset.dragging;
-    target.style.removeProperty('--swipe-x');
+    if (target) {
+      delete target.dataset.dragging;
+      target.style.removeProperty('--swipe-x');
+    }
   }
   function pointerEnd(e: PointerEvent<HTMLPictureElement>) {
     const start = pointer.current;
@@ -102,40 +193,9 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
       else more.current?.focus();
     });
   }
-  const fullImage = item
-    ? getImageProps({ ...item.image, alt, sizes: '(max-width: 760px) 92vw, min(95vw, 75rem)' }).props
-    : null;
   return (
     <>
-      <ul className={styles.galleryGrid} aria-label="Photographs" data-testid="photo-grid">
-        {items.slice(0, limit).map((photo, index) => {
-          const mobile = getImageProps({ ...photo.thumbnail, alt: '', sizes: '47vw' }).props;
-          const desktop = getImageProps({ ...photo.landscapeThumbnail, alt: '', sizes: '23vw' }).props;
-          return (
-            <li key={photo.name}>
-              <button
-                className={styles.galleryButton}
-                type="button"
-                ref={(element) => {
-                  tileRefs.current[index] = element;
-                }}
-                onClick={(e) => open(index, e.currentTarget)}
-                aria-haspopup="dialog"
-              >
-                <picture className={styles.galleryTile}>
-                  <source media="(max-width: 700px)" srcSet={mobile.srcSet ?? mobile.src} sizes="47vw" />
-                  <img {...desktop} alt="" ref={markReady} onLoad={(e) => markReady(e.currentTarget)} />
-                </picture>
-                <span className={styles.galleryLabel}>
-                  <strong>{photo.place}</strong>
-                  <span>{photo.country}</span>
-                  <span className={styles.galleryNumber}>{String(index + 1).padStart(2, '0')}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <PhotoTiles items={items} limit={limit} open={open} tileRefs={tileRefs} />
       {limit < items.length && (
         <button
           type="button"
@@ -157,7 +217,7 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
         }}
         onClose={() => {
           if (dialog.current?.open) return;
-          pointer.current = null;
+          resetPointer(stage.current);
           setSelection(null);
           returnTo.current?.focus();
         }}
@@ -168,28 +228,34 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
             Close
           </button>
         </div>
-        {item && fullImage && (
-          <picture
-            className={styles.lightboxPhoto}
-            onPointerDown={pointerStart}
-            onPointerMove={pointerMove}
-            onPointerUp={pointerEnd}
-            onPointerCancel={(event) => {
-              if (pointer.current?.id === event.pointerId) resetPointer(event.currentTarget);
-            }}
-          >
-            <img
-              {...fullImage}
+        <picture
+          className={styles.lightboxPhoto}
+          ref={stage}
+          onPointerDown={pointerStart}
+          onPointerMove={pointerMove}
+          onPointerUp={pointerEnd}
+          onPointerCancel={(event) => {
+            if (pointer.current?.id === event.pointerId) resetPointer(event.currentTarget);
+          }}
+        >
+          {item && (
+            <Image
+              {...item.image}
+              sizes="(max-width: 760px) 92vw, min(95vw, 75rem)"
               alt={alt}
               key={item.name}
               data-direction={selection?.direction ?? 0}
               loading="eager"
               draggable={false}
-              ref={markReady}
-              onLoad={(e) => markReady(e.currentTarget)}
+              onLoad={(event) => {
+                event.currentTarget.dataset.ready = 'true';
+              }}
+              onError={(event) => {
+                event.currentTarget.dataset.ready = 'true';
+              }}
             />
-          </picture>
-        )}
+          )}
+        </picture>
         <div className={styles.lightboxControls}>
           <button type="button" className={editorialStyles.plainButton} onClick={() => step(-1)}>
             Previous

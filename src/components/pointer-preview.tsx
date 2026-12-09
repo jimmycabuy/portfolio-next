@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { AnimatePresence, motion, useSpring } from 'motion/react';
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motionTokens } from '@/lib/motion';
 import type { MediaImage } from '@/content/models';
@@ -21,70 +21,88 @@ export function PointerPreview({
 }) {
   const [active, setActive] = useState<string | null>(null);
   const activeKey = useRef<string | null>(null);
-  const enabled = useRef(false);
+  const surface = useRef<HTMLDivElement>(null);
   const x = useSpring(0, motionTokens.pointerSpring);
   const y = useSpring(0, motionTokens.pointerSpring);
 
-  function reset() {
-    if (activeKey.current === null) return;
-    activeKey.current = null;
-    setActive(null);
-  }
-
   useEffect(() => {
+    const element = surface.current;
+    if (!element) return;
     const condition = window.matchMedia(previewCondition);
-    const onChange = () => {
-      enabled.current = condition.matches;
-      if (!condition.matches) reset();
+
+    function reset() {
+      if (activeKey.current === null) return;
+      activeKey.current = null;
+      setActive(null);
+    }
+
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) {
+        reset();
+        return;
+      }
+
+      const id = event.target.closest<HTMLElement>('[data-preview]')?.dataset.preview;
+      if (!id || !Object.hasOwn(items, id)) {
+        reset();
+        return;
+      }
+
+      const width = Math.min(window.innerWidth * 0.29, 340);
+      const prefersLeft = event.clientX + width + 34 > window.innerWidth;
+      const clamp = (value: number, max: number) => Math.max(12, Math.min(value, max));
+      const nextX = clamp(
+        prefersLeft ? event.clientX - width - 22 : event.clientX + 22,
+        window.innerWidth - width - 12,
+      );
+      const nextY = clamp(event.clientY - 68, window.innerHeight - width * 0.64 - 44);
+      if (activeKey.current === null) {
+        x.jump(nextX);
+        y.jump(nextY);
+      } else {
+        x.set(nextX);
+        y.set(nextY);
+      }
+
+      if (activeKey.current !== id) {
+        activeKey.current = id;
+        setActive(id);
+      }
+    }
+
+    function focusOut(event: FocusEvent) {
+      if (event.relatedTarget instanceof Node && element?.contains(event.relatedTarget)) return;
+      reset();
+    }
+
+    function detach() {
+      element?.removeEventListener('pointermove', move);
+      element?.removeEventListener('pointerleave', reset);
+      element?.removeEventListener('focusout', focusOut);
+    }
+
+    function sync() {
+      if (!condition.matches) {
+        detach();
+        reset();
+        return;
+      }
+      element?.addEventListener('pointermove', move, { passive: true });
+      element?.addEventListener('pointerleave', reset);
+      element?.addEventListener('focusout', focusOut);
+    }
+
+    sync();
+    condition.addEventListener('change', sync);
+    return () => {
+      condition.removeEventListener('change', sync);
+      detach();
     };
-    enabled.current = condition.matches;
-    condition.addEventListener('change', onChange);
-    return () => condition.removeEventListener('change', onChange);
-  }, []);
-
-  function move(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || !enabled.current || !(event.target instanceof Element)) {
-      reset();
-      return;
-    }
-
-    const id = event.target.closest<HTMLElement>('[data-preview]')?.dataset.preview;
-    if (!id || !Object.hasOwn(items, id)) {
-      reset();
-      return;
-    }
-
-    const width = Math.min(window.innerWidth * 0.29, 340);
-    const prefersLeft = event.clientX + width + 34 > window.innerWidth;
-    const clamp = (value: number, max: number) => Math.max(12, Math.min(value, max));
-    const nextX = clamp(
-      prefersLeft ? event.clientX - width - 22 : event.clientX + 22,
-      window.innerWidth - width - 12,
-    );
-    const nextY = clamp(event.clientY - 68, window.innerHeight - width * 0.64 - 44);
-    if (activeKey.current === null) {
-      x.jump(nextX);
-      y.jump(nextY);
-    } else {
-      x.set(nextX);
-      y.set(nextY);
-    }
-
-    if (activeKey.current !== id) {
-      activeKey.current = id;
-      setActive(id);
-    }
-  }
+  }, [items, x, y]);
 
   const media = active ? items[active] : undefined;
   return (
-    <div
-      onPointerMove={move}
-      onPointerLeave={reset}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) reset();
-      }}
-    >
+    <div ref={surface}>
       {children}
       {typeof document !== 'undefined' &&
         createPortal(

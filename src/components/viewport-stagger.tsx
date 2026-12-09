@@ -1,32 +1,18 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { observeReveal } from '@/lib/reveal';
 
 export function ViewportStagger({ className, children }: { className?: string; children: ReactNode }) {
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     const element = list.current;
-    if (
-      !element ||
-      !('IntersectionObserver' in window) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting) continue;
-          target.setAttribute('data-entered', '');
-          observer.unobserve(target);
-        }
-      },
-      { threshold: 0.1 },
-    );
-    for (const item of element.children) observer.observe(item);
-    return () => observer.disconnect();
+    if (!element) return;
+    const cleanup = Array.from(element.children, (item) => observeReveal(item, 'data-entered'));
+    return () => {
+      for (const stop of cleanup) stop?.();
+    };
   }, []);
 
   return (

@@ -254,7 +254,7 @@
     animation: none;
   }
   .portraitMat {
-    animation: portrait-arrive var(--motion-slow) var(--motion-ease) both;
+    animation: portrait-fade-arrive var(--motion-slow) var(--motion-ease) both;
     animation-delay: calc(var(--motion-stagger) * 2);
   }
   .heroPortrait figcaption {
@@ -279,7 +279,17 @@
       transform: none;
     }
   }
-  @keyframes portrait-arrive {
+  @keyframes portrait-fade-arrive {
+    from {
+      opacity: 0.66;
+      transform: translateY(0.35rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes portrait-mask-arrive {
     from {
       clip-path: inset(0 0 100% 0);
     }
@@ -297,6 +307,12 @@
     100% {
       transform: none;
     }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portraitMat {
+    animation-name: portrait-mask-arrive;
   }
 }
 

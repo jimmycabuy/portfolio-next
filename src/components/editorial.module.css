@@ -114,20 +114,31 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .routeEntry .introMotion {
-    animation: title-arrive var(--motion-slow) var(--motion-ease) both;
+    animation: title-fade-arrive var(--motion-slow) var(--motion-ease) both;
   }
   .routeEntry .pageIntroGrid > p {
     animation: secondary-arrive var(--motion-medium) var(--motion-ease) both;
     animation-delay: calc(var(--motion-stagger) * 2);
   }
   .reveal[data-revealed] > .sectionTitle {
-    animation: title-arrive var(--motion-slow) var(--motion-ease) both;
+    animation: title-fade-arrive var(--motion-slow) var(--motion-ease) both;
   }
   .reveal:focus-within > .sectionTitle {
     animation: none;
   }
 
-  @keyframes title-arrive {
+  @keyframes title-fade-arrive {
+    from {
+      opacity: 0.62;
+      transform: translateY(0.27em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes title-mask-arrive {
     from {
       clip-path: inset(44% -0.22em -0.2em -0.22em);
       opacity: 0.62;
@@ -150,11 +161,16 @@
     }
   }
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .routeEntry .introMotion,
+  .reveal[data-revealed]:not(:focus-within) > .sectionTitle {
+    animation-name: title-mask-arrive;
+  }
+}
+
 @media (max-width: 44rem) {
   .pageIntroGrid {
     grid-template-columns: 1fr;
-  }
-  .pageIntroGrid {
     gap: 0.65rem;
   }
   .pageTitle {
