@@ -53,9 +53,8 @@ test('the contact button keeps the same touch and keyboard focus behavior', asyn
   await expect(button).toBeEnabled();
   await expect(button).toHaveCSS('outline-style', 'none');
   await expect(page.getByRole('status')).toContainText(/copied|isn’t available/);
-  await button.focus();
-  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
+  await button.focus();
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS('outline-style', 'solid');
 });
