@@ -1,0 +1,73 @@
+.aboutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 8vw, 10rem);
+}
+.aboutImage {
+  max-width: 30rem;
+  margin: 0;
+}
+.aboutImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+}
+.aboutCopy {
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  letter-spacing: -0.026em;
+}
+.aboutCopy p {
+  margin: 0 0 1.1rem;
+}
+.bioHighlight {
+  font-size: clamp(1.55rem, 3.3vw, 3rem);
+  line-height: 1.055;
+  letter-spacing: -0.065em;
+  font-weight: 690;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.4fr) minmax(0, 1.5fr);
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.95rem 0 1.1rem;
+}
+.timeline time {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.timeline h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 2.32rem);
+  font-weight: 680;
+  letter-spacing: -0.06em;
+  line-height: 1.18;
+}
+.timeline .org {
+  display: block;
+  font-weight: 630;
+  font-size: 0.85rem;
+  margin-bottom: 0.28rem;
+}
+.timeline p {
+  color: var(--muted);
+  margin: 0.28rem 0 0;
+  max-width: 65ch;
+}
+@media (max-width: 44rem) {
+  .aboutGrid {
+    grid-template-columns: 1fr;
+  }
+  .timeline li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

@@ -1,3 +1,5 @@
+import styles from '@/components/projects.module.css';
+import editorialStyles from '@/components/editorial.module.css';
 import { notFound } from 'next/navigation';
 import { Divider, PageIntro, TextLink } from '@/components/editorial';
 import { WorkBreadcrumb } from '@/components/breadcrumb';
@@ -30,22 +32,22 @@ function Screens({
 }) {
   if (!items.length) return null;
   return (
-    <section className="wrap case-section" aria-labelledby={`shots-${index}`}>
+    <section className={`wrap ${styles.caseSection}`} aria-labelledby={`shots-${index}`}>
       <Divider index={index}>{title}</Divider>
       <h2 className="sr-only" id={`shots-${index}`}>
         {title}
       </h2>
-      <div className={'case-media-grid' + (mobile ? ' mobile-screens' : '')}>
+      <div className={mobile ? `${styles.caseMediaGrid} ${styles.mobileScreens}` : styles.caseMediaGrid}>
         {items.map((item) => (
-          <figure className="case-shot" key={item.src}>
+          <figure className={styles.caseShot} key={item.src}>
             <Media
               image={item}
               alt={item.alt}
               sizes={mobile ? '(max-width: 700px) 44vw, 24vw' : '(max-width: 700px) 90vw, 42vw'}
             />
             {item.animation && (
-              <figcaption className="figure-caption">
-                <a className="text-link" href={item.animation}>
+              <figcaption className={editorialStyles.figureCaption}>
+                <a className={editorialStyles.textLink} href={item.animation}>
                   Watch the original animation (GIF)
                 </a>
               </figcaption>
@@ -61,18 +63,18 @@ export default async function ProjectPage({ params }: Params) {
   if (!p) notFound();
   const section = workSection(p);
   return (
-    <article className="case-study">
+    <article className={styles.caseStudy}>
       <WorkBreadcrumb title={p.label} section={section} />
-      <div className="case-heading">
+      <div className={styles.caseHeading}>
         <PageIntro index="01" label="Case study" title={p.title} description={p.intro} />
       </div>
-      <div className="wrap case-hero">
+      <div className={`wrap ${styles.caseHero}`} data-testid="case-cover">
         <ProjectCover project={p} priority />
       </div>
-      <section className="wrap case-section" aria-labelledby="case-context">
+      <section className={`wrap ${styles.caseSection}`} aria-labelledby="case-context">
         <Divider index="01">Overview</Divider>
-        <div className="case-grid">
-          <dl className="case-facts">
+        <div className={styles.caseGrid}>
+          <dl className={styles.caseFacts}>
             <div>
               <dt>Category</dt>
               <dd>{p.kind}</dd>
@@ -96,7 +98,7 @@ export default async function ProjectPage({ params }: Params) {
               </div>
             )}
           </dl>
-          <div className="case-copy">
+          <div className={styles.caseCopy}>
             <div>
               <h2 id="case-context">Context</h2>
               <p>{p.context}</p>
@@ -109,7 +111,7 @@ export default async function ProjectPage({ params }: Params) {
               <h3>Contribution</h3>
               <p>{p.contribution}</p>
               {p.links.length > 0 && (
-                <div className="case-links">
+                <div className={editorialStyles.linkGroup}>
                   {p.links.map((link) => (
                     <TextLink href={link.href} key={link.href}>
                       {link.label}
@@ -133,7 +135,7 @@ export default async function ProjectPage({ params }: Params) {
         mobile
       />
 
-      <nav className="wrap case-pager case-section" aria-label="Back to work">
+      <nav className={`wrap ${styles.casePager} ${styles.caseSection}`} aria-label="Back to work">
         <TextLink href={`/projects#${section}`}>Back to Work</TextLink>
       </nav>
     </article>

@@ -1,3 +1,5 @@
+import editorialStyles from '@/components/editorial.module.css';
+import styles from '@/components/work-section-nav.module.css';
 import { Divider, PageIntro } from '@/components/editorial';
 import { FeaturedProjects, WorkList } from '@/components/project-list';
 import { WorkSectionNav } from '@/components/work-section-nav';
@@ -19,7 +21,11 @@ export default function WorkPage() {
         description="From Decathlon’s seller experience to independent projects: what I built and the role I played."
       />
       <WorkSectionNav />
-      <section className="wrap section work-section" id="selected" aria-labelledby="selected-heading">
+      <section
+        className={`wrap ${editorialStyles.section} ${styles.workSection}`}
+        id="selected"
+        aria-labelledby="selected-heading"
+      >
         <Divider index="A">Selected</Divider>
         <h2 className="sr-only" id="selected-heading">
           Selected projects
@@ -27,12 +33,12 @@ export default function WorkPage() {
         <FeaturedProjects projects={featured} />
       </section>
       <section
-        className="wrap section work-section"
+        className={`wrap ${editorialStyles.section} ${styles.workSection}`}
         id="independent"
         aria-labelledby="independent-heading"
       >
         <Divider index="B">Independent projects</Divider>
-        <h2 className="section-title" id="independent-heading">
+        <h2 className={editorialStyles.sectionTitle} id="independent-heading">
           Independent
           <span className="point" aria-hidden>
             .

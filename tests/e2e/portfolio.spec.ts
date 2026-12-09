@@ -19,7 +19,7 @@ test('opens projects from Home and Work and returns to the right section', async
   await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(6);
   await page.goto('/');
   const featured = selected.getByRole('link', { name: /^Decathlon C2C/ });
-  await featured.locator('.project-cover').click();
+  await featured.getByTestId('featured-cover').click();
   await expect(page.getByRole('heading', { name: 'Decathlon / C2C', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Visit the marketplace' })).toHaveAttribute(
     'href',
@@ -71,7 +71,7 @@ test('loads the gallery progressively and restores focus after viewing', async (
   await page.goto('/gallery');
   const buttons = page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*01/ });
   await expect(buttons).toBeVisible();
-  await expect(page.locator('.gallery-grid li')).toHaveCount(20);
+  await expect(page.getByTestId('photo-grid').locator('li')).toHaveCount(20);
   await buttons.click();
   const viewer = page.getByRole('dialog', { name: 'Agafay Desert' });
   await expect(viewer).toBeVisible();
@@ -83,7 +83,7 @@ test('loads the gallery progressively and restores focus after viewing', async (
   await expect(viewer).not.toBeVisible();
   await expect(buttons).toBeFocused();
   await page.getByRole('button', { name: /Show more photos/ }).click();
-  await expect(page.locator('.gallery-grid li')).toHaveCount(40);
+  await expect(page.getByTestId('photo-grid').locator('li')).toHaveCount(40);
 });
 test('handles mobile navigation without horizontal overflow', async ({ page, isMobile }) => {
   await page.goto('/');
@@ -154,7 +154,7 @@ test('moves pointer previews and respects reduced motion', async ({ page, isMobi
   await page.goto('/projects');
   const item = page.getByRole('link', { name: /thedailyjim/ });
   await item.hover();
-  const preview = page.locator('.pointer-preview');
+  const preview = page.getByTestId('pointer-preview');
   await expect(preview).toBeVisible();
   const before = await preview.evaluate((e) => e.getBoundingClientRect().x);
   const box = await item.boundingBox();
@@ -171,7 +171,7 @@ test('aligns the case study layout and makes desktop captures readable on phones
   isMobile,
 }) => {
   await page.goto('/projects/evidensy');
-  const cover = page.locator('.case-hero');
+  const cover = page.getByTestId('case-cover');
   const shots = page.getByRole('region', { name: 'Desktop screenshots' });
   const a = await cover.boundingBox();
   const b = await shots.boundingBox();

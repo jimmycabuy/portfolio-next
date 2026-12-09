@@ -1,9 +1,10 @@
+import styles from './footer.module.css';
 import { profile, socials } from '@/content/profile';
 import { IndexLabel, TextLink } from './editorial';
 export function Footer() {
   return (
-    <footer className="site-footer wrap">
-      <div className="footer-main">
+    <footer className={`${styles.siteFooter} wrap`}>
+      <div className={styles.footerMain}>
         <div>
           <IndexLabel index="04">Contact</IndexLabel>
           <h2>
@@ -13,11 +14,11 @@ export function Footer() {
             </span>
           </h2>
         </div>
-        <div className="footer-link">
+        <div className={styles.footerLink}>
           <TextLink href={`mailto:${profile.email}`}>{profile.email}</TextLink>
         </div>
       </div>
-      <div className="footer-base">
+      <div className={styles.footerBase}>
         <span>Jimmy Cabuy · Brussels, BE</span>
         <nav aria-label="Social links">
           {socials

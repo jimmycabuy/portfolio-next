@@ -1,0 +1,42 @@
+.pointerPreview {
+  position: fixed;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: min(29vw, 340px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.45rem;
+  animation: preview-in 0.14s var(--ease-out) both;
+}
+.pointerPreview img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.67;
+  object-fit: cover;
+  display: block;
+}
+.pointerPreview span {
+  display: block;
+  font-size: 0.63rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.15rem 0;
+}
+@keyframes preview-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .pointerPreview {
+    display: none;
+  }
+}
+.previewInner {
+  transform-origin: center;
+}

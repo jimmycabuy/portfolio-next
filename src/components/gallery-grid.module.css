@@ -1,0 +1,118 @@
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.78rem, 2vw, 1.7rem);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.galleryButton {
+  text-align: left;
+  width: 100%;
+  display: block;
+}
+.galleryTile {
+  overflow: hidden;
+  display: block;
+  background: var(--surface);
+  aspect-ratio: 4/5;
+}
+.galleryTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 260ms var(--ease-out);
+}
+.galleryButton:hover img {
+  transform: scale(1.04);
+}
+.galleryLabel {
+  display: block;
+  min-height: 3.3rem;
+  padding: 0.4rem 0 0.55rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.27;
+}
+.galleryLabel strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 650;
+}
+.galleryMore {
+  margin-top: 1.4rem;
+}
+.lightbox {
+  width: min(95vw, 75rem);
+  max-width: none;
+  max-height: 95dvh;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  border: 0;
+  margin: auto;
+}
+.lightbox::backdrop {
+  background: #171513d9;
+}
+.lightboxHead,
+.lightboxControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.lightboxHead {
+  margin-bottom: 0.7rem;
+}
+.lightboxPhoto {
+  display: block;
+  background: #222;
+  touch-action: pan-y;
+}
+.lightboxPhoto img {
+  width: 100%;
+  height: min(64dvh, 48rem);
+  object-fit: contain;
+  display: block;
+}
+.lightboxControls {
+  margin-top: 0.75rem;
+}
+.lightboxControls p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.78rem;
+}
+@media (max-width: 44rem) {
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lightboxPhoto img {
+    height: min(58dvh, 37rem);
+  }
+}
+@media (max-width: 24rem) {
+  .lightboxControls {
+    flex-wrap: wrap;
+  }
+}
+.galleryLabel {
+  position: relative;
+  padding-right: 2rem;
+}
+.galleryNumber {
+  position: absolute;
+  right: 0;
+  top: 0.47rem;
+  font-variant-numeric: tabular-nums;
+}
+.galleryTile {
+  aspect-ratio: 3/2;
+}
+@media (max-width: 44rem) {
+  .galleryTile {
+    aspect-ratio: 4/5;
+  }
+}

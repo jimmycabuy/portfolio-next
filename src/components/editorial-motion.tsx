@@ -1,4 +1,5 @@
 'use client';
+import styles from './pointer-preview.module.css';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 
@@ -31,7 +32,7 @@ export function PreviewReveal({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
-      className="preview-inner"
+      className={styles.previewInner}
       initial={reduced ? false : { opacity: 0, scale: 0.97, y: 5 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: reduced ? 0 : 0.17, ease }}
