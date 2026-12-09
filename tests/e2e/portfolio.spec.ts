@@ -18,7 +18,7 @@ test('opens projects from Home and Work and returns to the right section', async
   await expect(page.getByRole('heading', { name: 'Work', exact: false }).first()).toBeVisible();
   await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(6);
   await page.goto('/');
-  const featured = selected.getByRole('link', { name: 'Decathlon C2C', exact: true });
+  const featured = selected.getByRole('link', { name: /^Decathlon C2C/ });
   await featured.locator('.project-cover').click();
   await expect(page.getByRole('heading', { name: 'Decathlon / C2C', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Visit the marketplace' })).toHaveAttribute(

@@ -111,16 +111,17 @@ export function WorkList({
   );
 }
 function Feature({ project, index }: { project: Project; index: number }) {
-  const titleId = `feature-${project.slug}`;
   return (
-    <Link className="feature" href={`/projects/${project.slug}`} aria-labelledby={titleId}>
-      <ProjectCover project={project} />
+    <Link className="feature" href={`/projects/${project.slug}`}>
+      <div aria-hidden="true">
+        <ProjectCover project={project} />
+      </div>
       <div className="feature-info">
         <span className="row-index" aria-hidden>
           {String(index + 1).padStart(2, '0')}
         </span>
         <div>
-          <h3 id={titleId}>{project.label}</h3>
+          <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
         <span className="row-plus" aria-hidden>
