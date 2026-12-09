@@ -4,7 +4,7 @@ A Next.js portfolio for Jimmy Cabuy, a front-end developer based in Brussels. It
 
 ## Getting started
 
-Install Node.js 22.13 or newer, then run:
+Install Node.js 26 LTS, then run:
 
 ```bash
 npm ci
@@ -40,9 +40,3 @@ Featured cards on Home and the complete Work index both link to case studies. Ea
 ## Styles
 
 Keep design tokens, the document baseline, focus and reduced-motion defaults in `src/app/globals.css`. Styles specific to a route or component live in a colocated CSS Module. The shared editorial module contains reusable headings, labels and link styles. Interaction tests use roles and names, or stable test IDs for visual sub-elements, rather than generated class names.
-
-## Deploying to Vercel
-
-Import the repository as a Next.js project. Set `NEXT_PUBLIC_SITE_URL` to the canonical production URL before building. The default is `https://www.jimmycabuy.com`. No API keys or database are required.
-
-`npm run build:preview` creates a static export in `out/` for review.
