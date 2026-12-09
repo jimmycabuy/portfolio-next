@@ -276,19 +276,32 @@ test('hides native scrollbars without blocking document scrolling', async ({ pag
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
-test('shows the Expert Brands photo and all four labels on the cover', async ({ page }) => {
-  await page.goto('/');
-  const featured = page.getByRole('link', { name: /^Expert Brands/ }).getByTestId('featured-cover');
-  await expect(featured.locator('img')).toHaveAttribute('src', /expert-brands\.webp/);
-  const names = ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC'];
-  for (const name of names) {
-    await expect(featured.getByText(name, { exact: true })).toBeVisible();
+test('shows both Decathlon cover photos and their project tags', async ({ page }) => {
+  for (const [label, asset, alt, names] of [
+    [
+      'Decathlon C2C',
+      /decathlon-c2c\.webp/,
+      'Bicycles, a surfboard and sports gear in a workshop',
+      ['Decathlon Belgium', 'Marketplace'],
+    ],
+    [
+      'Expert Brands',
+      /expert-brands\.webp/,
+      'A trail runner leaping between red rocks',
+      ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC'],
+    ],
+  ] as const) {
+    await page.goto('/');
+    const featured = page
+      .getByRole('link', { name: new RegExp(`^${label}`) })
+      .getByTestId('featured-cover');
+    await expect(featured.locator('img')).toHaveAttribute('src', asset);
+    for (const name of names) {
+      await expect(featured.getByText(name, { exact: true })).toBeVisible();
+    }
+    await featured.click();
+    const cover = page.getByTestId('case-cover');
+    await expect(cover.getByRole('img', { name: alt })).toBeVisible();
+    await expect(cover.getByRole('list', { name: 'Project tags' }).locator('li')).toHaveText([...names]);
   }
-  await featured.click();
-  const cover = page.getByTestId('case-cover');
-  await expect(
-    cover.getByRole('img', { name: 'A trail runner leaping between red rocks' }),
-  ).toBeVisible();
-  const tags = cover.getByRole('list', { name: 'Expert brands' });
-  await expect(tags.getByRole('listitem')).toHaveText(names);
 });

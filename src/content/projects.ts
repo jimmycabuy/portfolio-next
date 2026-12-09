@@ -27,13 +27,12 @@ function screenshots(label: string, prefix: string, desktop: number, mobile: num
     }),
   );
 }
-const c2cPhotograph = {
-  src: '/media/c2c-public.webp',
-  width: 1600,
-  height: 1345,
-  kind: 'public',
-  alt: 'A bike, a board and other sports gear in a workshop',
-} as const satisfies ProjectMedia;
+const expertBrands = [
+  { label: 'KIPRUN', href: 'https://kiprun.com' },
+  { label: 'SIMOND', href: 'https://simond.com' },
+  { label: 'VAN RYSEL', href: 'https://vanrysel.com' },
+  { label: 'SOLOGNAC', href: 'https://solognac.com' },
+] as const;
 
 export const projects: readonly Project[] = [
   {
@@ -43,7 +42,8 @@ export const projects: readonly Project[] = [
     team: 'Decathlon Belgium',
     kind: 'Marketplace / Front-end',
     group: 'featured',
-    visual: 'c2c',
+    cover: asset('decathlon-c2c', 'cover', 'Bicycles, a surfboard and sports gear in a workshop'),
+    coverTags: ['Decathlon Belgium', 'Marketplace'],
     intro: 'Giving sports gear a second life through peer-to-peer resale.',
     context:
       'Decathlon’s Belgian marketplace lets people buy and sell second-hand sports gear. The interface needs to make that journey easy to follow, from browsing to listing an item.',
@@ -51,7 +51,7 @@ export const projects: readonly Project[] = [
     contribution: 'I contributed to the browsing experience, listings and the seller journey.',
     stack: ['TypeScript', 'Svelte / SvelteKit'],
     links: [{ label: 'Visit the marketplace', href: 'https://c2c.decathlon.be/' }],
-    media: [c2cPhotograph],
+    media: [],
   },
   {
     slug: 'decathlon-expert-brands',
@@ -60,7 +60,7 @@ export const projects: readonly Project[] = [
     team: 'Decathlon',
     kind: 'E-commerce / Front-end',
     group: 'featured',
-    visual: 'brands',
+    coverTags: expertBrands.map(({ label }) => label),
     cover: asset('expert-brands', 'cover', 'A trail runner leaping between red rocks'),
     intro: 'Four distinct sports brands, with a shared approach to building the web.',
     context:
@@ -68,12 +68,7 @@ export const projects: readonly Project[] = [
     role: 'Front-end developer at Decathlon.',
     contribution: 'I worked on modular web experiences, from reusable components to page layouts.',
     stack: ['React', 'Next.js', 'TypeScript'],
-    links: [
-      { label: 'KIPRUN', href: 'https://kiprun.com' },
-      { label: 'SIMOND', href: 'https://simond.com' },
-      { label: 'VAN RYSEL', href: 'https://vanrysel.com' },
-      { label: 'SOLOGNAC', href: 'https://solognac.com' },
-    ],
+    links: expertBrands,
     media: [],
   },
   {

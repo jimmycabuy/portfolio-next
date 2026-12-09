@@ -30,7 +30,7 @@ export type Project = Readonly<{
   links: readonly SocialLink[];
   media: readonly ProjectMedia[];
   cover?: ProjectMedia;
-  visual?: 'c2c' | 'brands';
+  coverTags?: readonly string[];
 }>;
 export type Experience = Readonly<{
   id: string;

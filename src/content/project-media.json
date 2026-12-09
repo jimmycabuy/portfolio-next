@@ -259,5 +259,10 @@
     "src": "/media/covers/expert-brands.webp",
     "width": 1536,
     "height": 1024
+  },
+  "decathlon-c2c": {
+    "src": "/media/covers/decathlon-c2c.webp",
+    "width": 1536,
+    "height": 1025
   }
 }

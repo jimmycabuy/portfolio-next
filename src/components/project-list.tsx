@@ -5,53 +5,23 @@ import { Media } from './media';
 import { PointerPreview } from './pointer-preview';
 
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
-  if (project.cover)
-    return (
-      <div
-        className={
-          project.visual === 'brands'
-            ? `${styles.projectCover} ${styles.brandPhoto}`
-            : styles.projectCover
-        }
-      >
-        <Media
-          image={project.cover}
-          alt={project.cover.alt}
-          sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
-          priority={priority}
-        />
-        {project.visual === 'brands' && (
-          <ul className={styles.brandTags} aria-label="Expert brands">
-            {project.links.map(({ href, label }) => (
-              <li key={href}>{label}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-    );
-  const field = project.media[0];
-  const photo = field ? (
-    <div className={styles.coverVisual} aria-hidden>
-      <Media image={field} alt="" sizes="(max-width: 700px) 36vw, 26vw" />
-    </div>
-  ) : null;
+  if (!project.cover) return null;
+
   return (
-    <div
-      className={`${styles.projectCover} ${styles.wordCover} ${styles.c2cCover}`}
-      role="img"
-      aria-label="Editorial artwork: Decathlon peer-to-peer marketplace"
-    >
-      <div className={styles.coverTop}>
-        <span>DECATHLON BELGIUM</span>
-        <span>MARKETPLACE</span>
-      </div>
-      {photo}
-      <div className={styles.c2cLetter} aria-hidden>
-        c<span>2</span>c<span className="point">.</span>
-      </div>
-      <div className={styles.coverBottom} aria-hidden>
-        <span>Peer-to-peer resale</span>
-      </div>
+    <div className={styles.projectCover}>
+      <Media
+        image={project.cover}
+        alt={project.cover.alt}
+        sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
+        priority={priority}
+      />
+      {project.coverTags && (
+        <ul className={styles.coverTags} aria-label="Project tags">
+          {project.coverTags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
