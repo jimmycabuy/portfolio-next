@@ -1,9 +1,18 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
 import styles from './footer.module.css';
 import { profile, socials } from '@/content/profile';
-import { getBrusselsYear } from '@/lib/current-year';
-import { CurrentYear } from './current-year';
 import { IndexLabel, TextLink } from './editorial';
+const subscribe = () => () => {};
+
 export function Footer() {
+  // Read the browser's year rather than freezing it into the static build.
+  const year = useSyncExternalStore(
+    subscribe,
+    () => new Date().getFullYear(),
+    () => null,
+  );
   return (
     <footer className={`${styles.siteFooter} wrap`}>
       <div className={styles.footerMain}>
@@ -22,7 +31,7 @@ export function Footer() {
       </div>
       <div className={styles.footerBase}>
         <span>
-          {profile.name} · Brussels, BE · <CurrentYear initialYear={getBrusselsYear()} />
+          {profile.name} · Brussels, BE{year !== null && ` · ${year}`}
         </span>
         <nav aria-label="Social links">
           {socials

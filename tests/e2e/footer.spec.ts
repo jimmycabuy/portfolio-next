@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('updates the footer year without a reload or redeployment', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-31T22:59:30Z') });
-  await page.goto('/');
-
+test('shows the current browser year without a redeployment', async ({ page }) => {
   const footer = page.getByRole('contentinfo');
+
+  await page.clock.setFixedTime(new Date('2026-12-30T12:00:00Z'));
+  await page.goto('/');
   await expect(footer).toContainText('Jimmy Cabuy · Brussels, BE · 2026');
 
-  await page.clock.fastForward(61_000);
+  await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'));
+  await page.reload();
   await expect(footer).toContainText('Jimmy Cabuy · Brussels, BE · 2027');
 });
