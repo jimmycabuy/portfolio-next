@@ -31,6 +31,14 @@ html {
   background: var(--paper);
   color: var(--ink);
 }
+html,
+dialog {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+dialog::-webkit-scrollbar {
+  display: none;
+}
 body {
   margin: 0;
   font-family: var(--font-sans);

@@ -259,3 +259,19 @@ test('plays the Evidensy walkthrough inline and uses a still for reduced motion'
   await expect(video).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'Evidensy: desktop screenshot 1' })).toBeVisible();
 });
+
+test('hides native scrollbars without blocking document scrolling', async ({ page }) => {
+  await page.goto('/gallery');
+  await expect(page.getByRole('heading', { name: 'Photos', exact: true })).toBeVisible();
+
+  const hidden = await page.evaluate(() => {
+    const root = document.documentElement;
+    return (
+      getComputedStyle(root).getPropertyValue('scrollbar-width') === 'none' ||
+      getComputedStyle(root, '::-webkit-scrollbar').display === 'none'
+    );
+  });
+  expect(hidden).toBe(true);
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
