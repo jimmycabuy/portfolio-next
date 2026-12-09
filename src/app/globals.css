@@ -61,10 +61,14 @@ a {
 }
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
+}
+[data-pointer-focus] button:focus {
+  outline: none;
 }
 .wrap {
   width: min(100% - var(--gutter) * 2, var(--content-width));
