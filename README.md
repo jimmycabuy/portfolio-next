@@ -35,7 +35,11 @@ Browser tests cover navigation, keyboard focus, photo framing, reduced motion an
 - `public/media`: prepared image assets.
 - `tests`: unit and browser tests.
 
-The work index is the entry point for case studies. Each case study links back to its section. The photography grid uses dedicated desktop and mobile crops and opens the full upright photograph. Motion is reduced when requested by the operating system. Contact uses the visitor’s email app and a copy-address action; the application does not send email.
+Featured cards on Home and the complete Work index both link to case studies. Each case study links back to its section. The photography grid uses dedicated desktop and mobile crops and opens the full upright photograph. Motion is reduced when requested by the operating system. Contact uses the visitor’s email app and a copy-address action; the application does not send email.
+
+## Styles
+
+Keep design tokens, the document baseline, focus and reduced-motion defaults in `src/app/globals.css`. Styles specific to a route or component live in a colocated CSS Module. The shared editorial module contains reusable headings, labels and link styles. Interaction tests use roles and names, or stable test IDs for visual sub-elements, rather than generated class names.
 
 ## Deploying to Vercel
 

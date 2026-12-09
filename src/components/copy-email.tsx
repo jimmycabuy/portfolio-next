@@ -1,4 +1,6 @@
 'use client';
+import editorialStyles from './editorial.module.css';
+import styles from '@/app/contact/page.module.css';
 import { useState } from 'react';
 export function CopyEmail({ email }: { email: string }) {
   const [state, setState] = useState<'ready' | 'pending' | 'copied' | 'error'>('ready');
@@ -13,10 +15,15 @@ export function CopyEmail({ email }: { email: string }) {
   }
   return (
     <div>
-      <button className="plain-button" type="button" onClick={copy} disabled={state === 'pending'}>
+      <button
+        className={editorialStyles.plainButton}
+        type="button"
+        onClick={copy}
+        disabled={state === 'pending'}
+      >
         {state === 'pending' ? 'Copying…' : 'Copy email address'}
       </button>
-      <p className="status-line" role="status">
+      <p className={styles.statusLine} role="status">
         {state === 'copied'
           ? 'Email address copied.'
           : state === 'error'

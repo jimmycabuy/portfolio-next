@@ -1,4 +1,6 @@
 'use client';
+import styles from './gallery-grid.module.css';
+import editorialStyles from './editorial.module.css';
 import { getImageProps } from 'next/image';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { GalleryPhoto } from '@/content/gallery';
@@ -57,14 +59,14 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
     : null;
   return (
     <>
-      <ul className="gallery-grid">
+      <ul className={styles.galleryGrid} aria-label="Photographs" data-testid="photo-grid">
         {items.slice(0, limit).map((photo, index) => {
           const mobile = getImageProps({ ...photo.thumbnail, alt: '', sizes: '47vw' }).props;
           const desktop = getImageProps({ ...photo.landscapeThumbnail, alt: '', sizes: '23vw' }).props;
           return (
             <li key={photo.name}>
               <button
-                className="gallery-button"
+                className={styles.galleryButton}
                 type="button"
                 ref={(element) => {
                   tileRefs.current[index] = element;
@@ -72,14 +74,14 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
                 onClick={(e) => open(index, e.currentTarget)}
                 aria-haspopup="dialog"
               >
-                <picture className="gallery-tile">
+                <picture className={styles.galleryTile}>
                   <source media="(max-width: 700px)" srcSet={mobile.srcSet ?? mobile.src} sizes="47vw" />
                   <img {...desktop} alt="" />
                 </picture>
-                <span className="gallery-label">
+                <span className={styles.galleryLabel}>
                   <strong>{photo.place}</strong>
                   <span>{photo.country}</span>
-                  <span className="gallery-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span className={styles.galleryNumber}>{String(index + 1).padStart(2, '0')}</span>
                 </span>
               </button>
             </li>
@@ -87,12 +89,17 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
         })}
       </ul>
       {limit < items.length && (
-        <button type="button" className="plain-button gallery-more" ref={more} onClick={showMore}>
+        <button
+          type="button"
+          className={`${editorialStyles.plainButton} ${styles.galleryMore}`}
+          ref={more}
+          onClick={showMore}
+        >
           Show more photos ({Math.min(limit, items.length)}/{items.length})
         </button>
       )}
       <dialog
-        className="lightbox"
+        className={styles.lightbox}
         ref={dialog}
         onKeyDown={handleKey}
         aria-labelledby="lightbox-title"
@@ -101,15 +108,19 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
           returnTo.current?.focus();
         }}
       >
-        <div className="lightbox-head">
+        <div className={styles.lightboxHead}>
           <h2 id="lightbox-title">{item ? item.place : 'Photo viewer'}</h2>
-          <button type="button" className="plain-button" onClick={() => dialog.current?.close()}>
+          <button
+            type="button"
+            className={editorialStyles.plainButton}
+            onClick={() => dialog.current?.close()}
+          >
             Close
           </button>
         </div>
         {item && fullImage && (
           <picture
-            className="lightbox-photo"
+            className={styles.lightboxPhoto}
             onPointerDown={pointerStart}
             onPointerUp={pointerEnd}
             onPointerCancel={() => {
@@ -119,14 +130,14 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
             <img {...fullImage} alt={alt} key={item.name} loading="eager" />
           </picture>
         )}
-        <div className="lightbox-controls">
-          <button type="button" className="plain-button" onClick={() => step(-1)}>
+        <div className={styles.lightboxControls}>
+          <button type="button" className={editorialStyles.plainButton} onClick={() => step(-1)}>
             Previous
           </button>
           <p role="status">
             {item && selected !== null ? `${selected + 1} / ${items.length} · ${item.country}` : ''}
           </p>
-          <button type="button" className="plain-button" onClick={() => step(1)}>
+          <button type="button" className={editorialStyles.plainButton} onClick={() => step(1)}>
             Next
           </button>
         </div>

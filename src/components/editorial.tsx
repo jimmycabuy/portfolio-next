@@ -1,10 +1,11 @@
+import styles from './editorial.module.css';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 export function IndexLabel({ index, children }: { index?: string; children: ReactNode }) {
   return (
-    <span className="index-label">
+    <span className={styles.indexLabel}>
       {index && (
-        <span className="index-number" aria-hidden>
+        <span className={styles.indexNumber} aria-hidden>
           {index}
         </span>
       )}
@@ -21,7 +22,7 @@ export function TextLink({
   children: ReactNode;
   className?: string;
 }) {
-  const style = 'text-link ' + className;
+  const style = className ? `${styles.textLink} ${className}` : styles.textLink;
   return href.startsWith('/') && !href.endsWith('.pdf') ? (
     <Link className={style} href={href}>
       {children}
@@ -44,10 +45,10 @@ export function PageIntro({
   description: string;
 }) {
   return (
-    <section className="page-intro wrap">
+    <section className={`${styles.pageIntro} wrap`}>
       <IndexLabel index={index}>{label}</IndexLabel>
-      <div className="page-intro-grid">
-        <h1 className="page-title intro-motion">
+      <div className={styles.pageIntroGrid}>
+        <h1 className={`${styles.pageTitle} ${styles.introMotion}`}>
           {title}
           <span className="point" aria-hidden>
             .
@@ -68,7 +69,7 @@ export function Divider({
   aside?: ReactNode;
 }) {
   return (
-    <div className="divider">
+    <div className={styles.divider}>
       <IndexLabel index={index}>{children}</IndexLabel>
       {aside}
     </div>

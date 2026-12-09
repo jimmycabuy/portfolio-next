@@ -1,3 +1,4 @@
+import styles from './projects.module.css';
 import Link from 'next/link';
 import type { Project } from '@/content/models';
 import { Media } from './media';
@@ -6,63 +7,63 @@ import { PointerPreview } from './pointer-preview';
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
   if (project.cover)
     return (
-      <div className="project-cover">
+      <div className={styles.projectCover}>
         <Media
           image={project.cover}
           alt={project.cover.alt}
           sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
-          className="fit-cover"
+
           priority={priority}
         />
       </div>
     );
   const field = project.media[0];
   const photo = field ? (
-    <div className="cover-visual" aria-hidden>
+    <div className={styles.coverVisual} aria-hidden>
       <Media image={field} alt="" sizes="(max-width: 700px) 36vw, 26vw" />
     </div>
   ) : null;
   if (project.visual === 'brands')
     return (
       <div
-        className="project-cover word-cover brands-cover"
+        className={`${styles.projectCover} ${styles.wordCover} ${styles.brandsCover}`}
         role="img"
         aria-label="Editorial artwork: KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC"
       >
-        <div className="cover-top">
+        <div className={styles.coverTop}>
           <span>DECATHLON</span>
           <span>EXPERT BRANDS</span>
         </div>
         {photo}
-        <div className="word-stack" aria-hidden>
+        <div className={styles.wordStack} aria-hidden>
           <span>KIPRUN</span>
           <span>SIMOND</span>
           <span>VAN RYSEL</span>
           <span>SOLOGNAC</span>
         </div>
-        <div className="cover-bottom" aria-hidden>
+        <div className={styles.coverBottom} aria-hidden>
           <span>Four specialist brands</span>
-          <span className="cover-cross">+</span>
+          <span className={styles.coverCross}>+</span>
         </div>
       </div>
     );
   return (
     <div
-      className="project-cover word-cover c2c-cover"
+      className={`${styles.projectCover} ${styles.wordCover} ${styles.c2cCover}`}
       role="img"
       aria-label="Editorial artwork: Decathlon peer-to-peer marketplace"
     >
-      <div className="cover-top">
+      <div className={styles.coverTop}>
         <span>DECATHLON BELGIUM</span>
         <span>MARKETPLACE</span>
       </div>
       {photo}
-      <div className="c2c-letter" aria-hidden>
+      <div className={styles.c2cLetter} aria-hidden>
         c<span>2</span>c<span className="point">.</span>
       </div>
-      <div className="cover-bottom" aria-hidden>
+      <div className={styles.coverBottom} aria-hidden>
         <span>Peer-to-peer resale</span>
-        <span className="cover-cross">+</span>
+        <span className={styles.coverCross}>+</span>
       </div>
     </div>
   );
@@ -79,28 +80,28 @@ export function WorkList({
   );
   return (
     <PointerPreview items={previews}>
-      <ol className="work-list">
+      <ol className={styles.workList}>
         {projects.map((p, i) => (
           <li key={p.slug}>
             <Link
               href={`/projects/${p.slug}`}
-              className="work-row"
+              className={styles.workRow}
               data-preview={p.cover ? p.slug : undefined}
             >
-              <span className="row-index" aria-hidden>
+              <span className={styles.rowIndex} aria-hidden>
                 {String(i + 1 + numberOffset).padStart(2, '0')}
               </span>
-              <div className="row-title">
+              <div className={styles.rowTitle}>
                 <h3>{p.label}</h3>
                 <span>{p.kind}</span>
               </div>
               {p.cover && (
-                <div className="work-thumb" aria-hidden>
+                <div className={styles.workThumb} aria-hidden>
                   <Media image={p.cover} alt="" sizes="(max-width: 704px) 64px, 112px" />
                 </div>
               )}
-              <span className="row-year">{p.year}</span>
-              <span className="row-plus" aria-hidden>
+              <span className={styles.rowYear}>{p.year}</span>
+              <span className={styles.rowPlus} aria-hidden>
                 +
               </span>
             </Link>
@@ -112,19 +113,19 @@ export function WorkList({
 }
 function Feature({ project, index }: { project: Project; index: number }) {
   return (
-    <Link className="feature" href={`/projects/${project.slug}`}>
-      <div aria-hidden="true">
+    <Link className={styles.feature} href={`/projects/${project.slug}`}>
+      <div aria-hidden="true" data-testid="featured-cover">
         <ProjectCover project={project} />
       </div>
-      <div className="feature-info">
-        <span className="row-index" aria-hidden>
+      <div className={styles.featureInfo}>
+        <span className={styles.rowIndex} aria-hidden>
           {String(index + 1).padStart(2, '0')}
         </span>
         <div>
           <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
-        <span className="row-plus" aria-hidden>
+        <span className={styles.rowPlus} aria-hidden>
           +
         </span>
       </div>
@@ -134,7 +135,7 @@ function Feature({ project, index }: { project: Project; index: number }) {
 
 export function FeaturedProjects({ projects }: { projects: readonly Project[] }) {
   return (
-    <ol className="featured-grid">
+    <ol className={styles.featuredGrid}>
       {projects.map((p, i) => (
         <li key={p.slug}>
           <Feature project={p} index={i} />

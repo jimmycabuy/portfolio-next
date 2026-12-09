@@ -1,4 +1,5 @@
 'use client';
+import styles from './work-section-nav.module.css';
 import { useEffect, useState } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 
@@ -40,8 +41,8 @@ export function WorkSectionNav() {
   }, []);
   return (
     <LayoutGroup id="work-sections">
-      <nav className="wrap work-jump" aria-label="Work sections">
-        <span className="work-jump-label" aria-hidden>
+      <nav className={`wrap ${styles.workJump}`} aria-label="Work sections">
+        <span className={styles.workJumpLabel} aria-hidden>
           Index
         </span>
         {sections.map((s) => (
@@ -55,7 +56,7 @@ export function WorkSectionNav() {
             {active === s.id && (
               <motion.span
                 aria-hidden
-                className="work-marker"
+                className={styles.workMarker}
                 layoutId={reduced ? undefined : 'work-location'}
                 transition={{ type: 'spring', stiffness: 480, damping: 43 }}
               />

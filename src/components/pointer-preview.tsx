@@ -1,4 +1,5 @@
 'use client';
+import styles from './pointer-preview.module.css';
 import Image from 'next/image';
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { PreviewReveal } from './editorial-motion';
@@ -58,7 +59,8 @@ export function PointerPreview({
       {children}
       {active && media && (
         <div
-          className="pointer-preview"
+          className={styles.pointerPreview}
+          data-testid="pointer-preview"
           ref={preview}
           aria-hidden="true"
           style={{ transform: `translate3d(${active.x}px,${active.y}px,0)` }}

@@ -1,4 +1,6 @@
 'use client';
+import styles from './navigation.module.css';
+import editorialStyles from './editorial.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -24,7 +26,7 @@ export function NavigationLinks({
           const active = isSectionActive(current, item.href);
           return (
             <Link
-              className="nav-link"
+              className={styles.navLink}
               key={item.href}
               href={item.href}
               aria-current={
@@ -39,7 +41,7 @@ export function NavigationLinks({
               {active && (
                 <motion.span
                   aria-hidden
-                  className="nav-marker"
+                  className={styles.navMarker}
                   layoutId={reduced ? undefined : 'current-section'}
                   transition={{ type: 'spring', stiffness: 490, damping: 39 }}
                 />
@@ -62,10 +64,10 @@ export function MobileMenu({ items }: { items: readonly Navigation[] }) {
     dialog.current?.close();
   }
   return (
-    <div className="mobile-nav">
+    <div className={styles.mobileNav}>
       <button
         type="button"
-        className="menu-toggle"
+        className={styles.menuToggle}
         ref={trigger}
         aria-haspopup="dialog"
         aria-controls="mobile-menu"
@@ -80,7 +82,7 @@ export function MobileMenu({ items }: { items: readonly Navigation[] }) {
       </button>
       <dialog
         ref={dialog}
-        className="mobile-dialog"
+        className={styles.mobileDialog}
         id="mobile-menu"
         aria-labelledby="menu-title"
         onClose={() => {
@@ -88,12 +90,12 @@ export function MobileMenu({ items }: { items: readonly Navigation[] }) {
           if (!navigating.current) trigger.current?.focus();
         }}
       >
-        <div className="mobile-dialog-inner">
-          <div className="mobile-dialog-head">
-            <span className="index-label" id="menu-title">
+        <div className={styles.mobileDialogInner}>
+          <div className={styles.mobileDialogHead}>
+            <span className={editorialStyles.indexLabel} id="menu-title">
               Navigation
             </span>
-            <button type="button" className="menu-toggle" onClick={close}>
+            <button type="button" className={styles.menuToggle} onClick={close}>
               Close <span aria-hidden>×</span>
             </button>
           </div>

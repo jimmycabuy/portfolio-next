@@ -1,3 +1,4 @@
+import styles from '@/components/editorial.module.css';
 import { Divider, PageIntro, TextLink } from '@/components/editorial';
 import { GalleryGrid } from '@/components/gallery-grid';
 import { gallery } from '@/content/gallery';
@@ -17,7 +18,7 @@ export default function GalleryPage() {
         title="Photos"
         description="Places I’ve passed through, light that stayed with me. A street and travel notebook by thedailyjim."
       />
-      <section className="wrap section" aria-label="Photo gallery">
+      <section className={`wrap ${styles.section}`} aria-label="Photo gallery">
         <Divider index="01" aside={<TextLink href={profile.photoSite}>thedailyjim studio</TextLink>}>
           {gallery.length} photographs
         </Divider>

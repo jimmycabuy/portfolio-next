@@ -1,3 +1,5 @@
+import editorialStyles from '@/components/editorial.module.css';
+import styles from './page.module.css';
 import { PageIntro, Divider, TextLink } from '@/components/editorial';
 import { Media } from '@/components/media';
 import { experience, profile } from '@/content/profile';
@@ -16,21 +18,24 @@ export default function AboutPage() {
         title="About"
         description="I’m Jimmy, a front-end developer based in Brussels. I care about how an interface feels as much as what it does."
       />
-      <section className="wrap section about-grid" aria-label="Introduction">
-        <figure className="about-image">
+      <section
+        className={`wrap ${editorialStyles.section} ${styles.aboutGrid}`}
+        aria-label="Introduction"
+      >
+        <figure className={styles.aboutImage}>
           <Media
             image={profile.portrait}
             alt="Black-and-white studio portrait of Jimmy Cabuy"
             sizes="(max-width: 700px) 86vw, 36vw"
             priority
           />
-          <figcaption className="figure-caption">
+          <figcaption className={editorialStyles.figureCaption}>
             <span>Jimmy Cabuy</span>
             <span>Brussels, BE</span>
           </figcaption>
         </figure>
-        <div className="about-copy">
-          <p className="bio-highlight">From marketing to code, with a camera never far away.</p>
+        <div className={styles.aboutCopy}>
+          <p className={styles.bioHighlight}>From marketing to code, with a camera never far away.</p>
           <p>
             After earning my bachelor’s degree in e-business at EPHEC, I worked in digital marketing. I
             retrained at La Capsule so I could move from communicating about products to building them.
@@ -41,27 +46,27 @@ export default function AboutPage() {
             obvious.
           </p>
           <p>Outside work, I run and shoot photographs, mostly on the street or while travelling.</p>
-          <div className="case-links">
+          <div className={editorialStyles.linkGroup}>
             <TextLink href={profile.cv}>Read my résumé · PDF</TextLink>
             <TextLink href="/gallery">See my photography</TextLink>
           </div>
         </div>
       </section>
-      <section className="wrap section" aria-labelledby="timeline-heading">
+      <section className={`wrap ${editorialStyles.section}`} aria-labelledby="timeline-heading">
         <Divider index="01">Milestones</Divider>
-        <h2 className="section-title" id="timeline-heading">
+        <h2 className={editorialStyles.sectionTitle} id="timeline-heading">
           The path so far
           <span className="point" aria-hidden>
             .
           </span>
         </h2>
-        <ol className="timeline">
+        <ol className={styles.timeline}>
           {experience.map((e) => (
             <li key={e.id}>
               <time>{e.when}</time>
               <div>
                 <h3>{e.role}</h3>
-                <span className="org">{e.organization}</span>
+                <span className={styles.org}>{e.organization}</span>
                 <p>{e.description}</p>
               </div>
             </li>

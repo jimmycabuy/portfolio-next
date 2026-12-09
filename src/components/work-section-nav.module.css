@@ -1,0 +1,43 @@
+.workJump {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 3vw, 2.1rem);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--paper);
+  border-block: 1px solid var(--rule);
+  min-height: 3.2rem;
+  margin-bottom: 1.1rem;
+  font-size: clamp(0.74rem, 1.3vw, 0.86rem);
+  font-weight: 620;
+}
+.workJumpLabel {
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-right: auto;
+}
+.workJump a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 0.1rem;
+}
+.workJump a[aria-current] {
+  color: var(--ink);
+  font-weight: 750;
+}
+.workMarker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.52rem;
+  height: 1px;
+  background: var(--vermilion);
+}
+.workSection {
+  scroll-margin-top: 4.25rem;
+}

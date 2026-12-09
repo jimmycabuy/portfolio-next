@@ -1,0 +1,52 @@
+.contactGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.75fr);
+  gap: clamp(1.4rem, 6vw, 6.5rem);
+  align-items: start;
+  padding-top: clamp(1rem, 4vw, 4rem);
+  border-top: 1px solid var(--ink);
+}
+.contactEmail {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: clamp(1.16rem, 4vw, 4.05rem);
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.07em;
+  overflow-wrap: anywhere;
+}
+.contactActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.statusLine {
+  min-height: 1.35rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding-top: 0.32rem;
+}
+.socialIndex {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.socialIndex li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 640;
+}
+.socialIndex li a:hover span:last-child {
+  color: var(--focus);
+}
+@media (max-width: 44rem) {
+  .contactGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,8 @@
+import styles from './breadcrumb.module.css';
 import Link from 'next/link';
 export function WorkBreadcrumb({ title, section }: { title: string; section: string }) {
   return (
-    <nav className="breadcrumb wrap" aria-label="Breadcrumb">
+    <nav className={`${styles.breadcrumb} wrap`} aria-label="Breadcrumb">
       <ol>
         <li>
           <Link href="/projects">Work</Link>

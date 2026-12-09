@@ -1,0 +1,53 @@
+.siteFooter {
+  padding-bottom: clamp(1.3rem, 4vw, 3.3rem);
+  border-top: 1px solid var(--ink);
+}
+.footerMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2.4rem) 0;
+}
+.footerMain h2 {
+  font-size: clamp(2.7rem, 7vw, 7.2rem);
+  letter-spacing: -0.096em;
+  line-height: 0.95;
+  margin: 0.24em 0 0 -0.065em;
+  font-weight: 680;
+}
+.footerLink {
+  overflow-wrap: anywhere;
+}
+.footerLink a {
+  font-size: clamp(0.9rem, 2vw, 1.72rem);
+  letter-spacing: -0.045em;
+}
+.footerBase {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.footerBase nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.footerBase nav a {
+  font-size: 0.76rem;
+}
+@media (max-width: 44rem) {
+  .footerMain {
+    grid-template-columns: 1fr;
+  }
+}
+.footerMain h2 {
+  max-width: 10ch;
+}
