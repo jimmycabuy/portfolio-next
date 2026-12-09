@@ -4,7 +4,7 @@ A Next.js portfolio for Jimmy Cabuy, a front-end developer based in Brussels. It
 
 ## Getting started
 
-Install Node.js 22.13 or newer, then run:
+Install Node.js 26 LTS, then run:
 
 ```bash
 npm ci
