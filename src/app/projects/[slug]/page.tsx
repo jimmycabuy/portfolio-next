@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Divider, PageIntro, TextLink } from '@/components/editorial';
 import { WorkBreadcrumb } from '@/components/breadcrumb';
 import { Media } from '@/components/media';
+import { ProjectAnimation } from '@/components/project-animation';
 import { ProjectCover } from '@/components/project-list';
 import { getProject, projects, workSection } from '@/content/projects';
 import type { ProjectMedia } from '@/content/models';
@@ -39,18 +40,18 @@ function Screens({
       </h2>
       <div className={mobile ? `${styles.caseMediaGrid} ${styles.mobileScreens}` : styles.caseMediaGrid}>
         {items.map((item) => (
-          <figure className={styles.caseShot} key={item.src}>
-            <Media
-              image={item}
-              alt={item.alt}
-              sizes={mobile ? '(max-width: 700px) 44vw, 24vw' : '(max-width: 700px) 90vw, 42vw'}
-            />
-            {item.animation && (
-              <figcaption className={editorialStyles.figureCaption}>
-                <a className={editorialStyles.textLink} href={item.animation}>
-                  Watch the original animation (GIF)
-                </a>
-              </figcaption>
+          <figure
+            className={item.clip ? `${styles.caseShot} ${styles.animatedShot}` : styles.caseShot}
+            key={item.src}
+          >
+            {item.clip ? (
+              <ProjectAnimation image={item} />
+            ) : (
+              <Media
+                image={item}
+                alt={item.alt}
+                sizes={mobile ? '(max-width: 700px) 44vw, 24vw' : '(max-width: 700px) 90vw, 42vw'}
+              />
             )}
           </figure>
         ))}
@@ -134,6 +135,8 @@ export default async function ProjectPage({ params }: Params) {
         items={p.media.filter((x) => x.kind === 'mobile')}
         mobile
       />
+
+      <Screens title="App screens" index="02" items={p.media.filter((x) => x.kind === 'app')} mobile />
 
       <nav className={`wrap ${styles.casePager} ${styles.caseSection}`} aria-label="Back to work">
         <TextLink href={`/projects#${section}`}>Back to Work</TextLink>

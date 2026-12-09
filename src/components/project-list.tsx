@@ -43,7 +43,6 @@ export function ProjectCover({ project, priority = false }: { project: Project; 
         </div>
         <div className={styles.coverBottom} aria-hidden>
           <span>Four specialist brands</span>
-          <span className={styles.coverCross}>+</span>
         </div>
       </div>
     );
@@ -63,7 +62,6 @@ export function ProjectCover({ project, priority = false }: { project: Project; 
       </div>
       <div className={styles.coverBottom} aria-hidden>
         <span>Peer-to-peer resale</span>
-        <span className={styles.coverCross}>+</span>
       </div>
     </div>
   );
@@ -101,9 +99,6 @@ export function WorkList({
                 </div>
               )}
               <span className={styles.rowYear}>{p.year}</span>
-              <span className={styles.rowPlus} aria-hidden>
-                +
-              </span>
             </Link>
           </li>
         ))}
@@ -125,9 +120,6 @@ function Feature({ project, index }: { project: Project; index: number }) {
           <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
-        <span className={styles.rowPlus} aria-hidden>
-          +
-        </span>
       </div>
     </Link>
   );

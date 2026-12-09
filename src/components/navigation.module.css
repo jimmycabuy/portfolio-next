@@ -1,12 +1,21 @@
 .masthead {
+  --masthead-gap: 1rem;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-height: 5.25rem;
-  gap: 1rem;
+  gap: var(--masthead-gap);
   border-bottom: 1px solid var(--rule);
 }
+/* Shared by the page header and the dialog so the brand, rule and toggle stay put. */
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--masthead-gap);
+  justify-self: start;
+}
 .monogram {
+  flex: none;
   display: inline-flex;
   height: 2.45rem;
   width: 2.45rem;
@@ -57,14 +66,18 @@
   display: none;
 }
 .menuToggle {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 2.75rem 1rem;
   align-items: center;
+  text-align: end;
   gap: 0.55rem;
   min-height: 2.75rem;
   font-size: 0.87rem;
   font-weight: 700;
 }
 .menuToggle span {
+  display: grid;
+  place-items: center;
   font-size: 1.3rem;
   line-height: 1;
   font-weight: 380;
@@ -81,16 +94,8 @@
   color: var(--ink);
   background: var(--paper);
 }
-.mobileDialogInner {
-  padding: clamp(1.25rem, 5vw, 2rem);
-}
-.mobileDialogHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.75rem;
-  margin-bottom: 2rem;
+.mobileDialogNav {
+  padding-block: 2rem;
 }
 .mobileDialog nav a {
   display: grid;
@@ -113,8 +118,8 @@
 }
 @media (max-width: 44rem) {
   .masthead {
+    --masthead-gap: 0.7rem;
     min-height: 4.15rem;
-    gap: 0.7rem;
   }
   .desktopNav {
     display: none;

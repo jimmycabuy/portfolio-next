@@ -1,11 +1,26 @@
 'use client';
 import styles from './navigation.module.css';
-import editorialStyles from './editorial.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import type { Navigation } from '@/content/models';
+
+export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: () => void }) {
+  return (
+    <Link href="/" className={styles.brandLink} onNavigate={onNavigate}>
+      <span className={styles.monogram} aria-hidden>
+        <span>
+          JC<span className="point">.</span>
+        </span>
+      </span>
+      <span className={styles.mastheadCaption}>
+        <strong>{name}</strong>
+        <span>Front-end / UI</span>
+      </span>
+    </Link>
+  );
+}
 
 export function isSectionActive(path: string, href: string): boolean {
   return path === href || (href !== '/' && path.startsWith(href + '/'));
@@ -53,9 +68,10 @@ export function NavigationLinks({
     </LayoutGroup>
   );
 }
-export function MobileMenu({ items }: { items: readonly Navigation[] }) {
+export function MobileMenu({ items, brandName }: { items: readonly Navigation[]; brandName: string }) {
   const trigger = useRef<HTMLButtonElement>(null),
-    dialog = useRef<HTMLDialogElement>(null);
+    dialog = useRef<HTMLDialogElement>(null),
+    closeButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const reduced = useReducedMotion();
@@ -75,6 +91,7 @@ export function MobileMenu({ items }: { items: readonly Navigation[] }) {
         onClick={() => {
           navigating.current = false;
           dialog.current?.showModal();
+          closeButton.current?.focus();
           setOpen(true);
         }}
       >
@@ -90,18 +107,26 @@ export function MobileMenu({ items }: { items: readonly Navigation[] }) {
           if (!navigating.current) trigger.current?.focus();
         }}
       >
-        <div className={styles.mobileDialogInner}>
-          <div className={styles.mobileDialogHead}>
-            <span className={editorialStyles.indexLabel} id="menu-title">
-              Navigation
-            </span>
-            <button type="button" className={styles.menuToggle} onClick={close}>
+        <div className="wrap">
+          <h2 className="sr-only" id="menu-title">
+            Navigation
+          </h2>
+          <div className={styles.masthead}>
+            <BrandLink
+              name={brandName}
+              onNavigate={() => {
+                navigating.current = path !== '/';
+                close();
+              }}
+            />
+            <button type="button" className={styles.menuToggle} onClick={close} ref={closeButton}>
               Close <span aria-hidden>×</span>
             </button>
           </div>
           {open && (
             <motion.nav
               aria-label="Mobile navigation"
+              className={styles.mobileDialogNav}
               initial={reduced ? false : 'hidden'}
               animate="shown"
               variants={{ hidden: {}, shown: { transition: { staggerChildren: reduced ? 0 : 0.045 } } }}

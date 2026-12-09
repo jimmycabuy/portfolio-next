@@ -2,7 +2,7 @@ import media from './project-media.json';
 import type { InternalPath, Project, ProjectMedia } from './models';
 import { profile } from './profile';
 
-type MappedImage = { src: string; width: number; height: number; animation?: string };
+type MappedImage = { src: string; width: number; height: number; clip?: string };
 const images: Record<string, MappedImage> = media;
 function asset(key: string, kind: ProjectMedia['kind'], alt: string): ProjectMedia {
   const file = images[key];
@@ -10,7 +10,7 @@ function asset(key: string, kind: ProjectMedia['kind'], alt: string): ProjectMed
   return {
     ...file,
     src: file.src as InternalPath,
-    animation: file.animation as InternalPath | undefined,
+    clip: file.clip as InternalPath | undefined,
     kind,
     alt,
   };
@@ -97,6 +97,7 @@ export const projects: readonly Project[] = [
     slug: 'thedailyjim',
     label: 'thedailyjim',
     title: 'thedailyjim',
+    year: '2024',
     kind: 'Photography / Web design',
     group: 'independent',
     intro: 'An independent home for my travel and street photography.',
@@ -107,8 +108,12 @@ export const projects: readonly Project[] = [
       'I designed the site around the way I shoot and sequence my work: images lead, with just enough text to give them a place.',
     stack: ['SvelteKit'],
     links: [{ label: 'Visit the photography studio', href: profile.photoSite }],
-    cover: asset('2-tdj', 'cover', 'thedailyjim photography website project artwork'),
-    media: screenshots('thedailyjim', 'tdj', 7, 7),
+    cover: asset('tdj-studio-cover', 'cover', 'thedailyjim studio homepage and Canada photographs'),
+    media: [
+      asset('tdj-studio-home', 'desktop', 'The studio homepage with a row of photographs from Canada'),
+      asset('tdj-studio-lightbox', 'desktop', 'The studio photo viewer displaying a lake in Canada'),
+      asset('tdj-studio-mobile', 'mobile', 'The studio homepage on a phone with travel photo strips'),
+    ],
   },
   {
     slug: 'uwork',
@@ -125,7 +130,9 @@ export const projects: readonly Project[] = [
     stack: ['React Native', 'Node.js', 'MongoDB'],
     links: [{ label: 'Watch the Uwork demo', href: 'https://youtu.be/pDvhGFhw3gk' }],
     cover: asset('1-uwork', 'cover', 'Uwork app project artwork'),
-    media: screenshots('Uwork', 'uwork', 2, 6),
+    media: Array.from({ length: 6 }, (_, index) =>
+      asset(`uwork-screen-mobile-${index + 1}`, 'app', `Uwork app screen ${index + 1}`),
+    ),
   },
   {
     slug: 'jimpad',

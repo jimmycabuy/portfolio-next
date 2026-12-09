@@ -55,13 +55,21 @@ test('opens projects from Home and Work and returns to the right section', async
     await page.getByRole('link', { name: new RegExp(title, 'i') }).click();
     await expect(page).toHaveURL(new RegExp(`/projects/${slug}/?$`));
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-    await expect(page.getByRole('img', { name: /mobile screenshot/ }).first()).toBeVisible();
+    if (slug === 'uwork') {
+      await expect(page.getByRole('region', { name: 'App screens' }).getByRole('img')).toHaveCount(6);
+      await expect(page.getByRole('region', { name: /desktop|mobile screenshots/i })).toHaveCount(0);
+    } else {
+      await expect(page.getByRole('img', { name: /mobile screenshot/ }).first()).toBeVisible();
+    }
     await page.getByRole('link', { name: 'Back to Work', exact: true }).click();
     await expect(page).toHaveURL(/projects\/?#independent$/);
   }
   await page.getByRole('link', { name: /thedailyjim/ }).click();
   await expect(page.getByRole('heading', { name: 'thedailyjim', exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: /mobile screenshot/ })).toHaveCount(7);
+  await expect(page.getByText('2024', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /studio homepage with a row/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /studio photo viewer/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /studio homepage on a phone/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to Work' })).toHaveAttribute(
     'href',
     '/projects#independent',
@@ -121,7 +129,7 @@ test('handles mobile navigation without horizontal overflow', async ({ page, isM
     expect(sizes.body, path).toBeLessThanOrEqual(sizes.view + 1);
   }
 });
-test('serves the résumé, sitemap and a real 404', async ({ page, request }) => {
+test('serves the CV, sitemap and a real 404', async ({ page, request }) => {
   await page.goto('/contact');
   await expect(page.getByRole('link', { name: 'Open email app' })).toHaveAttribute(
     'href',
@@ -179,9 +187,13 @@ test('aligns the case study layout and makes desktop captures readable on phones
   expect(Math.abs(a.x - b.x)).toBeLessThan(1);
   expect(Math.abs(a.width - b.width)).toBeLessThan(1);
   const pictures = shots.locator('figure');
-  const first = await pictures.nth(0).boundingBox();
-  const second = await pictures.nth(1).boundingBox();
-  if (!first || !second) throw new Error('Missing case study pictures');
+  const image = await cover.getByRole('img').boundingBox();
+  const animated = await pictures.nth(0).boundingBox();
+  const first = await pictures.nth(1).boundingBox();
+  const second = await pictures.nth(2).boundingBox();
+  if (!image || !animated || !first || !second) throw new Error('Missing case study pictures');
+  expect(image.width).toBeCloseTo(a.width, 0);
+  expect(animated.width).toBeCloseTo(a.width, 0);
   if (isMobile) {
     expect(first.width).toBeCloseTo(a.width, 0);
     expect(second.y).toBeGreaterThan(first.y + first.height);
@@ -189,4 +201,41 @@ test('aligns the case study layout and makes desktop captures readable on phones
     expect(second.x).toBeGreaterThan(first.x + first.width);
     expect(second.y).toBeCloseTo(first.y, 0);
   }
+});
+
+test('opens web links and the CV in new tabs without changing internal navigation', async ({ page }) => {
+  for (const path of ['/', '/about', '/contact', '/gallery', '/projects/decathlon-expert-brands']) {
+    await page.goto(path);
+    const links = page.locator('a[href^="https://"], a[href$=".pdf"]');
+    expect(await links.count()).toBeGreaterThan(0);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    if (path === '/') {
+      await expect(page.getByRole('link', { name: 'Explore work', exact: true })).not.toHaveAttribute(
+        'target',
+        '_blank',
+      );
+    }
+  }
+});
+test('plays the Evidensy walkthrough inline and uses a still for reduced motion', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/projects/evidensy');
+  const video = page.locator('video');
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveJSProperty('autoplay', true);
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('playsInline', true);
+  if (!isMobile) {
+    await expect
+      .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
+      .toBeGreaterThan(0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(video).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Evidensy: desktop screenshot 1' })).toBeVisible();
 });
