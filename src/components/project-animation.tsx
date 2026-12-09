@@ -28,7 +28,8 @@ export function ProjectAnimation({ image }: { image: ProjectMedia }) {
       height={image.height}
       preload="none"
       autoPlay
-      controls
+      disablePictureInPicture
+      disableRemotePlayback
       loop
       muted
       playsInline

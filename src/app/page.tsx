@@ -45,7 +45,7 @@ export default function Home() {
               <Link href="/projects" className={styles.solidLink}>
                 Explore work
               </Link>
-              <TextLink href={profile.cv}>CV · PDF</TextLink>
+              <TextLink href={profile.cv}>Resume · PDF</TextLink>
             </div>
           </div>
           <figure className={`${styles.heroPortrait} ${editorialStyles.introMotion}`}>

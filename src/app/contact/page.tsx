@@ -46,7 +46,7 @@ export default function ContactPage() {
             ))}
           <li>
             <OutboundLink href={profile.cv}>
-              <span>CV</span>
+              <span>Resume</span>
               <span>PDF</span>
             </OutboundLink>
           </li>

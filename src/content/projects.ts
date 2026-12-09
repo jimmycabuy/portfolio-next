@@ -112,7 +112,11 @@ export const projects: readonly Project[] = [
     media: [
       asset('tdj-studio-home', 'desktop', 'The studio homepage with a row of photographs from Canada'),
       asset('tdj-studio-lightbox', 'desktop', 'The studio photo viewer displaying a lake in Canada'),
+      asset('tdj-studio-about-desktop', 'desktop', 'The studio About me section on desktop'),
+      asset('tdj-studio-footer-desktop', 'desktop', 'The studio footer on desktop'),
       asset('tdj-studio-mobile', 'mobile', 'The studio homepage on a phone with travel photo strips'),
+      asset('tdj-studio-about-mobile', 'mobile', 'The studio About me section on mobile'),
+      asset('tdj-studio-footer-mobile', 'mobile', 'The studio footer on mobile'),
     ],
   },
   {

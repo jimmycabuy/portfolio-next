@@ -47,3 +47,26 @@ test('the mobile dialog keeps the header rule and toggle in the same position', 
   await expect(dialog).not.toBeVisible();
   await expect(menu).toBeFocused();
 });
+
+test('hides the mobile toggle focus ring only for touch activation', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch menu only');
+  await page.goto('/projects');
+  const menu = page.getByRole('banner').getByRole('button', { name: 'Menu' });
+  const dialog = page.getByRole('dialog', { name: 'Navigation' });
+  const close = dialog.getByRole('button', { name: 'Close' });
+
+  await menu.tap();
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'none');
+  await close.tap();
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'solid');
+});

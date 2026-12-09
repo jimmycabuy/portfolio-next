@@ -47,7 +47,7 @@ export default function AboutPage() {
           </p>
           <p>Outside work, I run and shoot photographs, mostly on the street or while travelling.</p>
           <div className={editorialStyles.linkGroup}>
-            <TextLink href={profile.cv}>View CV · PDF</TextLink>
+            <TextLink href={profile.cv}>View resume · PDF</TextLink>
             <TextLink href="/gallery">See my photography</TextLink>
           </div>
         </div>

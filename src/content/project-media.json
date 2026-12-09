@@ -234,5 +234,25 @@
     "src": "/media/screens/tdj-studio-mobile.webp",
     "width": 390,
     "height": 844
+  },
+  "tdj-studio-about-desktop": {
+    "src": "/media/screens/tdj-studio-about-desktop.webp",
+    "width": 1363,
+    "height": 611
+  },
+  "tdj-studio-footer-desktop": {
+    "src": "/media/screens/tdj-studio-footer-desktop.webp",
+    "width": 1363,
+    "height": 296
+  },
+  "tdj-studio-footer-mobile": {
+    "src": "/media/screens/tdj-studio-footer-mobile.webp",
+    "width": 390,
+    "height": 248
+  },
+  "tdj-studio-about-mobile": {
+    "src": "/media/screens/tdj-studio-about-mobile.webp",
+    "width": 390,
+    "height": 1165
   }
 }

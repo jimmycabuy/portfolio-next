@@ -70,6 +70,16 @@ test('opens projects from Home and Work and returns to the right section', async
   await expect(page.getByRole('img', { name: /studio homepage with a row/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /studio photo viewer/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /studio homepage on a phone/ })).toBeVisible();
+  for (const [region, device] of [
+    ['Desktop screenshots', 'desktop'],
+    ['Mobile screenshots', 'mobile'],
+  ] as const) {
+    const screenshots = page.getByRole('region', { name: region });
+    await expect(
+      screenshots.getByRole('img', { name: `The studio About me section on ${device}` }),
+    ).toBeVisible();
+    await expect(screenshots.getByRole('img', { name: `The studio footer on ${device}` })).toBeVisible();
+  }
   await expect(page.getByRole('link', { name: 'Back to Work' })).toHaveAttribute(
     'href',
     '/projects#independent',
@@ -129,7 +139,7 @@ test('handles mobile navigation without horizontal overflow', async ({ page, isM
     expect(sizes.body, path).toBeLessThanOrEqual(sizes.view + 1);
   }
 });
-test('serves the CV, sitemap and a real 404', async ({ page, request }) => {
+test('serves the resume, sitemap and a real 404', async ({ page, request }) => {
   await page.goto('/contact');
   await expect(page.getByRole('link', { name: 'Open email app' })).toHaveAttribute(
     'href',
@@ -203,9 +213,17 @@ test('aligns the case study layout and makes desktop captures readable on phones
   }
 });
 
-test('opens web links and the CV in new tabs without changing internal navigation', async ({ page }) => {
+test('opens web links and the resume in new tabs without changing internal navigation', async ({
+  page,
+}) => {
   for (const path of ['/', '/about', '/contact', '/gallery', '/projects/decathlon-expert-brands']) {
     await page.goto(path);
+    if (['/', '/about', '/contact'].includes(path)) {
+      await expect(page.getByRole('main').getByRole('link', { name: /resume.*pdf/i })).toHaveAttribute(
+        'target',
+        '_blank',
+      );
+    }
     const links = page.locator('a[href^="https://"], a[href$=".pdf"]');
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {
@@ -228,6 +246,8 @@ test('plays the Evidensy walkthrough inline and uses a still for reduced motion'
   const video = page.locator('video');
   await video.scrollIntoViewIfNeeded();
   await expect(video).toHaveJSProperty('autoplay', true);
+  await expect(video).toHaveJSProperty('loop', true);
+  await expect(video).toHaveJSProperty('controls', false);
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveJSProperty('playsInline', true);
   if (!isMobile) {
