@@ -15,6 +15,15 @@ function asset(key: string, kind: ProjectMedia['kind'], alt: string): ProjectMed
     alt,
   };
 }
+function caseCapture(
+  key: string,
+  section: string,
+  kind: 'desktop' | 'mobile',
+  alt: string,
+  caption: string,
+): ProjectMedia {
+  return { ...asset(key, kind, alt), section, caption };
+}
 function screenshots(label: string, prefix: string, desktop: number, mobile: number) {
   return (['desktop', 'mobile'] as const).flatMap((kind) =>
     Array.from({ length: kind === 'desktop' ? desktop : mobile }, (_, index) => {
@@ -46,12 +55,56 @@ export const projects: readonly Project[] = [
     coverTags: ['Decathlon Belgium', 'Marketplace'],
     intro: 'Giving sports gear a second life through peer-to-peer resale.',
     context:
-      'Decathlon’s Belgian marketplace lets people buy and sell second-hand sports gear. The interface needs to make that journey easy to follow, from browsing to listing an item.',
-    role: 'Front-end developer on the Decathlon Belgium product team.',
-    contribution: 'I contributed to the browsing experience, listings and the seller journey.',
+      'Decathlon’s Belgian resale marketplace connects people buying and selling second-hand sports gear. For sellers, publishing a listing means navigating account setup, identity verification and the listing itself.',
+    role: 'Front-end developer at Decathlon Belgium, with a focus on the seller journey.',
+    contribution:
+      'I worked on the seller dashboard, the standalone listing form and reminders for incomplete identity verification. I also contributed to Quick Resale and Locker, two routes into selling for people who had already bought gear from Decathlon.',
     stack: ['TypeScript', 'Svelte / SvelteKit'],
     links: [{ label: 'Visit the marketplace', href: 'https://c2c.decathlon.be/' }],
-    media: [],
+    caseSections: [
+      {
+        id: 'marketplace',
+        title: 'The resale marketplace',
+        description:
+          'The public marketplace explains how resale works and gives buyers and sellers separate ways to get started.',
+      },
+      {
+        id: 'seller-journey',
+        title: 'From account to listing',
+        description:
+          'We separated account creation and listing into distinct steps. Sellers could start a listing before completing verification; the dashboard showed what still needed their attention. The screenshots show the public explanation of the flow, not the signed-in dashboard.',
+      },
+    ],
+    media: [
+      caseCapture(
+        'c2c-desktop',
+        'marketplace',
+        'desktop',
+        'Decathlon Belgium’s public second-hand marketplace landing page',
+        'Marketplace · desktop',
+      ),
+      caseCapture(
+        'c2c-mobile',
+        'marketplace',
+        'mobile',
+        'Mobile landing page with an entry point to sell an item',
+        'Marketplace · mobile',
+      ),
+      caseCapture(
+        'c2c-seller-desktop',
+        'seller-journey',
+        'desktop',
+        'Public guide to creating a seller profile, listing an item, shipping it and getting paid',
+        'Seller guide · desktop',
+      ),
+      caseCapture(
+        'c2c-seller-mobile',
+        'seller-journey',
+        'mobile',
+        'Public mobile seller guide with the steps to create a profile and list an item',
+        'Seller guide · mobile',
+      ),
+    ],
   },
   {
     slug: 'decathlon-expert-brands',
@@ -62,14 +115,96 @@ export const projects: readonly Project[] = [
     group: 'featured',
     coverTags: expertBrands.map(({ label }) => label),
     cover: asset('expert-brands', 'cover', 'A trail runner leaping between red rocks'),
-    intro: 'Four distinct sports brands, with a shared approach to building the web.',
+    intro: 'A shared front-end approach for four distinct Decathlon brand sites.',
     context:
-      'KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC each have their own editorial voice and product range. The project spans their brand websites.',
+      'KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC speak to different sporting communities. Each site has to balance product discovery with a distinct editorial identity.',
     role: 'Front-end developer at Decathlon.',
-    contribution: 'I worked on modular web experiences, from reusable components to page layouts.',
+    contribution:
+      'I contributed to reusable React components and responsive page layouts in Next.js. The shared approach made it possible to keep common layout patterns while leaving room for each brand’s photography and content.',
     stack: ['React', 'Next.js', 'TypeScript'],
     links: expertBrands,
-    media: [],
+    caseSections: [
+      {
+        id: 'kiprun',
+        title: 'KIPRUN',
+        description:
+          'Road and trail running, with footwear and equipment presented alongside training and race stories.',
+      },
+      {
+        id: 'simond',
+        title: 'SIMOND',
+        description: 'Climbing and mountain sports, from the crag to alpine terrain.',
+      },
+      {
+        id: 'van-rysel',
+        title: 'VAN RYSEL',
+        description: 'Road cycling, with performance bikes and equipment.',
+      },
+      {
+        id: 'solognac',
+        title: 'SOLOGNAC',
+        description:
+          'Hunting and wildlife observation, with outdoor gear presented in its field context.',
+      },
+    ],
+    media: [
+      caseCapture(
+        'kiprun-desktop',
+        'kiprun',
+        'desktop',
+        'KIPRUN’s KIPCLIMB MAX trail campaign with desktop navigation',
+        'Homepage · desktop',
+      ),
+      caseCapture(
+        'kiprun-mobile',
+        'kiprun',
+        'mobile',
+        'KIPRUN’s KIPCLIMB MAX trail campaign with stacked mobile controls',
+        'Homepage · mobile',
+      ),
+      caseCapture(
+        'simond-desktop',
+        'simond',
+        'desktop',
+        'SIMOND’s backcountry skiing campaign on a wide viewport',
+        'Homepage · desktop',
+      ),
+      caseCapture(
+        'simond-mobile',
+        'simond',
+        'mobile',
+        'SIMOND’s backcountry skiing campaign with stacked mobile calls to action',
+        'Homepage · mobile',
+      ),
+      caseCapture(
+        'vanrysel-desktop',
+        'van-rysel',
+        'desktop',
+        'VAN RYSEL cycling category cards for road, gravel and indoor riding on desktop',
+        'Categories · desktop',
+      ),
+      caseCapture(
+        'vanrysel-mobile',
+        'van-rysel',
+        'mobile',
+        'VAN RYSEL cycling category cards in a horizontal mobile carousel',
+        'Categories · mobile',
+      ),
+      caseCapture(
+        'solognac-desktop',
+        'solognac',
+        'desktop',
+        'SOLOGNAC’s hunting and wildlife exploration category panels on desktop',
+        'Categories · desktop',
+      ),
+      caseCapture(
+        'solognac-mobile',
+        'solognac',
+        'mobile',
+        'SOLOGNAC’s hunting category panel on mobile',
+        'Categories · mobile',
+      ),
+    ],
   },
   {
     slug: 'evidensy',

@@ -2,12 +2,15 @@ import styles from '@/components/projects.module.css';
 import editorialStyles from '@/components/editorial.module.css';
 import { notFound } from 'next/navigation';
 import { Divider, PageIntro, TextLink } from '@/components/editorial';
+import caseStyles from './case-study.module.css';
+import { CaseProgress } from '@/components/case-progress';
+import { EditorialReveal } from '@/components/editorial-motion';
 import { WorkBreadcrumb } from '@/components/breadcrumb';
 import { Media } from '@/components/media';
 import { ProjectAnimation } from '@/components/project-animation';
 import { ProjectCover } from '@/components/project-list';
 import { getProject, projects, workSection } from '@/content/projects';
-import type { ProjectMedia } from '@/content/models';
+import type { CaseSection, ProjectMedia } from '@/content/models';
 import { pageMetadata } from '@/lib/site';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -59,17 +62,60 @@ function Screens({
     </section>
   );
 }
+function CaseChapter({
+  chapter,
+  items,
+  index,
+}: {
+  chapter: CaseSection;
+  items: readonly ProjectMedia[];
+  index: string;
+}) {
+  const titleId = `chapter-${chapter.id}`;
+
+  return (
+    <section className={`wrap ${styles.caseSection}`} aria-labelledby={titleId}>
+      <div className={caseStyles.chapterRule} aria-hidden="true">
+        {index}
+      </div>
+      <EditorialReveal className={caseStyles.heading}>
+        <h2 id={titleId}>{chapter.title}</h2>
+        <p>{chapter.description}</p>
+      </EditorialReveal>
+      <EditorialReveal className={caseStyles.pair}>
+        {items.map((item) => (
+          <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
+            <div className={caseStyles.imageFrame}>
+              <Media
+                image={item}
+                alt={item.alt}
+                sizes={
+                  item.kind === 'mobile'
+                    ? '(max-width: 700px) min(74vw, 320px), 20vw'
+                    : '(max-width: 700px) 90vw, 65vw'
+                }
+              />
+            </div>
+            {item.caption && <figcaption>{item.caption}</figcaption>}
+          </figure>
+        ))}
+      </EditorialReveal>
+    </section>
+  );
+}
+
 export default async function ProjectPage({ params }: Params) {
   const p = getProject((await params).slug);
   if (!p) notFound();
   const section = workSection(p);
   return (
     <article className={styles.caseStudy}>
+      <CaseProgress />
       <WorkBreadcrumb title={p.label} section={section} />
       <div className={styles.caseHeading}>
         <PageIntro index="01" label="Case study" title={p.title} description={p.intro} />
       </div>
-      <div className={`wrap ${styles.caseHero}`} data-testid="case-cover">
+      <div className={`wrap ${styles.caseHero} ${caseStyles.coverEntrance}`} data-testid="case-cover">
         <ProjectCover project={p} priority />
       </div>
       <section className={`wrap ${styles.caseSection}`} aria-labelledby="case-context">
@@ -124,19 +170,36 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         </div>
       </section>
-      <Screens
-        title="Desktop screenshots"
-        index="02"
-        items={p.media.filter((x) => x.kind === 'desktop')}
-      />
-      <Screens
-        title="Mobile screenshots"
-        index="03"
-        items={p.media.filter((x) => x.kind === 'mobile')}
-        mobile
-      />
-
-      <Screens title="App screens" index="02" items={p.media.filter((x) => x.kind === 'app')} mobile />
+      {p.caseSections ? (
+        p.caseSections.map((chapter, i) => (
+          <CaseChapter
+            chapter={chapter}
+            items={p.media.filter((item) => item.section === chapter.id)}
+            index={String(i + 2).padStart(2, '0')}
+            key={chapter.id}
+          />
+        ))
+      ) : (
+        <>
+          <Screens
+            title="Desktop screenshots"
+            index="02"
+            items={p.media.filter((x) => x.kind === 'desktop')}
+          />
+          <Screens
+            title="Mobile screenshots"
+            index="03"
+            items={p.media.filter((x) => x.kind === 'mobile')}
+            mobile
+          />
+          <Screens
+            title="App screens"
+            index="02"
+            items={p.media.filter((x) => x.kind === 'app')}
+            mobile
+          />
+        </>
+      )}
 
       <nav className={`wrap ${styles.casePager} ${styles.caseSection}`} aria-label="Back to work">
         <TextLink href={`/projects#${section}`}>Back to Work</TextLink>

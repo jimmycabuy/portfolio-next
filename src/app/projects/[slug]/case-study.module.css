@@ -1,0 +1,110 @@
+.chapterRule {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--ink);
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapterRule::before {
+  content: '';
+  width: 1.1rem;
+  height: 1px;
+  background: var(--vermilion);
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 0.6rem clamp(1rem, 3vw, 3rem);
+  margin: clamp(0.55rem, 2vw, 1.65rem) 0 clamp(1.05rem, 2.8vw, 2.25rem);
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 5vw, 4.25rem);
+  font-weight: 680;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.heading p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 2.3fr);
+  align-items: start;
+  gap: clamp(0.75rem, 1.8vw, 1.6rem);
+}
+
+.pair figure {
+  margin: 0;
+}
+
+.imageFrame {
+  overflow: clip;
+  background: var(--surface);
+}
+
+.imageFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+
+.pair figcaption {
+  padding-top: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+@media (max-width: 700px) {
+  .heading,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair .phone {
+    width: min(74vw, 20rem);
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coverEntrance {
+    animation: cover-settle var(--motion-medium) var(--motion-ease);
+  }
+
+  .pair[data-revealed] .imageFrame img {
+    animation: frame-enter var(--motion-slow) var(--motion-ease) backwards;
+  }
+
+  .pair[data-revealed] .phone .imageFrame img {
+    animation-delay: var(--motion-stagger);
+  }
+}
+
+@keyframes cover-settle {
+  from {
+    transform: translateY(0.35rem);
+  }
+}
+
+@keyframes frame-enter {
+  from {
+    clip-path: inset(0 0 14% 0);
+    transform: scale(1.018);
+  }
+}

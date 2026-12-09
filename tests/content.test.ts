@@ -22,8 +22,19 @@ describe('portfolio content', () => {
     expect(workSection(independent[0]!)).toBe('independent');
     expect(getProject('unknown')).toBeUndefined();
   });
-  it('serves every case-study image and excludes the SIMOND illustration', () => {
-    expect(featured[1]?.media).toHaveLength(0);
+  it('serves every case-study image and depicts the public Decathlon sites with responsive captures', () => {
+    for (const [slug, chapterCount] of [
+      ['decathlon-c2c', 2],
+      ['decathlon-expert-brands', 4],
+    ] as const) {
+      const project = getProject(slug);
+      expect(project?.caseSections).toHaveLength(chapterCount);
+      for (const chapter of project?.caseSections ?? []) {
+        const media = project?.media.filter((item) => item.section === chapter.id);
+        expect(media?.map((item) => item.kind)).toEqual(['desktop', 'mobile']);
+        expect(media?.every((item) => item.caption && item.alt)).toBe(true);
+      }
+    }
     expect(publicFile('/media/simond-public.webp')).toBe(false);
     for (const p of projects)
       for (const m of p.cover ? [p.cover, ...p.media] : p.media) {

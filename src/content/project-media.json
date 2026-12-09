@@ -264,5 +264,65 @@
     "src": "/media/covers/decathlon-c2c.webp",
     "width": 1536,
     "height": 1025
+  },
+  "c2c-desktop": {
+    "src": "/media/cases/c2c-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "c2c-mobile": {
+    "src": "/media/cases/c2c-mobile.webp",
+    "width": 390,
+    "height": 664
+  },
+  "c2c-seller-desktop": {
+    "src": "/media/cases/c2c-seller-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "c2c-seller-mobile": {
+    "src": "/media/cases/c2c-seller-mobile.webp",
+    "width": 390,
+    "height": 664
+  },
+  "kiprun-desktop": {
+    "src": "/media/cases/kiprun-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "kiprun-mobile": {
+    "src": "/media/cases/kiprun-mobile.webp",
+    "width": 390,
+    "height": 664
+  },
+  "simond-desktop": {
+    "src": "/media/cases/simond-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "simond-mobile": {
+    "src": "/media/cases/simond-mobile.webp",
+    "width": 390,
+    "height": 664
+  },
+  "vanrysel-desktop": {
+    "src": "/media/cases/vanrysel-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "vanrysel-mobile": {
+    "src": "/media/cases/vanrysel-mobile.webp",
+    "width": 390,
+    "height": 664
+  },
+  "solognac-desktop": {
+    "src": "/media/cases/solognac-desktop.webp",
+    "width": 1360,
+    "height": 840
+  },
+  "solognac-mobile": {
+    "src": "/media/cases/solognac-mobile.webp",
+    "width": 390,
+    "height": 664
   }
 }

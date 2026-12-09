@@ -10,9 +10,15 @@ export type ProjectMedia = MediaImage &
   Readonly<{
     alt: string;
     caption?: string;
+    section?: string;
     clip?: InternalPath;
     kind: 'cover' | 'desktop' | 'mobile' | 'app' | 'public';
   }>;
+export type CaseSection = Readonly<{
+  id: string;
+  title: string;
+  description: string;
+}>;
 export type ProjectGroup = 'featured' | 'independent';
 export type Project = Readonly<{
   slug: string;
@@ -29,6 +35,7 @@ export type Project = Readonly<{
   stack: readonly string[];
   links: readonly SocialLink[];
   media: readonly ProjectMedia[];
+  caseSections?: readonly CaseSection[];
   cover?: ProjectMedia;
   coverTags?: readonly string[];
 }>;
