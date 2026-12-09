@@ -28,7 +28,7 @@ describe('portfolio content', () => {
     for (const p of projects)
       for (const m of p.cover ? [p.cover, ...p.media] : p.media) {
         expect(publicFile(m.src), m.src).toBe(true);
-        if (m.animation) expect(publicFile(m.animation)).toBe(true);
+        if (m.clip) expect(publicFile(m.clip)).toBe(true);
       }
     expect(featured[0]?.links[0]?.href).toBe('https://c2c.decathlon.be/');
     expect(featured[1]?.links).toHaveLength(4);
@@ -43,7 +43,7 @@ describe('portfolio content', () => {
       expect(x.thumbnail.width / x.thumbnail.height).toBeCloseTo(0.8, 2);
     }
   });
-  it('keeps the navigation and résumé available', () => {
+  it('keeps the navigation and CV available', () => {
     expect(navigation.map((x) => x.href)).toEqual(['/', '/projects', '/about', '/gallery', '/contact']);
     expect(experience[0]?.when).toBe('June 2023 – Present');
     expect(publicFile(profile.cv)).toBe(true);

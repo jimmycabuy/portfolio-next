@@ -13,7 +13,7 @@
     "src": "/media/screens/evidensy-screen-1.webp",
     "width": 800,
     "height": 498,
-    "animation": "/media/screens/evidensy-screen-1.gif"
+    "clip": "/media/screens/evidensy-walkthrough.mp4"
   },
   "evidensy-screen-2": {
     "src": "/media/screens/evidensy-screen-2.webp",
@@ -214,5 +214,55 @@
     "src": "/media/screens/uwork-screen-mobile-6.webp",
     "width": 832,
     "height": 1800
+  },
+  "tdj-studio-cover": {
+    "src": "/media/covers/tdj-studio-cover.webp",
+    "width": 1363,
+    "height": 891
+  },
+  "tdj-studio-home": {
+    "src": "/media/screens/tdj-studio-home.webp",
+    "width": 1363,
+    "height": 936
+  },
+  "tdj-studio-lightbox": {
+    "src": "/media/screens/tdj-studio-lightbox.webp",
+    "width": 1363,
+    "height": 936
+  },
+  "tdj-studio-mobile": {
+    "src": "/media/screens/tdj-studio-mobile.webp",
+    "width": 390,
+    "height": 844
+  },
+  "tdj-studio-about-desktop": {
+    "src": "/media/screens/tdj-studio-about-desktop.webp",
+    "width": 1363,
+    "height": 611
+  },
+  "tdj-studio-footer-desktop": {
+    "src": "/media/screens/tdj-studio-footer-desktop.webp",
+    "width": 1363,
+    "height": 296
+  },
+  "tdj-studio-footer-mobile": {
+    "src": "/media/screens/tdj-studio-footer-mobile.webp",
+    "width": 390,
+    "height": 248
+  },
+  "tdj-studio-about-mobile": {
+    "src": "/media/screens/tdj-studio-about-mobile.webp",
+    "width": 390,
+    "height": 1165
+  },
+  "expert-brands": {
+    "src": "/media/covers/expert-brands.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "decathlon-c2c": {
+    "src": "/media/covers/decathlon-c2c.webp",
+    "width": 1536,
+    "height": 1025
   }
 }

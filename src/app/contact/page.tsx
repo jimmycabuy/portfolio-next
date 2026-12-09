@@ -1,6 +1,6 @@
 import editorialStyles from '@/components/editorial.module.css';
 import styles from './page.module.css';
-import { PageIntro, TextLink } from '@/components/editorial';
+import { OutboundLink, PageIntro, TextLink } from '@/components/editorial';
 import { CopyEmail } from '@/components/copy-email';
 import { profile, socials } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';
@@ -38,17 +38,17 @@ export default function ContactPage() {
             .filter((x) => x.label !== 'Email')
             .map((x) => (
               <li key={x.href}>
-                <a href={x.href}>
+                <OutboundLink href={x.href}>
                   <span>{x.label}</span>
                   <span aria-hidden>+</span>
-                </a>
+                </OutboundLink>
               </li>
             ))}
           <li>
-            <a href={profile.cv}>
-              <span>Résumé</span>
+            <OutboundLink href={profile.cv}>
+              <span>Resume</span>
               <span>PDF</span>
-            </a>
+            </OutboundLink>
           </li>
         </ul>
       </section>

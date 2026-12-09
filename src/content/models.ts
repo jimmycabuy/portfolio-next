@@ -5,10 +5,14 @@ export type MediaImage = Readonly<{
   src: InternalPath;
   width: number;
   height: number;
-  animation?: InternalPath;
 }>;
 export type ProjectMedia = MediaImage &
-  Readonly<{ alt: string; caption?: string; kind: 'cover' | 'desktop' | 'mobile' | 'public' }>;
+  Readonly<{
+    alt: string;
+    caption?: string;
+    clip?: InternalPath;
+    kind: 'cover' | 'desktop' | 'mobile' | 'app' | 'public';
+  }>;
 export type ProjectGroup = 'featured' | 'independent';
 export type Project = Readonly<{
   slug: string;
@@ -26,7 +30,7 @@ export type Project = Readonly<{
   links: readonly SocialLink[];
   media: readonly ProjectMedia[];
   cover?: ProjectMedia;
-  visual?: 'c2c' | 'brands';
+  coverTags?: readonly string[];
 }>;
 export type Experience = Readonly<{
   id: string;

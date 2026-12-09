@@ -5,66 +5,23 @@ import { Media } from './media';
 import { PointerPreview } from './pointer-preview';
 
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
-  if (project.cover)
-    return (
-      <div className={styles.projectCover}>
-        <Media
-          image={project.cover}
-          alt={project.cover.alt}
-          sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
+  if (!project.cover) return null;
 
-          priority={priority}
-        />
-      </div>
-    );
-  const field = project.media[0];
-  const photo = field ? (
-    <div className={styles.coverVisual} aria-hidden>
-      <Media image={field} alt="" sizes="(max-width: 700px) 36vw, 26vw" />
-    </div>
-  ) : null;
-  if (project.visual === 'brands')
-    return (
-      <div
-        className={`${styles.projectCover} ${styles.wordCover} ${styles.brandsCover}`}
-        role="img"
-        aria-label="Editorial artwork: KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC"
-      >
-        <div className={styles.coverTop}>
-          <span>DECATHLON</span>
-          <span>EXPERT BRANDS</span>
-        </div>
-        {photo}
-        <div className={styles.wordStack} aria-hidden>
-          <span>KIPRUN</span>
-          <span>SIMOND</span>
-          <span>VAN RYSEL</span>
-          <span>SOLOGNAC</span>
-        </div>
-        <div className={styles.coverBottom} aria-hidden>
-          <span>Four specialist brands</span>
-          <span className={styles.coverCross}>+</span>
-        </div>
-      </div>
-    );
   return (
-    <div
-      className={`${styles.projectCover} ${styles.wordCover} ${styles.c2cCover}`}
-      role="img"
-      aria-label="Editorial artwork: Decathlon peer-to-peer marketplace"
-    >
-      <div className={styles.coverTop}>
-        <span>DECATHLON BELGIUM</span>
-        <span>MARKETPLACE</span>
-      </div>
-      {photo}
-      <div className={styles.c2cLetter} aria-hidden>
-        c<span>2</span>c<span className="point">.</span>
-      </div>
-      <div className={styles.coverBottom} aria-hidden>
-        <span>Peer-to-peer resale</span>
-        <span className={styles.coverCross}>+</span>
-      </div>
+    <div className={styles.projectCover}>
+      <Media
+        image={project.cover}
+        alt={project.cover.alt}
+        sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
+        priority={priority}
+      />
+      {project.coverTags && (
+        <ul className={styles.coverTags} aria-label="Project tags">
+          {project.coverTags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -101,9 +58,6 @@ export function WorkList({
                 </div>
               )}
               <span className={styles.rowYear}>{p.year}</span>
-              <span className={styles.rowPlus} aria-hidden>
-                +
-              </span>
             </Link>
           </li>
         ))}
@@ -125,9 +79,6 @@ function Feature({ project, index }: { project: Project; index: number }) {
           <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
-        <span className={styles.rowPlus} aria-hidden>
-          +
-        </span>
       </div>
     </Link>
   );

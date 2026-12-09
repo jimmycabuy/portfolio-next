@@ -2,7 +2,7 @@ import media from './project-media.json';
 import type { InternalPath, Project, ProjectMedia } from './models';
 import { profile } from './profile';
 
-type MappedImage = { src: string; width: number; height: number; animation?: string };
+type MappedImage = { src: string; width: number; height: number; clip?: string };
 const images: Record<string, MappedImage> = media;
 function asset(key: string, kind: ProjectMedia['kind'], alt: string): ProjectMedia {
   const file = images[key];
@@ -10,7 +10,7 @@ function asset(key: string, kind: ProjectMedia['kind'], alt: string): ProjectMed
   return {
     ...file,
     src: file.src as InternalPath,
-    animation: file.animation as InternalPath | undefined,
+    clip: file.clip as InternalPath | undefined,
     kind,
     alt,
   };
@@ -27,13 +27,12 @@ function screenshots(label: string, prefix: string, desktop: number, mobile: num
     }),
   );
 }
-const c2cPhotograph = {
-  src: '/media/c2c-public.webp',
-  width: 1600,
-  height: 1345,
-  kind: 'public',
-  alt: 'A bike, a board and other sports gear in a workshop',
-} as const satisfies ProjectMedia;
+const expertBrands = [
+  { label: 'KIPRUN', href: 'https://kiprun.com' },
+  { label: 'SIMOND', href: 'https://simond.com' },
+  { label: 'VAN RYSEL', href: 'https://vanrysel.com' },
+  { label: 'SOLOGNAC', href: 'https://solognac.com' },
+] as const;
 
 export const projects: readonly Project[] = [
   {
@@ -43,7 +42,8 @@ export const projects: readonly Project[] = [
     team: 'Decathlon Belgium',
     kind: 'Marketplace / Front-end',
     group: 'featured',
-    visual: 'c2c',
+    cover: asset('decathlon-c2c', 'cover', 'Bicycles, a surfboard and sports gear in a workshop'),
+    coverTags: ['Decathlon Belgium', 'Marketplace'],
     intro: 'Giving sports gear a second life through peer-to-peer resale.',
     context:
       'Decathlon’s Belgian marketplace lets people buy and sell second-hand sports gear. The interface needs to make that journey easy to follow, from browsing to listing an item.',
@@ -51,7 +51,7 @@ export const projects: readonly Project[] = [
     contribution: 'I contributed to the browsing experience, listings and the seller journey.',
     stack: ['TypeScript', 'Svelte / SvelteKit'],
     links: [{ label: 'Visit the marketplace', href: 'https://c2c.decathlon.be/' }],
-    media: [c2cPhotograph],
+    media: [],
   },
   {
     slug: 'decathlon-expert-brands',
@@ -60,19 +60,15 @@ export const projects: readonly Project[] = [
     team: 'Decathlon',
     kind: 'E-commerce / Front-end',
     group: 'featured',
-    visual: 'brands',
+    coverTags: expertBrands.map(({ label }) => label),
+    cover: asset('expert-brands', 'cover', 'A trail runner leaping between red rocks'),
     intro: 'Four distinct sports brands, with a shared approach to building the web.',
     context:
       'KIPRUN, SIMOND, VAN RYSEL and SOLOGNAC each have their own editorial voice and product range. The project spans their brand websites.',
     role: 'Front-end developer at Decathlon.',
     contribution: 'I worked on modular web experiences, from reusable components to page layouts.',
     stack: ['React', 'Next.js', 'TypeScript'],
-    links: [
-      { label: 'KIPRUN', href: 'https://kiprun.com' },
-      { label: 'SIMOND', href: 'https://simond.com' },
-      { label: 'VAN RYSEL', href: 'https://vanrysel.com' },
-      { label: 'SOLOGNAC', href: 'https://solognac.com' },
-    ],
+    links: expertBrands,
     media: [],
   },
   {
@@ -97,6 +93,7 @@ export const projects: readonly Project[] = [
     slug: 'thedailyjim',
     label: 'thedailyjim',
     title: 'thedailyjim',
+    year: '2024',
     kind: 'Photography / Web design',
     group: 'independent',
     intro: 'An independent home for my travel and street photography.',
@@ -107,8 +104,16 @@ export const projects: readonly Project[] = [
       'I designed the site around the way I shoot and sequence my work: images lead, with just enough text to give them a place.',
     stack: ['SvelteKit'],
     links: [{ label: 'Visit the photography studio', href: profile.photoSite }],
-    cover: asset('2-tdj', 'cover', 'thedailyjim photography website project artwork'),
-    media: screenshots('thedailyjim', 'tdj', 7, 7),
+    cover: asset('tdj-studio-cover', 'cover', 'thedailyjim studio homepage and Canada photographs'),
+    media: [
+      asset('tdj-studio-home', 'desktop', 'The studio homepage with a row of photographs from Canada'),
+      asset('tdj-studio-lightbox', 'desktop', 'The studio photo viewer displaying a lake in Canada'),
+      asset('tdj-studio-about-desktop', 'desktop', 'The studio About me section on desktop'),
+      asset('tdj-studio-footer-desktop', 'desktop', 'The studio footer on desktop'),
+      asset('tdj-studio-mobile', 'mobile', 'The studio homepage on a phone with travel photo strips'),
+      asset('tdj-studio-about-mobile', 'mobile', 'The studio About me section on mobile'),
+      asset('tdj-studio-footer-mobile', 'mobile', 'The studio footer on mobile'),
+    ],
   },
   {
     slug: 'uwork',
@@ -125,7 +130,9 @@ export const projects: readonly Project[] = [
     stack: ['React Native', 'Node.js', 'MongoDB'],
     links: [{ label: 'Watch the Uwork demo', href: 'https://youtu.be/pDvhGFhw3gk' }],
     cover: asset('1-uwork', 'cover', 'Uwork app project artwork'),
-    media: screenshots('Uwork', 'uwork', 2, 6),
+    media: Array.from({ length: 6 }, (_, index) =>
+      asset(`uwork-screen-mobile-${index + 1}`, 'app', `Uwork app screen ${index + 1}`),
+    ),
   },
   {
     slug: 'jimpad',

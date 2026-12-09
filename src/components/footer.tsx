@@ -1,7 +1,17 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
 import styles from './footer.module.css';
 import { profile, socials } from '@/content/profile';
 import { IndexLabel, TextLink } from './editorial';
+const subscribe = () => () => {};
+
 export function Footer() {
+  const year = useSyncExternalStore(
+    subscribe,
+    () => new Date().getFullYear(),
+    () => null,
+  );
   return (
     <footer className={`${styles.siteFooter} wrap`}>
       <div className={styles.footerMain}>
@@ -19,7 +29,9 @@ export function Footer() {
         </div>
       </div>
       <div className={styles.footerBase}>
-        <span>Jimmy Cabuy · Brussels, BE</span>
+        <span>
+          {profile.name} · Brussels, BE{year !== null && ` · ${year}`}
+        </span>
         <nav aria-label="Social links">
           {socials
             .filter((x) => x.label !== 'Email')
