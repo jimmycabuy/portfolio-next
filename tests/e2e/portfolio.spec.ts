@@ -1,0 +1,150 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+test('opens projects only from Work and gets back to the right section', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Jimmy Cabuy', exact: true })).toBeVisible();
+  if (process.env.PW_CAPTURE === '1') {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: '/tmp/portfolio-' + test.info().project.name + '.png',
+      animations: 'disabled',
+    });
+  }
+  await expect(page.getByRole('img', { name: /portrait of Jimmy/i })).toHaveJSProperty('complete', true);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Explore work', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Work', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /Decathlon C2C/ }).click();
+  await expect(page.getByRole('heading', { name: 'Decathlon / C2C', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Visit the marketplace' })).toHaveAttribute(
+    'href',
+    'https://c2c.decathlon.be/',
+  );
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText('Decathlon C2C');
+  await page.getByRole('link', { name: 'Back to Work', exact: true }).click();
+  await expect(page).toHaveURL(/projects\/?#selected$/);
+  await page.getByRole('link', { name: /Expert Brands/ }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Decathlon / Expert Brands', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'VAN RYSEL', exact: true })).toHaveAttribute(
+    'href',
+    'https://vanrysel.com',
+  );
+  await expect(page.locator('img[src*="simond-public"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/à préciser|visuel public|to be confirmed/i);
+  await page.goto('/projects');
+  await page
+    .getByRole('navigation', { name: 'Work sections' })
+    .getByRole('link', { name: 'Independent' })
+    .click();
+  await expect(page).toHaveURL(/projects\/?#independent$/);
+  await expect(
+    page.getByRole('navigation', { name: 'Work sections' }).getByRole('link', { name: 'Independent' }),
+  ).toHaveAttribute('aria-current', 'location');
+  await page.getByRole('link', { name: /thedailyjim/ }).click();
+  await expect(page.getByRole('heading', { name: 'thedailyjim', exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /mobile screenshot/ })).toHaveCount(7);
+  await expect(page.getByRole('link', { name: 'Back to Work' })).toHaveAttribute(
+    'href',
+    '/projects#independent',
+  );
+});
+test('loads the gallery progressively and restores focus after viewing', async ({ page }) => {
+  await page.goto('/gallery');
+  const buttons = page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*01/ });
+  await expect(buttons).toBeVisible();
+  await expect(page.locator('.gallery-grid li')).toHaveCount(20);
+  await buttons.click();
+  const viewer = page.getByRole('dialog', { name: 'Agafay Desert' });
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog', { name: 'Antelope Canyon, Arizona' })).toBeVisible();
+  await page.getByRole('button', { name: 'Previous', exact: true }).click();
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer).not.toBeVisible();
+  await expect(buttons).toBeFocused();
+  await page.getByRole('button', { name: /Show more photos/ }).click();
+  await expect(page.locator('.gallery-grid li')).toHaveCount(40);
+});
+test('handles mobile navigation without horizontal overflow', async ({ page, isMobile }) => {
+  await page.goto('/');
+  if (isMobile) {
+    const button = page.getByRole('button', { name: 'Menu' });
+    await button.click();
+    const menu = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    await button.click();
+    await menu.getByRole('link', { name: 'About' }).click();
+    await expect(menu).not.toBeVisible();
+  } else
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'About' })
+      .click();
+  await expect(page.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
+  for (const path of [
+    '/',
+    '/projects',
+    '/projects/decathlon-expert-brands',
+    '/about',
+    '/gallery',
+    '/contact',
+  ]) {
+    await page.goto(path);
+    const sizes = await page.evaluate(() => ({
+      body: document.documentElement.scrollWidth,
+      view: window.innerWidth,
+    }));
+    expect(sizes.body, path).toBeLessThanOrEqual(sizes.view + 1);
+  }
+});
+test('serves the résumé, sitemap and a real 404', async ({ page, request }) => {
+  await page.goto('/contact');
+  await expect(page.getByRole('link', { name: 'Open email app' })).toHaveAttribute(
+    'href',
+    'mailto:jimmycabuy@hotmail.com',
+  );
+  const pdf = await request.get('/document/jimmy_cabuy_resume.pdf');
+  expect(pdf.ok()).toBe(true);
+  expect(pdf.headers()['content-type']).toContain('application/pdf');
+  expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('/projects/decathlon-c2c');
+  expect((await page.goto('/projects/unknown-slug'))?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+});
+test('passes the automated Axe checks on key pages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', '/projects', '/projects/decathlon-expert-brands', '/gallery', '/contact']) {
+    await page.goto(path);
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      result.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) })),
+      path,
+    ).toEqual([]);
+  }
+});
+
+test('moves pointer previews and respects reduced motion', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Touch devices use static covers.');
+  await page.goto('/projects');
+  const item = page.getByRole('link', { name: /thedailyjim/ });
+  await item.hover();
+  const preview = page.locator('.pointer-preview');
+  await expect(preview).toBeVisible();
+  const before = await preview.evaluate((e) => e.getBoundingClientRect().x);
+  const box = await item.boundingBox();
+  if (!box) throw new Error('The project row could not be found.');
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.48);
+  await expect.poll(() => preview.evaluate((e) => e.getBoundingClientRect().x)).not.toBe(before);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(box.x + box.width * 0.42, box.y + box.height * 0.42);
+  await expect(preview).toBeHidden();
+});

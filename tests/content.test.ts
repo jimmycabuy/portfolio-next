@@ -1,0 +1,54 @@
+// @vitest-environment node
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { featured, getProject, independent, projects, workSection } from '@/content/projects';
+import sources from '@/content/gallery-source.json';
+import { gallery } from '@/content/gallery';
+import { experience, navigation, profile } from '@/content/profile';
+import { galleryIndex } from '@/components/gallery-grid';
+const publicFile = (path: string) => existsSync(new URL('../public' + path, import.meta.url));
+describe('portfolio content', () => {
+  it('exposes only the selected case studies and curated photography project', () => {
+    expect(projects.map((p) => p.slug)).toEqual([
+      'decathlon-c2c',
+      'decathlon-expert-brands',
+      'evidensy',
+      'thedailyjim',
+    ]);
+    expect(independent.map((p) => p.slug)).toEqual(['thedailyjim']);
+    expect(workSection(featured[0]!)).toBe('selected');
+    expect(workSection(independent[0]!)).toBe('independent');
+    expect(getProject('unknown')).toBeUndefined();
+  });
+  it('serves every case-study image and excludes the SIMOND illustration', () => {
+    expect(featured[1]?.media).toHaveLength(0);
+    expect(publicFile('/media/simond-public.webp')).toBe(false);
+    for (const p of projects)
+      for (const m of p.cover ? [p.cover, ...p.media] : p.media) {
+        expect(publicFile(m.src), m.src).toBe(true);
+        if (m.animation) expect(publicFile(m.animation)).toBe(true);
+      }
+    expect(featured[0]?.links[0]?.href).toBe('https://c2c.decathlon.be/');
+    expect(featured[1]?.links).toHaveLength(4);
+  });
+  it('includes all 92 photos with upright full frames and device-specific crops', () => {
+    expect(gallery).toHaveLength(92);
+    expect(gallery.map((x) => x.name)).toEqual(sources.map((x) => x.name));
+    for (const x of gallery) {
+      for (const m of [x.image, x.landscapeThumbnail, x.thumbnail])
+        expect(publicFile(m.src), m.src).toBe(true);
+      expect(x.landscapeThumbnail.width / x.landscapeThumbnail.height).toBeCloseTo(1.5, 2);
+      expect(x.thumbnail.width / x.thumbnail.height).toBeCloseTo(0.8, 2);
+    }
+  });
+  it('keeps the navigation and résumé available', () => {
+    expect(navigation.map((x) => x.href)).toEqual(['/', '/projects', '/about', '/gallery', '/contact']);
+    expect(experience[0]?.when).toBe('June 2023 – Present');
+    expect(publicFile(profile.cv)).toBe(true);
+  });
+  it('wraps photo navigation in either direction', () => {
+    expect(galleryIndex(0, 92, -1)).toBe(91);
+    expect(galleryIndex(91, 92, 1)).toBe(0);
+    expect(galleryIndex(0, 0, 1)).toBe(0);
+  });
+});

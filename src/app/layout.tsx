@@ -1,0 +1,41 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import '@fontsource-variable/inter';
+import './globals.css';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { profile } from '@/content/profile';
+import { origin } from '@/lib/site';
+
+export const metadata: Metadata = {
+  metadataBase: origin,
+  title: { default: 'Jimmy Cabuy — Front-end Developer in Brussels', template: '%s — Jimmy Cabuy' },
+  description: profile.description,
+  openGraph: {
+    type: 'website',
+    locale: 'en_GB',
+    siteName: profile.name,
+    title: 'Jimmy Cabuy — Front-end Developer',
+    description: profile.description,
+    images: [{ url: '/social.png', width: 1200, height: 630, alt: 'Jimmy Cabuy · Front-end Developer' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/social.png'] },
+  ...(process.env.STATIC_PREVIEW === '1' ? { robots: { index: false, follow: false } } : {}),
+};
+export const viewport: Viewport = { themeColor: '#F8F7F4', colorScheme: 'light' };
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <a className="skip-link" href="#content">
+          Skip to content
+        </a>
+        <Header />
+        <main id="content" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

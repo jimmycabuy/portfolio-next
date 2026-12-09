@@ -1,0 +1,25 @@
+import generated from './gallery-assets.json';
+import type { InternalPath, MediaImage } from './models';
+
+function image(item: { src: string; width: number; height: number }): MediaImage {
+  if (!item.src.startsWith('/media/photos/')) throw new Error('Invalid gallery media path');
+  return { ...item, src: item.src as InternalPath };
+}
+
+export type GalleryPhoto = Readonly<{
+  name: string;
+  place: string;
+  country: string;
+  image: MediaImage;
+  thumbnail: MediaImage;
+  landscapeThumbnail: MediaImage;
+}>;
+
+export const gallery: readonly GalleryPhoto[] = generated.map((photo) => ({
+  ...photo,
+  country: photo.country === 'Portugual' ? 'Portugal' : photo.country,
+  image: image(photo.image),
+  thumbnail: image(photo.thumbnail),
+  landscapeThumbnail: image(photo.landscapeThumbnail),
+}));
+export const galleryLead = gallery.find((photo) => photo.name === 'antelope') ?? gallery[0];

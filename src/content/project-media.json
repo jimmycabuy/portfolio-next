@@ -1,0 +1,128 @@
+{
+  "2-tdj": {
+    "src": "/media/covers/2-tdj.webp",
+    "width": 1800,
+    "height": 1200
+  },
+  "6-evidensy": {
+    "src": "/media/covers/6-evidensy.webp",
+    "width": 1800,
+    "height": 1200
+  },
+  "evidensy-screen-1": {
+    "src": "/media/screens/evidensy-screen-1.webp",
+    "width": 800,
+    "height": 498,
+    "animation": "/media/screens/evidensy-screen-1.gif"
+  },
+  "evidensy-screen-2": {
+    "src": "/media/screens/evidensy-screen-2.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "evidensy-screen-3": {
+    "src": "/media/screens/evidensy-screen-3.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "evidensy-screen-4": {
+    "src": "/media/screens/evidensy-screen-4.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "evidensy-screen-5": {
+    "src": "/media/screens/evidensy-screen-5.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "evidensy-screen-mobile-1": {
+    "src": "/media/screens/evidensy-screen-mobile-1.webp",
+    "width": 828,
+    "height": 1800
+  },
+  "evidensy-screen-mobile-2": {
+    "src": "/media/screens/evidensy-screen-mobile-2.webp",
+    "width": 828,
+    "height": 1800
+  },
+  "evidensy-screen-mobile-3": {
+    "src": "/media/screens/evidensy-screen-mobile-3.webp",
+    "width": 828,
+    "height": 1800
+  },
+  "evidensy-screen-mobile-4": {
+    "src": "/media/screens/evidensy-screen-mobile-4.webp",
+    "width": 828,
+    "height": 1800
+  },
+  "tdj-screen-1": {
+    "src": "/media/screens/tdj-screen-1.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-2": {
+    "src": "/media/screens/tdj-screen-2.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-3": {
+    "src": "/media/screens/tdj-screen-3.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-4": {
+    "src": "/media/screens/tdj-screen-4.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-5": {
+    "src": "/media/screens/tdj-screen-5.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-6": {
+    "src": "/media/screens/tdj-screen-6.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-7": {
+    "src": "/media/screens/tdj-screen-7.webp",
+    "width": 1800,
+    "height": 1125
+  },
+  "tdj-screen-mobile-1": {
+    "src": "/media/screens/tdj-screen-mobile-1.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-2": {
+    "src": "/media/screens/tdj-screen-mobile-2.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-3": {
+    "src": "/media/screens/tdj-screen-mobile-3.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-4": {
+    "src": "/media/screens/tdj-screen-mobile-4.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-5": {
+    "src": "/media/screens/tdj-screen-mobile-5.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-6": {
+    "src": "/media/screens/tdj-screen-mobile-6.webp",
+    "width": 832,
+    "height": 1800
+  },
+  "tdj-screen-mobile-7": {
+    "src": "/media/screens/tdj-screen-mobile-7.webp",
+    "width": 832,
+    "height": 1800
+  }
+}
