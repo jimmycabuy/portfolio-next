@@ -2,6 +2,7 @@
 import styles from './work-section-nav.module.css';
 import { useEffect, useState } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { motionTokens } from '@/lib/motion';
 
 const sections = [
   { id: 'selected', label: 'Selected' },
@@ -14,29 +15,34 @@ export function WorkSectionNav() {
   const reduced = useReducedMotion();
   useEffect(() => {
     let frame = 0;
-    const read = () => {
-      const next = sections.findLast(
-        (part) => (document.getElementById(part.id)?.getBoundingClientRect().top ?? Infinity) <= 120,
-      );
-      const atEnd = document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 4;
-      setActive(atEnd ? 'independent' : (next?.id ?? 'selected'));
-    };
-    const measure = () => {
+    let independentTop = Infinity;
+    let bottom = Infinity;
+    const schedule = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        read();
+        const y = window.scrollY;
+        setActive(y >= independentTop - 120 || y >= bottom - 4 ? 'independent' : 'selected');
       });
     };
-    window.addEventListener('scroll', measure, { passive: true });
+    const measure = () => {
+      const section = document.getElementById('independent');
+      independentTop = section ? window.scrollY + section.getBoundingClientRect().top : Infinity;
+      bottom = document.documentElement.scrollHeight - window.innerHeight;
+      schedule();
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
+    window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', measure);
-    window.addEventListener('hashchange', measure);
+    window.addEventListener('hashchange', schedule);
     measure();
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', measure);
+      window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
-      window.removeEventListener('hashchange', measure);
+      window.removeEventListener('hashchange', schedule);
     };
   }, []);
   return (
@@ -58,7 +64,9 @@ export function WorkSectionNav() {
                 aria-hidden
                 className={styles.workMarker}
                 layoutId={reduced ? undefined : 'work-location'}
-                transition={{ type: 'spring', stiffness: 480, damping: 43 }}
+                transition={
+                  reduced ? { duration: 0 } : { type: 'spring', ...motionTokens.pointerSpring }
+                }
               />
             )}
           </a>

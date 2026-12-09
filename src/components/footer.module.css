@@ -51,3 +51,66 @@
 .footerMain h2 {
   max-width: 10ch;
 }
+
+.footerMain {
+  position: relative;
+}
+
+.footerMain::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 2rem;
+  left: 0;
+  top: -1px;
+  height: 1px;
+  transform-origin: left center;
+}
+
+.footerGreeting {
+  text-decoration: none;
+  position: relative;
+}
+
+.footerGreeting::after {
+  content: '';
+  position: absolute;
+  left: 0.07em;
+  right: 0.04em;
+  bottom: -0.07em;
+  height: 1px;
+  background: var(--vermilion);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.footerGreeting:hover::after,
+.footerGreeting:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footerMain[data-revealed]::before {
+    background: var(--vermilion);
+    animation: sign-off var(--motion-slow) var(--motion-ease) both;
+  }
+
+  .footerGreeting::after {
+    transition: transform var(--motion-medium) var(--motion-ease);
+  }
+
+  @keyframes sign-off {
+    0% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    55% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+  }
+}

@@ -1,43 +1,36 @@
 'use client';
-import styles from './pointer-preview.module.css';
-import { motion, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import editorial from './editorial.module.css';
 
-const ease = [0.22, 1, 0.36, 1] as const;
-export function RouteEntry({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
+export function EditorialReveal({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (
+      !element ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      element.getBoundingClientRect().top < window.innerHeight
+    ) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          element.dataset.revealed = '';
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      initial={reduced ? false : { opacity: 0.9, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduced ? 0 : 0.24, ease }}
-    >
+    <div ref={ref} className={className ? `${editorial.reveal} ${className}` : editorial.reveal}>
       {children}
-    </motion.div>
-  );
-}
-export function HeroWord({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.span
-      initial={reduced ? false : { opacity: 0.8, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: reduced ? 0 : delay, duration: reduced ? 0 : 0.46, ease }}
-    >
-      {children}
-    </motion.span>
-  );
-}
-export function PreviewReveal({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      className={styles.previewInner}
-      initial={reduced ? false : { opacity: 0, scale: 0.97, y: 5 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: reduced ? 0 : 0.17, ease }}
-    >
-      {children}
-    </motion.div>
+    </div>
   );
 }

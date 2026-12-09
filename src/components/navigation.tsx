@@ -2,9 +2,10 @@
 import styles from './navigation.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import type { Navigation } from '@/content/models';
+import { motionTokens } from '@/lib/motion';
 
 export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: () => void }) {
   return (
@@ -58,7 +59,7 @@ export function NavigationLinks({
                   aria-hidden
                   className={styles.navMarker}
                   layoutId={reduced ? undefined : 'current-section'}
-                  transition={{ type: 'spring', stiffness: 490, damping: 39 }}
+                  transition={{ type: 'spring', ...motionTokens.pointerSpring }}
                 />
               )}
             </Link>
@@ -74,10 +75,35 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
     closeButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  const reduced = useReducedMotion();
   const navigating = useRef(false);
+  const closeAnimation = useRef<Animation | null>(null);
   function close() {
-    dialog.current?.close();
+    const panel = dialog.current;
+    if (!panel?.open) return;
+    if (
+      navigating.current ||
+      typeof panel.animate !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      closeAnimation.current?.cancel();
+      closeAnimation.current = null;
+      panel.close();
+      return;
+    }
+    if (closeAnimation.current) return;
+    const animation = panel.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: motionTokens.duration.fast * 1000,
+      easing: `cubic-bezier(${motionTokens.ease.join(',')})`,
+      fill: 'forwards',
+    });
+    closeAnimation.current = animation;
+    animation.onfinish = () => {
+      if (closeAnimation.current === animation) {
+        closeAnimation.current = null;
+        panel.close();
+        animation.cancel();
+      }
+    };
   }
   return (
     <div className={styles.mobileNav}>
@@ -102,6 +128,10 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
         className={styles.mobileDialog}
         id="mobile-menu"
         aria-labelledby="menu-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
         onClose={() => {
           setOpen(false);
           if (!navigating.current) trigger.current?.focus();
@@ -123,43 +153,29 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
               Close <span aria-hidden>×</span>
             </button>
           </div>
-          {open && (
-            <motion.nav
-              aria-label="Mobile navigation"
-              className={styles.mobileDialogNav}
-              initial={reduced ? false : 'hidden'}
-              animate="shown"
-              variants={{ hidden: {}, shown: { transition: { staggerChildren: reduced ? 0 : 0.045 } } }}
-            >
-              {items.map((item) => (
-                <motion.div
-                  key={item.href}
-                  variants={{
-                    hidden: { opacity: 0, y: 8 },
-                    shown: { opacity: 1, y: 0, transition: { duration: 0.21 } },
-                  }}
-                >
-                  <Link
-                    href={item.href}
-                    onClick={() => {
-                      navigating.current = path !== item.href;
-                      close();
-                    }}
-                    aria-current={
-                      isSectionActive(path, item.href)
-                        ? path === item.href || path === item.href + '/'
-                          ? 'page'
-                          : 'location'
-                        : undefined
-                    }
-                  >
-                    <small aria-hidden>{item.index}</small>
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.nav>
-          )}
+          <nav aria-label="Mobile navigation" className={styles.mobileDialogNav}>
+            {items.map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{ '--link-order': index } as CSSProperties}
+                onNavigate={() => {
+                  navigating.current = path.replace(/\/$/, '') !== item.href.replace(/\/$/, '');
+                  close();
+                }}
+                aria-current={
+                  isSectionActive(path, item.href)
+                    ? path === item.href || path === item.href + '/'
+                      ? 'page'
+                      : 'location'
+                    : undefined
+                }
+              >
+                <small aria-hidden>{item.index}</small>
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </dialog>
     </div>

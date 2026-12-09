@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Project } from '@/content/models';
 import { Media } from './media';
 import { PointerPreview } from './pointer-preview';
+import { ViewportStagger } from './viewport-stagger';
 
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
   if (!project.cover) return null;
@@ -37,7 +38,7 @@ export function WorkList({
   );
   return (
     <PointerPreview items={previews}>
-      <ol className={styles.workList}>
+      <ViewportStagger className={styles.workList}>
         {projects.map((p, i) => (
           <li key={p.slug}>
             <Link
@@ -61,14 +62,14 @@ export function WorkList({
             </Link>
           </li>
         ))}
-      </ol>
+      </ViewportStagger>
     </PointerPreview>
   );
 }
 function Feature({ project, index }: { project: Project; index: number }) {
   return (
     <Link className={styles.feature} href={`/projects/${project.slug}`}>
-      <div aria-hidden="true" data-testid="featured-cover">
+      <div className={styles.featuredStage} aria-hidden="true" data-testid="featured-cover">
         <ProjectCover project={project} />
       </div>
       <div className={styles.featureInfo}>
@@ -86,12 +87,12 @@ function Feature({ project, index }: { project: Project; index: number }) {
 
 export function FeaturedProjects({ projects }: { projects: readonly Project[] }) {
   return (
-    <ol className={styles.featuredGrid}>
+    <ViewportStagger className={styles.featuredGrid}>
       {projects.map((p, i) => (
         <li key={p.slug}>
           <Feature project={p} index={i} />
         </li>
       ))}
-    </ol>
+    </ViewportStagger>
   );
 }

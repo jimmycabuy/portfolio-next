@@ -1,11 +1,17 @@
 'use client';
-import styles from './pointer-preview.module.css';
+
 import Image from 'next/image';
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { PreviewReveal } from './editorial-motion';
+import { AnimatePresence, motion, useSpring } from 'motion/react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { motionTokens } from '@/lib/motion';
 import type { MediaImage } from '@/content/models';
+import styles from './pointer-preview.module.css';
 
 export type PreviewPicture = { image: MediaImage; label: string };
+const previewCondition =
+  '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
 export function PointerPreview({
   items,
   children,
@@ -13,70 +19,117 @@ export function PointerPreview({
   items: Readonly<Record<string, PreviewPicture>>;
   children: ReactNode;
 }) {
-  const [active, setActive] = useState<{ id: string; x: number; y: number } | null>(null);
-  const preview = useRef<HTMLDivElement>(null),
-    activeKey = useRef<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const activeKey = useRef<string | null>(null);
+  const enabled = useRef(false);
+  const x = useSpring(0, motionTokens.pointerSpring);
+  const y = useSpring(0, motionTokens.pointerSpring);
+
   function reset() {
+    if (activeKey.current === null) return;
     activeKey.current = null;
     setActive(null);
   }
-  function move(e: PointerEvent<HTMLDivElement>) {
-    if (
-      e.pointerType !== 'mouse' ||
-      !window.matchMedia(
-        '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-      ).matches
-    ) {
-      if (activeKey.current) reset();
+
+  useEffect(() => {
+    const condition = window.matchMedia(previewCondition);
+    const onChange = () => {
+      enabled.current = condition.matches;
+      if (!condition.matches) reset();
+    };
+    enabled.current = condition.matches;
+    condition.addEventListener('change', onChange);
+    return () => condition.removeEventListener('change', onChange);
+  }, []);
+
+  function move(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || !enabled.current || !(event.target instanceof Element)) {
+      reset();
       return;
     }
-    if (!(e.target instanceof Element)) return;
-    const target = e.target.closest<HTMLElement>('[data-preview]');
-    const id = target?.dataset.preview;
+
+    const id = event.target.closest<HTMLElement>('[data-preview]')?.dataset.preview;
     if (!id || !Object.hasOwn(items, id)) {
-      if (activeKey.current) reset();
+      reset();
       return;
     }
-    const w = Math.min(window.innerWidth * 0.29, 340),
-      left = e.clientX + w + 26 > window.innerWidth;
-    const x = left ? e.clientX - w - 24 : e.clientX + 22;
-    const y = Math.max(14, Math.min(e.clientY - 72, window.innerHeight - w * 0.68 - 24));
-    if (preview.current) preview.current.style.transform = `translate3d(${x}px,${y}px,0)`;
+
+    const width = Math.min(window.innerWidth * 0.29, 340);
+    const prefersLeft = event.clientX + width + 34 > window.innerWidth;
+    const clamp = (value: number, max: number) => Math.max(12, Math.min(value, max));
+    const nextX = clamp(
+      prefersLeft ? event.clientX - width - 22 : event.clientX + 22,
+      window.innerWidth - width - 12,
+    );
+    const nextY = clamp(event.clientY - 68, window.innerHeight - width * 0.64 - 44);
+    if (activeKey.current === null) {
+      x.jump(nextX);
+      y.jump(nextY);
+    } else {
+      x.set(nextX);
+      y.set(nextY);
+    }
+
     if (activeKey.current !== id) {
       activeKey.current = id;
-      setActive({ id, x, y });
+      setActive(id);
     }
   }
-  const media = active ? items[active.id] : undefined;
+
+  const media = active ? items[active] : undefined;
   return (
     <div
       onPointerMove={move}
       onPointerLeave={reset}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) reset();
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) reset();
       }}
     >
       {children}
-      {active && media && (
-        <div
-          className={styles.pointerPreview}
-          data-testid="pointer-preview"
-          ref={preview}
-          aria-hidden="true"
-          style={{ transform: `translate3d(${active.x}px,${active.y}px,0)` }}
-        >
-          <PreviewReveal key={active.id}>
-            <Image
-              src={media.image.src}
-              alt=""
-              width={media.image.width}
-              height={media.image.height}
-              sizes="340px"
-            />
-            <span>{media.label}</span>
-          </PreviewReveal>
-        </div>
-      )}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {active && media && (
+              <motion.div
+                className={styles.pointerPreview}
+                data-testid="pointer-preview"
+                aria-hidden="true"
+                style={{ x, y }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: motionTokens.duration.fast, ease: motionTokens.ease }}
+              >
+                <div className={styles.previewStack}>
+                  <AnimatePresence>
+                    <motion.div
+                      key={active}
+                      className={styles.previewPlate}
+                      initial={{ clipPath: 'inset(0 100% 0 0)', scale: 1.035 }}
+                      animate={{ clipPath: 'inset(0 0% 0 0)', scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{
+                        duration: motionTokens.duration.medium,
+                        ease: motionTokens.ease,
+                        opacity: { duration: motionTokens.duration.fast },
+                      }}
+                    >
+                      <Image
+                        src={media.image.src}
+                        alt=""
+                        width={media.image.width}
+                        height={media.image.height}
+                        sizes="340px"
+                      />
+                      <span>{media.label}</span>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import styles from './home.module.css';
 import editorialStyles from '@/components/editorial.module.css';
 import Link from 'next/link';
 import { Divider, IndexLabel, TextLink } from '@/components/editorial';
-import { HeroWord } from '@/components/editorial-motion';
+import { EditorialReveal } from '@/components/editorial-motion';
 import { Media } from '@/components/media';
 import { FeaturedProjects } from '@/components/project-list';
 import { PointerPreview, type PreviewPicture } from '@/components/pointer-preview';
@@ -28,18 +28,23 @@ export default function Home() {
         </div>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
-            <h1 id="hero-title" className={styles.heroName}>
-              <HeroWord>Jimmy</HeroWord>
-              <HeroWord delay={0.06}>
-                Cabuy
-                <span className="point" aria-hidden>
-                  .
+            <h1 id="hero-title" className={styles.heroName} aria-label="Jimmy Cabuy">
+              <span className={styles.heroLine}>
+                <span>Jimmy</span>
+              </span>
+              <span className={styles.heroLine}>
+                <span>
+                  Cabuy
+                  <span className={styles.heroPoint} aria-hidden>
+                    .
+                  </span>
                 </span>
-              </HeroWord>
+              </span>
             </h1>
             <p className={styles.heroRole}>Front-end Developer</p>
             <p className={styles.heroNote}>
-              Front-end engineering with an eye for design. I build interfaces I’d want to use myself.
+              I build the front end of online shops and marketplaces, with a designer’s eye for how they
+              feel.
             </p>
             <div className={styles.heroActions}>
               <Link href="/projects" className={styles.solidLink}>
@@ -48,7 +53,7 @@ export default function Home() {
               <TextLink href={profile.cv}>Resume · PDF</TextLink>
             </div>
           </div>
-          <figure className={`${styles.heroPortrait} ${editorialStyles.introMotion}`}>
+          <figure className={styles.heroPortrait}>
             <div className={styles.portraitMat}>
               <Media
                 image={profile.portrait}
@@ -68,21 +73,20 @@ export default function Home() {
         <Divider index="01" aside={<TextLink href="/projects">All projects</TextLink>}>
           Portfolio
         </Divider>
-        <h2 className={editorialStyles.sectionTitle} id="work-heading">
-          Selected work
-          <span className="point" aria-hidden>
-            .
-          </span>
-        </h2>
+        <EditorialReveal>
+          <h2 className={editorialStyles.sectionTitle} id="work-heading">
+            Selected work
+            <span className="point" aria-hidden>
+              .
+            </span>
+          </h2>
+        </EditorialReveal>
         <FeaturedProjects projects={featured} />
       </section>
-      <section
-        className={`wrap ${editorialStyles.section} ${styles.sideStory}`}
-        aria-labelledby="about-heading"
-      >
+      <section className={`wrap ${editorialStyles.section}`} aria-labelledby="about-heading">
         <Divider index="02">Away from the keyboard</Divider>
         <PointerPreview items={preview}>
-          <div className={styles.sidebarGrid}>
+          <EditorialReveal className={styles.sidebarGrid}>
             <h2 className={editorialStyles.sectionTitle} id="about-heading">
               What I notice
               <span className="point" aria-hidden>
@@ -103,7 +107,7 @@ export default function Home() {
               </p>
               <TextLink href="/about">More about me</TextLink>
             </div>
-          </div>
+          </EditorialReveal>
         </PointerPreview>
       </section>
     </>

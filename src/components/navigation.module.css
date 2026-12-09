@@ -43,23 +43,11 @@
   gap: clamp(1.1rem, 3vw, 3.2rem);
 }
 .navLink {
-  font-size: 0.88rem;
-  font-weight: 620;
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.27em;
-  transition: text-decoration-color var(--duration) var(--ease-out);
-}
-.navLink:hover,
-.navLink[aria-current='page'] {
-  text-decoration-color: var(--vermilion);
-}
-.navLink {
+  position: relative;
   padding-block: 0.68rem;
-}
-.navLink[aria-current='page'] {
-  font-weight: 760;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
 }
 .mobileNav {
   display: none;
@@ -93,6 +81,9 @@
   color: var(--ink);
   background: var(--paper);
 }
+.mobileDialog::backdrop {
+  background: transparent;
+}
 .mobileDialogNav {
   padding-block: 2rem;
 }
@@ -112,9 +103,6 @@
   letter-spacing: 0.02em;
   color: var(--muted);
 }
-.mobileDialog nav a[aria-current='page'] small {
-  color: var(--focus);
-}
 @media (max-width: 44rem) {
   .masthead {
     --masthead-gap: 0.7rem;
@@ -128,13 +116,6 @@
   }
 }
 
-.navLink {
-  position: relative;
-}
-.navLink[aria-current] {
-  font-weight: 760;
-  text-decoration-color: transparent;
-}
 .navMarker {
   position: absolute;
   height: 1px;
@@ -145,4 +126,84 @@
 }
 .mobileDialog nav a[aria-current] small {
   color: var(--focus);
+}
+
+.monogram {
+  transition:
+    border-color var(--motion-medium) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.brandLink:hover .monogram,
+.brandLink:focus-visible .monogram {
+  border-color: var(--focus);
+}
+
+.brandLink:active .monogram,
+.menuToggle:active span {
+  transform: scale(0.94);
+}
+
+.navLink::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  inset: auto 0 0.51rem;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-medium) var(--motion-ease);
+}
+
+.navLink:not([aria-current]):is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.menuToggle span {
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.mobileDialog:not([open]) {
+  pointer-events: none;
+}
+
+.mobileDialog[open] {
+  overscroll-behavior: contain;
+}
+
+:global(html):has(.mobileDialog[open]) {
+  overflow: hidden;
+}
+
+.mobileDialogNav a span {
+  display: inline-block;
+  justify-self: start;
+}
+
+.mobileDialogNav a:active span {
+  transform: translateX(0.12em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobileDialog[open] .mobileDialogNav a span {
+    animation: menu-label-arrive var(--motion-medium) var(--motion-ease) both;
+    animation-delay: calc(var(--link-order) * var(--motion-stagger));
+  }
+
+  .mobileDialog[open] .mobileDialogNav a:focus-visible span {
+    animation: none;
+  }
+
+  @keyframes menu-label-arrive {
+    from {
+      clip-path: inset(0 -0.3em 66% -0.2em);
+      opacity: 0.65;
+      translate: 0 0.34em;
+    }
+    to {
+      clip-path: inset(-0.15em -0.3em -0.2em -0.2em);
+      opacity: 1;
+      translate: none;
+    }
+  }
 }

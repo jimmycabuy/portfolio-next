@@ -15,21 +15,22 @@
   overflow: hidden;
   display: block;
   background: var(--surface);
-  aspect-ratio: 4/5;
+  aspect-ratio: 3/2;
 }
 .galleryTile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
+  transition: transform var(--motion-medium) var(--motion-ease);
 }
-.galleryButton:hover img {
-  transform: scale(1.04);
+.galleryTile img[data-ready] {
+  animation: develop var(--motion-slow) var(--motion-ease) backwards;
 }
 .galleryLabel {
   display: block;
+  position: relative;
   min-height: 3.3rem;
-  padding: 0.4rem 0 0.55rem;
+  padding: 0.4rem 2rem 0.55rem 0;
   border-bottom: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.77rem;
@@ -39,6 +40,27 @@
   display: block;
   color: var(--ink);
   font-weight: 650;
+}
+.galleryNumber {
+  position: absolute;
+  right: 0;
+  top: 0.47rem;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--motion-fast) var(--motion-ease);
+}
+.galleryButton:focus-visible .galleryNumber {
+  color: var(--focus);
+}
+@media (hover: hover) and (pointer: fine) {
+  .galleryButton:hover img {
+    transform: scale(1.035);
+  }
+  .galleryButton:hover .galleryNumber {
+    color: var(--focus);
+  }
+}
+.galleryButton:active img {
+  transform: scale(0.99);
 }
 .galleryMore {
   margin-top: 1.4rem;
@@ -52,9 +74,22 @@
   padding: clamp(0.85rem, 2vw, 1.25rem);
   border: 0;
   margin: auto;
+  overscroll-behavior: contain;
+}
+.lightbox[open] {
+  animation: viewer-in var(--motion-medium) var(--motion-ease) both;
 }
 .lightbox::backdrop {
   background: #171513d9;
+}
+.lightbox[open]::backdrop {
+  animation: veil-in var(--motion-medium) var(--motion-ease) both;
+}
+.lightbox[open][data-closing] {
+  animation: viewer-out var(--motion-fast) ease-in both;
+}
+.lightbox[open][data-closing]::backdrop {
+  animation: veil-out var(--motion-fast) ease-in both;
 }
 .lightboxHead,
 .lightboxControls {
@@ -68,14 +103,30 @@
 }
 .lightboxPhoto {
   display: block;
+  overflow: hidden;
   background: #222;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .lightboxPhoto img {
   width: 100%;
   height: min(64dvh, 48rem);
   object-fit: contain;
   display: block;
+  translate: var(--swipe-x, 0) 0;
+  transition: translate var(--motion-fast) var(--motion-ease);
+}
+.lightboxPhoto[data-dragging] img {
+  transition: none;
+}
+.lightboxPhoto img[data-direction='-1'] {
+  --arrival: -1.5rem;
+}
+.lightboxPhoto img[data-direction='1'] {
+  --arrival: 1.5rem;
+}
+.lightboxPhoto img[data-ready] {
+  animation: frame-in var(--motion-medium) var(--motion-ease) backwards;
 }
 .lightboxControls {
   margin-top: 0.75rem;
@@ -83,11 +134,25 @@
 .lightboxControls p {
   color: var(--muted);
   margin: 0;
+  min-width: 0;
+  text-align: center;
   font-size: 0.78rem;
+}
+.lightboxCaption {
+  display: inline-block;
+  animation: caption-in var(--motion-fast) var(--motion-ease) backwards;
+}
+.lightboxCounter {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 @media (max-width: 44rem) {
   .galleryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .galleryTile {
+    aspect-ratio: 4/5;
   }
   .lightboxPhoto img {
     height: min(58dvh, 37rem);
@@ -98,21 +163,60 @@
     flex-wrap: wrap;
   }
 }
-.galleryLabel {
-  position: relative;
-  padding-right: 2rem;
+@media (prefers-reduced-motion: reduce) {
+  .galleryTile img[data-ready],
+  .lightbox[open],
+  .lightbox[open]::backdrop,
+  .lightboxPhoto img[data-ready],
+  .lightboxCaption {
+    animation-name: none;
+  }
+  .galleryButton:hover img,
+  .galleryButton:active img {
+    transform: none;
+  }
 }
-.galleryNumber {
-  position: absolute;
-  right: 0;
-  top: 0.47rem;
-  font-variant-numeric: tabular-nums;
+@keyframes develop {
+  from {
+    opacity: 0.35;
+    clip-path: inset(0 0 8% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
 }
-.galleryTile {
-  aspect-ratio: 3/2;
+@keyframes frame-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--arrival, 0));
+  }
 }
-@media (max-width: 44rem) {
-  .galleryTile {
-    aspect-ratio: 4/5;
+@keyframes caption-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+@keyframes viewer-out {
+  to {
+    opacity: 0;
+    transform: translateY(5px) scale(0.995);
+  }
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veil-out {
+  to {
+    opacity: 0;
   }
 }
