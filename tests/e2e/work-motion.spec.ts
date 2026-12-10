@@ -85,3 +85,33 @@ test('keeps the Work section dividers and labels aligned during rapid switches',
     expect((await heading.boundingBox())!.height).toBeGreaterThan(30);
   }
 });
+
+test('restores Independent after opening a project and using browser history', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/projects');
+  const independent = page.getByRole('navigation', { name: 'Work sections' }).getByRole('link', {
+    name: 'Independent',
+    exact: true,
+  });
+  const project = page.getByRole('link', { name: /uwork/i });
+
+  if (isMobile) await independent.tap();
+  else await independent.click();
+  await expect(page).toHaveURL(/\/projects#independent$/);
+  await expect(independent).toHaveAttribute('aria-current', 'location');
+  if (isMobile) await project.tap();
+  else await project.click();
+  await expect(page.getByRole('heading', { name: 'Uwork', level: 1, exact: true })).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects#independent$/);
+  await expect(page.getByRole('heading', { name: 'Work', level: 1, exact: true })).toBeVisible();
+  await expect(independent).toHaveAttribute('aria-current', 'location');
+  await expect(project).toBeInViewport();
+
+  await page.goForward();
+  await expect(page).toHaveURL(/\/projects\/uwork$/);
+  await expect(page.getByRole('heading', { name: 'Uwork', level: 1, exact: true })).toBeVisible();
+});

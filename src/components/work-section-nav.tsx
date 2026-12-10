@@ -1,5 +1,6 @@
 'use client';
 import styles from './work-section-nav.module.css';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const sections = [
@@ -49,14 +50,14 @@ export function WorkSectionNav() {
         Index
       </span>
       {sections.map((s) => (
-        <a
+        <Link
           key={s.id}
-          href={`#${s.id}`}
+          href={`/projects#${s.id}`}
           aria-current={active === s.id ? 'location' : undefined}
           onClick={() => setActive(s.id)}
         >
           {s.label}
-        </a>
+        </Link>
       ))}
     </nav>
   );
