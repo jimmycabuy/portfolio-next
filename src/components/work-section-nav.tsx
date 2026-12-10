@@ -1,8 +1,6 @@
 'use client';
 import styles from './work-section-nav.module.css';
 import { useEffect, useState } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { motionTokens } from '@/lib/motion';
 
 const sections = [
   { id: 'selected', label: 'Selected' },
@@ -12,23 +10,23 @@ type Section = (typeof sections)[number]['id'];
 
 export function WorkSectionNav() {
   const [active, setActive] = useState<Section>('selected');
-  const reduced = useReducedMotion();
   useEffect(() => {
     let frame = 0;
-    let independentTop = Infinity;
-    let bottom = Infinity;
+    let independentStart = Infinity;
     const schedule = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         const y = window.scrollY;
-        setActive(y >= independentTop - 120 || y >= bottom - 4 ? 'independent' : 'selected');
+        setActive(y >= independentStart ? 'independent' : 'selected');
       });
     };
     const measure = () => {
       const section = document.getElementById('independent');
-      independentTop = section ? window.scrollY + section.getBoundingClientRect().top : Infinity;
-      bottom = document.documentElement.scrollHeight - window.innerHeight;
+      if (section) {
+        const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+        independentStart = window.scrollY + section.getBoundingClientRect().top - offset - 1;
+      }
       schedule();
     };
     const resize = new ResizeObserver(measure);
@@ -46,32 +44,20 @@ export function WorkSectionNav() {
     };
   }, []);
   return (
-    <LayoutGroup id="work-sections">
-      <nav className={`wrap ${styles.workJump}`} aria-label="Work sections">
-        <span className={styles.workJumpLabel} aria-hidden>
-          Index
-        </span>
-        {sections.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            aria-current={active === s.id ? 'location' : undefined}
-            onClick={() => setActive(s.id)}
-          >
-            {s.label}
-            {active === s.id && (
-              <motion.span
-                aria-hidden
-                className={styles.workMarker}
-                layoutId={reduced ? undefined : 'work-location'}
-                transition={
-                  reduced ? { duration: 0 } : { type: 'spring', ...motionTokens.pointerSpring }
-                }
-              />
-            )}
-          </a>
-        ))}
-      </nav>
-    </LayoutGroup>
+    <nav className={`wrap ${styles.workJump}`} aria-label="Work sections">
+      <span className={styles.workJumpLabel} aria-hidden>
+        Index
+      </span>
+      {sections.map((s) => (
+        <a
+          key={s.id}
+          href={`#${s.id}`}
+          aria-current={active === s.id ? 'location' : undefined}
+          onClick={() => setActive(s.id)}
+        >
+          {s.label}
+        </a>
+      ))}
+    </nav>
   );
 }

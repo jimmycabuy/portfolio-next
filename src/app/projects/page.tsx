@@ -13,7 +13,7 @@ export const metadata = pageMetadata(
 );
 export default function WorkPage() {
   return (
-    <>
+    <div className={styles.workIndex}>
       <PageIntro
         index="01"
         label="Project index"
@@ -27,8 +27,11 @@ export default function WorkPage() {
         aria-labelledby="selected-heading"
       >
         <Divider index="A">Selected</Divider>
-        <h2 className="sr-only" id="selected-heading">
-          Selected projects
+        <h2 className={editorialStyles.sectionTitle} id="selected-heading">
+          Selected
+          <span className="point" aria-hidden>
+            .
+          </span>
         </h2>
         <FeaturedProjects projects={featured} />
       </section>
@@ -46,6 +49,6 @@ export default function WorkPage() {
         </h2>
         <WorkList projects={independent} numberOffset={featured.length} />
       </section>
-    </>
+    </div>
   );
 }

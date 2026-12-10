@@ -35,3 +35,53 @@ test('shows reading progress through a case study', async ({ page }) => {
     )
     .toBeGreaterThan(0.9);
 });
+
+test('keeps the Work section dividers and labels aligned during rapid switches', async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto('/projects#selected');
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.getByRole('navigation', { name: 'Work sections' });
+  const selected = nav.getByRole('link', { name: 'Selected', exact: true });
+  const independent = nav.getByRole('link', { name: 'Independent', exact: true });
+  const selectedSection = page.getByRole('region', { name: /^Selected/ });
+  const independentSection = page.getByRole('region', { name: 'Independent', exact: true });
+  const position = (region: typeof selectedSection) =>
+    region
+      .locator(':scope > div')
+      .first()
+      .evaluate((divider) => {
+        const rule = divider.getBoundingClientRect();
+        const label = divider.firstElementChild!.getBoundingClientRect();
+        return { ruleX: rule.x, ruleY: rule.y, labelX: label.x, labelY: label.y };
+      });
+
+  await expect(selected).toHaveAttribute('aria-current', 'location');
+  const start = await position(selectedSection);
+  for (const [link, section, hash] of [
+    [independent, independentSection, 'independent'],
+    [selected, selectedSection, 'selected'],
+    [independent, independentSection, 'independent'],
+    [selected, selectedSection, 'selected'],
+  ] as const) {
+    if (isMobile) await link.tap();
+    else await link.click();
+    await expect(page).toHaveURL(new RegExp(`#${hash}$`));
+    await expect(link).toHaveAttribute('aria-current', 'location');
+    const current = await position(section);
+    for (const axis of ['ruleX', 'ruleY', 'labelX', 'labelY'] as const) {
+      expect(Math.abs(current[axis] - start[axis]), axis).toBeLessThan(1);
+    }
+  }
+
+  for (const [section, title] of [
+    [selectedSection, /^Selected$/],
+    [independentSection, /^Independent$/],
+  ] as const) {
+    const heading = section.getByRole('heading', { name: title, level: 2 });
+    await expect(heading).toBeVisible();
+    expect((await heading.boundingBox())!.height).toBeGreaterThan(30);
+  }
+});
