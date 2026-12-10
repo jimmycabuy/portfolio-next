@@ -84,6 +84,6 @@ test('keeps the desktop navigation line aligned across routes and after resize',
   await page.setViewportSize({ width: 900, height: 800 });
   await assertMarker('About');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await nav.getByRole('link', { name: 'Gallery', exact: true }).click();
-  await assertMarker('Gallery');
+  await nav.getByRole('link', { name: 'Photography', exact: true }).click();
+  await assertMarker('Photography');
 });
