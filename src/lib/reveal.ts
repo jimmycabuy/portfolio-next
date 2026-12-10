@@ -27,7 +27,7 @@ export function observeReveal(element: Element, attribute: RevealAttribute) {
         targets.delete(entry.target);
       }
     },
-    { rootMargin: '0px 0px -32px 0px' },
+    { rootMargin: '0px 0px -88px 0px' },
   );
   targets.set(element, { attribute, initial: true });
   observer.observe(element);

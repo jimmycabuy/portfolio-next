@@ -21,10 +21,10 @@ test('reveals offscreen editorial content once as it scrolls into view', async (
       animationStart,
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2000)),
     ]);
-    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight + 20);
+    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight + 64);
     await afterPaint();
     const beforeThreshold = target.hasAttribute('data-revealed');
-    window.scrollBy(0, 120);
+    window.scrollBy(0, 64);
     const event = await started;
     const effect = element.getAnimations()[0]?.effect;
     const firstFrame = effect instanceof KeyframeEffect && effect.getKeyframes()[0];
