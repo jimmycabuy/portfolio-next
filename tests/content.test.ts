@@ -5,7 +5,7 @@ import { featured, getProject, independent, projects, workSection } from '@/cont
 import sources from '@/content/gallery-source.json';
 import { gallery } from '@/content/gallery';
 import { experience, navigation, profile } from '@/content/profile';
-import { galleryIndex } from '@/components/gallery-grid';
+import { galleryIndex } from '@/features/gallery/galleryIndex';
 const publicFile = (path: string) => existsSync(new URL('../public' + path, import.meta.url));
 describe('portfolio content', () => {
   it('prioritizes selected work and retains the independent projects', () => {

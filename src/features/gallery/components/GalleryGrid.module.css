@@ -1,0 +1,16 @@
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.78rem, 2vw, 1.7rem);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.galleryMore {
+  margin-top: 1.4rem;
+}
+@media (max-width: 44rem) {
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
