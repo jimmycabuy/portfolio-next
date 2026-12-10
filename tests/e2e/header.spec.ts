@@ -84,7 +84,7 @@ test('keeps the native dialog open during its reverse-staggered exit', async ({ 
     const panel = button.closest('dialog')!;
     button.click();
     button.click();
-    const rows = [...panel.querySelectorAll('nav a > span')];
+    const rows = [...panel.querySelectorAll('nav a')];
     const delays = rows.map(
       (row) =>
         row
@@ -92,9 +92,13 @@ test('keeps the native dialog open during its reverse-staggered exit', async ({ 
           .find((animation) => !(animation instanceof CSSAnimation))
           ?.effect?.getTiming().delay,
     );
+    const [wash] = panel.getAnimations();
+    const effect = wash?.effect;
     return {
       open: panel.open,
       closing: panel.hasAttribute('data-closing'),
+      washDuration: effect?.getTiming().duration,
+      fadeStart: effect instanceof KeyframeEffect ? effect.getKeyframes()[1]?.computedOffset : null,
       delayFirst: delays[0],
       delayLast: delays.at(-1),
       washCount: panel.getAnimations().length,
@@ -103,6 +107,8 @@ test('keeps the native dialog open during its reverse-staggered exit', async ({ 
   expect(result.open).toBe(true);
   expect(result.closing).toBe(true);
   expect(result.washCount).toBe(1);
+  expect(result.washDuration).toBe(300);
+  expect(result.fadeStart).toBeLessThan(0.5);
   expect(result.delayLast).toBe(0);
   expect(result.delayFirst).toBeGreaterThan(0);
   await expect(dialog).not.toBeVisible();

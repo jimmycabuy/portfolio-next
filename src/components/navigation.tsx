@@ -92,28 +92,30 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
       return;
     }
 
-    const labels = Array.from(links.current?.querySelectorAll('a > span') ?? []).reverse();
-    const starts = labels.map((label) => {
-      const { opacity, transform } = getComputedStyle(label);
-      return { label, frame: { opacity, transform } };
-    });
+    const rows = Array.from(links.current?.querySelectorAll('a') ?? []).reverse();
     panel.dataset.closing = '';
-    const fast = motionTokens.duration.fast * 1000;
-    const total = motionTokens.duration.medium * 1000;
+    const total = motionTokens.duration.menuExit * 1000;
+    const rowDuration = total * 0.6;
     const stagger = (motionTokens.stagger * 1000) / 2;
     const easing = `cubic-bezier(${motionTokens.ease.join(',')})`;
-    const drift = starts.map(({ label, frame }, index) =>
-      label.animate([frame, { opacity: 0, transform: 'translateY(-0.2em)' }], {
-        duration: fast,
-        delay: Math.min(index * stagger, total - fast),
-        easing,
-        fill: 'both',
-      }),
+    const drift = rows.map((row, index) =>
+      row.animate(
+        [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-8px)' },
+        ],
+        {
+          duration: rowDuration,
+          delay: Math.min(index * stagger, total - rowDuration),
+          easing,
+          fill: 'both',
+        },
+      ),
     );
-    const wash = panel.animate([{ opacity: 1 }, { opacity: 1, offset: 0.56, easing }, { opacity: 0 }], {
-      duration: total,
-      fill: 'forwards',
-    });
+    const wash = panel.animate(
+      [{ opacity: 1 }, { opacity: 1, offset: 0.42, easing: 'ease-in-out' }, { opacity: 0 }],
+      { duration: total, fill: 'forwards' },
+    );
     closeAnimations.current = [...drift, wash];
     wash.onfinish = () => {
       if (!closeAnimations.current.includes(wash)) return;
