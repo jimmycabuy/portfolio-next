@@ -36,9 +36,23 @@ export function WorkSectionNav() {
     window.addEventListener('resize', measure);
     window.addEventListener('hashchange', schedule);
     measure();
+    const hash = window.location.hash;
+    const target = sections.find(({ id }) => hash === `#${id}`);
+    const restoreFrame = target
+      ? requestAnimationFrame(() => {
+          if (window.location.hash !== hash) return;
+          const section = document.getElementById(target.id);
+          if (!section) return;
+          const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+          if (section.getBoundingClientRect().top > offset + 1) {
+            section.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        })
+      : 0;
     return () => {
       resize.disconnect();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(restoreFrame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
       window.removeEventListener('hashchange', schedule);
