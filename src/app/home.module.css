@@ -206,8 +206,8 @@
   .heroLine {
     clip-path: none;
     overflow: hidden;
-    margin: -0.15em -0.3em -0.15em -0.15em;
-    padding: 0.15em 0.3em 0.15em 0.15em;
+    margin: -0.15em 0 -0.15em -0.15em;
+    padding: 0.15em 0 0.15em 0.15em;
   }
 }
 
