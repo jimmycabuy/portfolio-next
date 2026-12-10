@@ -1,70 +1,3 @@
-.galleryGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.78rem, 2vw, 1.7rem);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.galleryButton {
-  text-align: left;
-  width: 100%;
-  display: block;
-}
-.galleryTile {
-  overflow: hidden;
-  display: block;
-  background: var(--surface);
-  aspect-ratio: 3/2;
-}
-.galleryTile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--motion-medium) var(--motion-ease);
-}
-.galleryTile img[data-ready] {
-  animation: develop var(--motion-slow) var(--motion-ease) backwards;
-}
-.galleryLabel {
-  display: block;
-  position: relative;
-  min-height: 3.3rem;
-  padding: 0.4rem 2rem 0.55rem 0;
-  border-bottom: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 0.77rem;
-  line-height: 1.27;
-}
-.galleryLabel strong {
-  display: block;
-  color: var(--ink);
-  font-weight: 650;
-}
-.galleryNumber {
-  position: absolute;
-  right: 0;
-  top: 0.47rem;
-  font-variant-numeric: tabular-nums;
-  transition: color var(--motion-fast) var(--motion-ease);
-}
-.galleryButton:focus-visible .galleryNumber {
-  color: var(--focus);
-}
-@media (hover: hover) and (pointer: fine) {
-  .galleryButton:hover img {
-    transform: scale(1.035);
-  }
-  .galleryButton:hover .galleryNumber {
-    color: var(--focus);
-  }
-}
-.galleryButton:active img {
-  transform: scale(0.99);
-}
-.galleryMore {
-  margin-top: 1.4rem;
-}
 .lightbox {
   width: min(95vw, 75rem);
   max-width: none;
@@ -159,12 +92,6 @@
   white-space: nowrap;
 }
 @media (max-width: 44rem) {
-  .galleryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .galleryTile {
-    aspect-ratio: 4/5;
-  }
   .lightboxPhoto {
     height: min(58dvh, 37rem);
   }
@@ -175,26 +102,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .galleryTile img[data-ready],
   .lightbox[open],
   .lightbox[open]::backdrop,
   .lightboxPhoto img[data-active][data-displayed],
   .lightboxCaption {
     animation-name: none;
-  }
-  .galleryButton:hover img,
-  .galleryButton:active img {
-    transform: none;
-  }
-}
-@keyframes develop {
-  from {
-    opacity: 0.35;
-    transform: translateY(3px) scale(1.015);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes frame-in {

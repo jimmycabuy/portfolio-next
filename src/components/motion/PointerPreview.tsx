@@ -5,8 +5,8 @@ import { AnimatePresence, motion, useSpring } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motionTokens } from '@/lib/motion';
-import type { MediaImage } from '@/content/models';
-import styles from './pointer-preview.module.css';
+import type { MediaImage } from '@/types/media.types';
+import styles from './PointerPreview.module.css';
 
 export type PreviewPicture = { image: MediaImage; label: string };
 const previewCondition =

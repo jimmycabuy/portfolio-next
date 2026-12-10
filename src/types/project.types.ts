@@ -1,11 +1,6 @@
-export type InternalPath = '/' | `/${string}`;
-export type Navigation = Readonly<{ label: string; href: InternalPath; index: string }>;
-export type SocialLink = Readonly<{ label: string; href: string }>;
-export type MediaImage = Readonly<{
-  src: InternalPath;
-  width: number;
-  height: number;
-}>;
+import type { MediaImage } from './media.types';
+import type { InternalPath, SocialLink } from './navigation.types';
+
 export type ProjectMedia = MediaImage &
   Readonly<{
     alt: string;
@@ -38,11 +33,4 @@ export type Project = Readonly<{
   caseSections?: readonly CaseSection[];
   cover?: ProjectMedia;
   coverTags?: readonly string[];
-}>;
-export type Experience = Readonly<{
-  id: string;
-  when: string;
-  role: string;
-  organization: string;
-  description: string;
 }>;

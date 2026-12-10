@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { MediaImage } from '@/content/models';
+import type { MediaImage } from '@/types/media.types';
 export function Media({
   image,
   alt,

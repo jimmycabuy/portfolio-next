@@ -1,4 +1,6 @@
-import type { Experience, MediaImage, Navigation, SocialLink } from './models';
+import type { MediaImage } from '@/types/media.types';
+import type { Navigation, SocialLink } from '@/types/navigation.types';
+import type { Experience } from '@/types/profile.types';
 
 export const profile = {
   name: 'Jimmy Cabuy',
@@ -9,7 +11,7 @@ export const profile = {
   portrait: { src: '/media/jimmy-portrait.webp', width: 825, height: 1100 } satisfies MediaImage,
   description:
     'Front-end developer in Brussels, building e-commerce experiences with a focus on UI and UX, from specialist brand storefronts to second-hand marketplaces.',
-  photoSite: 'https://thedailyjim-app.vercel.app/',
+  photoSite: 'https://thedailyjim.vercel.app/',
 } as const;
 
 export const navigation = [

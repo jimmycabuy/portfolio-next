@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { CopyEmail } from '@/components/copy-email';
+import { CopyEmail } from '@/components/ui/CopyEmail';
 
 describe('Copy email address', () => {
   it('confirms a successful clipboard write', async () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import styles from './case-progress.module.css';
+import styles from './CaseProgress.module.css';
 
 export function CaseProgress() {
   const ref = useRef<HTMLDivElement>(null);

@@ -1,0 +1,37 @@
+.projectCover {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  aspect-ratio: 1.53;
+  color: var(--ink);
+}
+.projectCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--motion-slow) var(--motion-ease);
+}
+.coverTags {
+  position: absolute;
+  inset-inline: clamp(0.65rem, 2.4cqi, 1.65rem);
+  bottom: clamp(0.65rem, 2.4cqi, 1.65rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coverTags li {
+  padding: 0.4em 0.7em;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(0.58rem, 1.85cqi, 0.81rem);
+  font-weight: 680;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}

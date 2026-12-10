@@ -1,31 +1,12 @@
-import styles from './projects.module.css';
+import styles from './ProjectList.module.css';
 import Link from 'next/link';
-import type { Project } from '@/content/models';
-import { Media } from './media';
-import { PointerPreview } from './pointer-preview';
-import { ViewportStagger } from './viewport-stagger';
+import type { Project } from '@/types/project.types';
+import { Media } from '@/components/ui/Media';
+import { PointerPreview } from '@/components/motion/PointerPreview';
+import { ViewportStagger } from '@/components/motion/ViewportStagger';
 
-export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
-  if (!project.cover) return null;
+import { ProjectCover } from './ProjectCover';
 
-  return (
-    <div className={styles.projectCover}>
-      <Media
-        image={project.cover}
-        alt={project.cover.alt}
-        sizes={priority ? '(max-width: 700px) 90vw, 75vw' : '(max-width: 700px) 90vw, 34vw'}
-        priority={priority}
-      />
-      {project.coverTags && (
-        <ul className={styles.coverTags} aria-label="Project tags">
-          {project.coverTags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 export function WorkList({
   projects,
   numberOffset = 0,
@@ -70,7 +51,7 @@ function Feature({ project, index }: { project: Project; index: number }) {
   return (
     <Link className={styles.feature} href={`/projects/${project.slug}`}>
       <div className={styles.featuredStage} aria-hidden="true" data-testid="featured-cover">
-        <ProjectCover project={project} />
+        <ProjectCover project={project} className={styles.featureCover} />
       </div>
       <div className={styles.featureInfo}>
         <span className={styles.rowIndex} aria-hidden>

@@ -238,6 +238,17 @@ test('opens web links and the resume in new tabs without changing internal navig
     }
   }
 });
+test('links to the current photography studio from the gallery and case study', async ({ page }) => {
+  for (const [path, name] of [
+    ['/gallery', 'thedailyjim studio'],
+    ['/projects/thedailyjim', 'Visit the photography studio'],
+  ] as const) {
+    await page.goto(path);
+    const link = page.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', 'https://thedailyjim.vercel.app/');
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+});
 test('plays the Evidensy walkthrough inline and uses a still for reduced motion', async ({
   page,
   isMobile,

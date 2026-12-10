@@ -1,0 +1,16 @@
+.masthead {
+  --masthead-gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 5.25rem;
+  gap: var(--masthead-gap);
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (max-width: 44rem) {
+  .masthead {
+    --masthead-gap: 0.7rem;
+    min-height: 4.15rem;
+  }
+}

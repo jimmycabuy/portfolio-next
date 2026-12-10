@@ -1,8 +1,8 @@
 'use client';
 
-import type { ProjectMedia } from '@/content/models';
+import type { ProjectMedia } from '@/types/project.types';
 import { useSyncExternalStore } from 'react';
-import { Media } from './media';
+import { Media } from '@/components/ui/Media';
 
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 const subscribe = (notify: () => void) => {

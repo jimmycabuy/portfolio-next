@@ -1,76 +1,15 @@
 'use client';
-import styles from './navigation.module.css';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import type { Navigation } from '@/content/models';
-import { motionTokens } from '@/lib/motion';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { Navigation } from '@/types/navigation.types';
+import { BrandLink, type OnNavigate } from './BrandLink';
+import { animateMenuExit } from './mobileMenuMotion';
+import { isSectionActive } from './navigationState';
+import mastheadStyles from './Header.module.css';
+import styles from './MobileMenu.module.css';
 
-type OnNavigate = NonNullable<ComponentProps<typeof Link>['onNavigate']>;
-
-export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: OnNavigate }) {
-  return (
-    <Link href="/" className={styles.brandLink} onNavigate={onNavigate}>
-      <span className={styles.monogram} aria-hidden>
-        <span>
-          JC<span className="point">.</span>
-        </span>
-      </span>
-      <span className={styles.mastheadCaption}>
-        <strong>{name}</strong>
-        <span>Front-end / UI</span>
-      </span>
-    </Link>
-  );
-}
-
-export function isSectionActive(path: string, href: string): boolean {
-  return path === href || (href !== '/' && path.startsWith(href + '/'));
-}
-export function NavigationLinks({
-  items,
-  className,
-}: {
-  items: readonly Navigation[];
-  className?: string;
-}) {
-  const current = usePathname();
-  const reduced = useReducedMotion();
-  return (
-    <LayoutGroup id="primary-nav">
-      <nav className={className} aria-label="Main navigation">
-        {items.map((item) => {
-          const active = isSectionActive(current, item.href);
-          return (
-            <Link
-              className={styles.navLink}
-              key={item.href}
-              href={item.href}
-              aria-current={
-                active
-                  ? current === item.href || current === item.href + '/'
-                    ? 'page'
-                    : 'location'
-                  : undefined
-              }
-            >
-              {item.label}
-              {active && (
-                <motion.span
-                  aria-hidden
-                  className={styles.navMarker}
-                  layoutId={reduced ? undefined : 'current-section'}
-                  transition={{ type: 'spring', ...motionTokens.pointerSpring }}
-                />
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-    </LayoutGroup>
-  );
-}
 export function MobileMenu({ items, brandName }: { items: readonly Navigation[]; brandName: string }) {
   const trigger = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
@@ -94,28 +33,7 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
 
     const rows = Array.from(links.current?.querySelectorAll('a') ?? []).reverse();
     panel.dataset.closing = '';
-    const total = motionTokens.duration.menuExit * 1000;
-    const rowDuration = total * 0.6;
-    const stagger = (motionTokens.stagger * 1000) / 2;
-    const easing = `cubic-bezier(${motionTokens.ease.join(',')})`;
-    const drift = rows.map((row, index) =>
-      row.animate(
-        [
-          { opacity: 1, transform: 'translateY(0)' },
-          { opacity: 0, transform: 'translateY(-8px)' },
-        ],
-        {
-          duration: rowDuration,
-          delay: Math.min(index * stagger, total - rowDuration),
-          easing,
-          fill: 'both',
-        },
-      ),
-    );
-    const wash = panel.animate(
-      [{ opacity: 1 }, { opacity: 1, offset: 0.42, easing: 'ease-in-out' }, { opacity: 0 }],
-      { duration: total, fill: 'forwards' },
-    );
+    const { drift, wash } = animateMenuExit(panel, rows);
     closeAnimations.current = [...drift, wash];
     wash.onfinish = () => {
       if (!closeAnimations.current.includes(wash)) return;
@@ -189,7 +107,7 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
           <h2 className="sr-only" id="menu-title">
             Navigation
           </h2>
-          <div className={styles.masthead}>
+          <div className={mastheadStyles.masthead}>
             <BrandLink name={brandName} onNavigate={(event) => go(event, '/')} />
             <button type="button" className={styles.menuToggle} onClick={close} ref={closeButton}>
               Close <span aria-hidden>×</span>

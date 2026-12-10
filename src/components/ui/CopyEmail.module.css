@@ -1,0 +1,6 @@
+.statusLine {
+  min-height: 1.35rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding-top: 0.32rem;
+}

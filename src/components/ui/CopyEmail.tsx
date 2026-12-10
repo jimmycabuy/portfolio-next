@@ -1,6 +1,6 @@
 'use client';
-import editorialStyles from './editorial.module.css';
-import styles from '@/app/contact/page.module.css';
+import editorialStyles from './Editorial.module.css';
+import styles from './CopyEmail.module.css';
 import { useState } from 'react';
 export function CopyEmail({ email }: { email: string }) {
   const [state, setState] = useState<'ready' | 'pending' | 'copied' | 'error'>('ready');

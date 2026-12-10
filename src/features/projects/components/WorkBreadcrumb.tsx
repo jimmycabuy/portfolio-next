@@ -1,4 +1,4 @@
-import styles from './breadcrumb.module.css';
+import styles from './WorkBreadcrumb.module.css';
 import Link from 'next/link';
 export function WorkBreadcrumb({ title, section }: { title: string; section: string }) {
   return (

@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@fontsource-variable/inter';
 import './globals.css';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
-import { PointerFocus } from '@/components/pointer-focus';
+import { Header } from '@/components/layout/Header/Header';
+import { Footer } from '@/components/layout/Footer/Footer';
+import { PointerFocus } from '@/components/layout/PointerFocus';
 import { profile } from '@/content/profile';
 import { isPreview, origin } from '@/lib/site';
 

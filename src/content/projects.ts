@@ -1,5 +1,6 @@
 import media from './project-media.json';
-import type { InternalPath, Project, ProjectMedia } from './models';
+import type { InternalPath } from '@/types/navigation.types';
+import type { Project, ProjectMedia } from '@/types/project.types';
 import { profile } from './profile';
 
 type MappedImage = { src: string; width: number; height: number; clip?: string };
@@ -288,7 +289,9 @@ export const projects: readonly Project[] = [
   },
 ];
 export const featured = projects.filter((p) => p.group === 'featured');
-export const independent = projects.filter((p) => p.group === 'independent');
+export const independent = projects
+  .filter((p) => p.group === 'independent')
+  .sort((a, b) => Number(a.year ?? Infinity) - Number(b.year ?? Infinity));
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const workSection = (project: Project) =>
   project.group === 'featured' ? 'selected' : 'independent';
