@@ -1,5 +1,5 @@
 'use client';
-import styles from './work-section-nav.module.css';
+import styles from './WorkSectionNav.module.css';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 

@@ -1,16 +1,16 @@
-import styles from '@/components/projects.module.css';
+import styles from '@/features/projects/components/CaseStudy.module.css';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import { notFound } from 'next/navigation';
 import { Divider } from '@/components/ui/Divider';
 import { PageIntro } from '@/components/ui/PageIntro';
 import { TextLink } from '@/components/ui/TextLink';
 import caseStyles from './case-study.module.css';
-import { CaseProgress } from '@/components/case-progress';
+import { CaseProgress } from '@/features/projects/components/CaseProgress';
 import { EditorialReveal } from '@/components/motion/EditorialReveal';
-import { WorkBreadcrumb } from '@/components/breadcrumb';
+import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb';
 import { Media } from '@/components/ui/Media';
-import { ProjectAnimation } from '@/components/project-animation';
-import { ProjectCover } from '@/components/project-list';
+import { ProjectAnimation } from '@/features/projects/components/ProjectAnimation';
+import { ProjectCover } from '@/features/projects/components/ProjectCover';
 import { getProject, projects, workSection } from '@/content/projects';
 import type { CaseSection, ProjectMedia } from '@/types/project.types';
 import { pageMetadata } from '@/lib/site';
@@ -118,7 +118,7 @@ export default async function ProjectPage({ params }: Params) {
         <PageIntro index="01" label="Case study" title={p.title} description={p.intro} />
       </div>
       <div className={`wrap ${styles.caseHero} ${caseStyles.coverEntrance}`} data-testid="case-cover">
-        <ProjectCover project={p} priority />
+        <ProjectCover project={p} priority className={styles.caseCover} />
       </div>
       <section className={`wrap ${styles.caseSection}`} aria-labelledby="case-context">
         <Divider index="01">Overview</Divider>
