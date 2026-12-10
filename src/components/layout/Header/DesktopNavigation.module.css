@@ -1,4 +1,5 @@
 .desktopNav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(1.1rem, 3vw, 3.2rem);
@@ -22,8 +23,27 @@
   height: 1px;
   background: var(--vermilion);
   left: 0;
-  right: 0;
+  width: 100px;
   bottom: 0.51rem;
+  display: none;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: translateX(var(--marker-x, 0px)) scaleX(var(--marker-scale, 0));
+}
+
+.desktopNav[data-marker-ready] .navMarker {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navMarker {
+    transition: transform var(--motion-medium) var(--motion-ease);
+  }
+}
+
+.desktopNav:not([data-marker-ready]) .navLink[aria-current]::after {
+  background: var(--vermilion);
+  transform: none;
 }
 
 .navLink::after {
