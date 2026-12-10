@@ -1,4 +1,6 @@
-import type { Experience, MediaImage, Navigation, SocialLink } from './models';
+import type { MediaImage } from '@/types/media.types';
+import type { Navigation, SocialLink } from '@/types/navigation.types';
+import type { Experience } from '@/types/profile.types';
 
 export const profile = {
   name: 'Jimmy Cabuy',

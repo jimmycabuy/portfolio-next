@@ -1,16 +1,18 @@
 import styles from '@/components/projects.module.css';
-import editorialStyles from '@/components/editorial.module.css';
+import editorialStyles from '@/components/ui/Editorial.module.css';
 import { notFound } from 'next/navigation';
-import { Divider, PageIntro, TextLink } from '@/components/editorial';
+import { Divider } from '@/components/ui/Divider';
+import { PageIntro } from '@/components/ui/PageIntro';
+import { TextLink } from '@/components/ui/TextLink';
 import caseStyles from './case-study.module.css';
 import { CaseProgress } from '@/components/case-progress';
-import { EditorialReveal } from '@/components/editorial-motion';
+import { EditorialReveal } from '@/components/motion/EditorialReveal';
 import { WorkBreadcrumb } from '@/components/breadcrumb';
-import { Media } from '@/components/media';
+import { Media } from '@/components/ui/Media';
 import { ProjectAnimation } from '@/components/project-animation';
 import { ProjectCover } from '@/components/project-list';
 import { getProject, projects, workSection } from '@/content/projects';
-import type { CaseSection, ProjectMedia } from '@/content/models';
+import type { CaseSection, ProjectMedia } from '@/types/project.types';
 import { pageMetadata } from '@/lib/site';
 
 type Params = { params: Promise<{ slug: string }> };

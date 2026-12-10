@@ -1,5 +1,7 @@
-import styles from '@/components/editorial.module.css';
-import { Divider, PageIntro, TextLink } from '@/components/editorial';
+import styles from '@/components/ui/Editorial.module.css';
+import { Divider } from '@/components/ui/Divider';
+import { PageIntro } from '@/components/ui/PageIntro';
+import { TextLink } from '@/components/ui/TextLink';
 import { GalleryGrid } from '@/components/gallery-grid';
 import { gallery } from '@/content/gallery';
 import { profile } from '@/content/profile';

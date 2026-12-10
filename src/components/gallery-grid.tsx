@@ -1,6 +1,6 @@
 'use client';
 import styles from './gallery-grid.module.css';
-import editorialStyles from './editorial.module.css';
+import editorialStyles from '@/components/ui/Editorial.module.css';
 import Image, { getImageProps } from 'next/image';
 import {
   memo,

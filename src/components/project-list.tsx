@@ -1,9 +1,9 @@
 import styles from './projects.module.css';
 import Link from 'next/link';
-import type { Project } from '@/content/models';
-import { Media } from './media';
-import { PointerPreview } from './pointer-preview';
-import { ViewportStagger } from './viewport-stagger';
+import type { Project } from '@/types/project.types';
+import { Media } from '@/components/ui/Media';
+import { PointerPreview } from '@/components/motion/PointerPreview';
+import { ViewportStagger } from '@/components/motion/ViewportStagger';
 
 export function ProjectCover({ project, priority = false }: { project: Project; priority?: boolean }) {
   if (!project.cover) return null;

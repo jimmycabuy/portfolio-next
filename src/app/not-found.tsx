@@ -1,5 +1,6 @@
-import styles from '@/components/editorial.module.css';
-import { PageIntro, TextLink } from '@/components/editorial';
+import styles from '@/components/ui/Editorial.module.css';
+import { PageIntro } from '@/components/ui/PageIntro';
+import { TextLink } from '@/components/ui/TextLink';
 export default function NotFound() {
   return (
     <>

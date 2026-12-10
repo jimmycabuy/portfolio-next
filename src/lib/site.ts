@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { profile } from '@/content/profile';
-import type { InternalPath } from '@/content/models';
+import type { InternalPath } from '@/types/navigation.types';
 const liveOrigin = 'https://jimmycabuy.vercel.app';
 
 export function canonicalOrigin(address = liveOrigin): URL {

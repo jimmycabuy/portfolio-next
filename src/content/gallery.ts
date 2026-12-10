@@ -1,5 +1,6 @@
 import generated from './gallery-assets.json';
-import type { InternalPath, MediaImage } from './models';
+import type { MediaImage } from '@/types/media.types';
+import type { InternalPath } from '@/types/navigation.types';
 
 function image(item: { src: string; width: number; height: number }): MediaImage {
   if (!item.src.startsWith('/media/photos/')) throw new Error('Invalid gallery media path');

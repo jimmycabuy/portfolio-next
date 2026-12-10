@@ -1,5 +1,6 @@
 import media from './project-media.json';
-import type { InternalPath, Project, ProjectMedia } from './models';
+import type { InternalPath } from '@/types/navigation.types';
+import type { Project, ProjectMedia } from '@/types/project.types';
 import { profile } from './profile';
 
 type MappedImage = { src: string; width: number; height: number; clip?: string };

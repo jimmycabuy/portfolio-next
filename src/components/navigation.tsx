@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import type { Navigation } from '@/content/models';
+import type { Navigation } from '@/types/navigation.types';
 import { motionTokens } from '@/lib/motion';
 
 type OnNavigate = NonNullable<ComponentProps<typeof Link>['onNavigate']>;

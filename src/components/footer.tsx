@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from 'react';
 import styles from './footer.module.css';
-import { EditorialReveal } from './editorial-motion';
+import { EditorialReveal } from '@/components/motion/EditorialReveal';
 import { profile, socials } from '@/content/profile';
-import { IndexLabel, TextLink } from './editorial';
+import { IndexLabel } from '@/components/ui/IndexLabel';
+import { TextLink } from '@/components/ui/TextLink';
 const subscribe = () => () => {};
 
 export function Footer() {
