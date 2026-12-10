@@ -90,26 +90,77 @@ export function galleryIndex(index: number, total: number, step: number) {
   if (total < 1) return 0;
   return (((index + step) % total) + total) % total;
 }
+type PhotoStatus = 'ready' | 'failed';
+
+type ViewerSelection = Readonly<{
+  index: number;
+  direction: -1 | 0 | 1;
+  displayed: number | null;
+  status: ReadonlyMap<number, PhotoStatus>;
+  warmAdjacent: boolean;
+}>;
+
+function photoWindow(index: number, displayed: number | null, total: number, warmAdjacent: boolean) {
+  const frames = new Set([index]);
+  if (displayed !== null) {
+    frames.add(displayed);
+    if (warmAdjacent) {
+      frames.add(galleryIndex(displayed, total, -1));
+      frames.add(galleryIndex(displayed, total, 1));
+    }
+  }
+  return frames;
+}
+
+function showSelection(
+  selection: ViewerSelection,
+  index: number,
+  direction: -1 | 0 | 1,
+  status: ReadonlyMap<number, PhotoStatus>,
+  total: number,
+): ViewerSelection {
+  const displayed = status.get(index) === 'ready' ? index : selection.displayed;
+  const frames = photoWindow(index, displayed, total, selection.warmAdjacent);
+  return {
+    ...selection,
+    index,
+    direction,
+    displayed,
+    status: new Map([...status].filter(([i]) => frames.has(i))),
+  };
+}
+
 export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
   const [limit, setLimit] = useState(PAGE);
-  const [selection, setSelection] = useState<{ index: number; direction: -1 | 0 | 1 } | null>(null);
+  const [selection, setSelection] = useState<ViewerSelection | null>(null);
   const selected = selection?.index ?? null;
   const dialog = useRef<HTMLDialogElement>(null),
     returnTo = useRef<HTMLButtonElement>(null);
   const pointer = useRef<{ id: number; x: number; y: number; reduced: boolean } | null>(null);
-  const stage = useRef<HTMLPictureElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const dragFrame = useRef<number | null>(null);
   const dragOffset = useRef(0);
   const more = useRef<HTMLButtonElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const item = selected !== null ? items[selected] : undefined;
-  const alt = item ? `${item.place}, ${item.country}. Photo by Jimmy Cabuy.` : '';
+  const frames = selection
+    ? photoWindow(selection.index, selection.displayed, items.length, selection.warmAdjacent)
+    : [];
   const open = useCallback((index: number, trigger: HTMLButtonElement) => {
     const viewer = dialog.current;
     if (!viewer || viewer.open) return;
     returnTo.current = trigger;
     delete viewer.dataset.closing;
-    flushSync(() => setSelection({ index, direction: 0 }));
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    flushSync(() =>
+      setSelection({
+        index,
+        direction: 0,
+        displayed: null,
+        status: new Map(),
+        warmAdjacent: connection?.saveData !== true,
+      }),
+    );
     viewer.showModal();
   }, []);
   function close() {
@@ -134,8 +185,32 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
     setSelection((current) =>
       current === null
         ? current
-        : { index: galleryIndex(current.index, items.length, direction), direction },
+        : showSelection(
+            current,
+            galleryIndex(current.index, items.length, direction),
+            direction,
+            current.status,
+            items.length,
+          ),
     );
+  }
+  function settleFrame(index: number, status: PhotoStatus) {
+    setSelection((current) => {
+      if (
+        !current ||
+        current.status.get(index) === status ||
+        !photoWindow(current.index, current.displayed, items.length, current.warmAdjacent).has(index)
+      ) {
+        return current;
+      }
+      return showSelection(
+        current,
+        current.index,
+        current.direction,
+        new Map(current.status).set(index, status),
+        items.length,
+      );
+    });
   }
   function handleKey(e: KeyboardEvent<HTMLDialogElement>) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -143,11 +218,11 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
       step(e.key === 'ArrowRight' ? 1 : -1);
     }
   }
-  function pointerStart(e: PointerEvent<HTMLPictureElement>) {
+  function pointerStart(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType === 'touch' && e.isPrimary && !pointer.current)
       pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, reduced: reducedMotion() };
   }
-  function pointerMove(e: PointerEvent<HTMLPictureElement>) {
+  function pointerMove(e: PointerEvent<HTMLDivElement>) {
     const start = pointer.current;
     if (!start || start.id !== e.pointerId || start.reduced) return;
     const dx = e.clientX - start.x;
@@ -168,7 +243,7 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
     dragFrame.current = null;
   }
   useEffect(() => cancelDragFrame, []);
-  function resetPointer(target: HTMLPictureElement | null) {
+  function resetPointer(target: HTMLDivElement | null) {
     cancelDragFrame();
     pointer.current = null;
     if (target) {
@@ -176,7 +251,7 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
       target.style.removeProperty('--swipe-x');
     }
   }
-  function pointerEnd(e: PointerEvent<HTMLPictureElement>) {
+  function pointerEnd(e: PointerEvent<HTMLDivElement>) {
     const start = pointer.current;
     if (!start || start.id !== e.pointerId) return;
     resetPointer(e.currentTarget);
@@ -228,8 +303,9 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
             Close
           </button>
         </div>
-        <picture
+        <div
           className={styles.lightboxPhoto}
+          data-testid="lightbox-photo"
           ref={stage}
           onPointerDown={pointerStart}
           onPointerMove={pointerMove}
@@ -238,35 +314,46 @@ export function GalleryGrid({ items }: { items: readonly GalleryPhoto[] }) {
             if (pointer.current?.id === event.pointerId) resetPointer(event.currentTarget);
           }}
         >
-          {item && (
-            <Image
-              {...item.image}
-              sizes="(max-width: 760px) 92vw, min(95vw, 75rem)"
-              alt={alt}
-              key={item.name}
-              data-direction={selection?.direction ?? 0}
-              loading="eager"
-              draggable={false}
-              onLoad={(event) => {
-                event.currentTarget.dataset.ready = 'true';
-              }}
-              onError={(event) => {
-                event.currentTarget.dataset.ready = 'true';
-              }}
-            />
-          )}
-        </picture>
+          {[...frames].map((index) => {
+            const photo = items[index];
+            if (!photo || !selection) return null;
+            const active = selected === index;
+            return (
+              <Image
+                {...photo.image}
+                sizes="(max-width: 760px) 92vw, min(95vw, 75rem)"
+                alt={active ? `${photo.place}, ${photo.country}. Photo by Jimmy Cabuy.` : ''}
+                aria-hidden={!active || selection.status.get(index) === 'failed' || undefined}
+                key={photo.name}
+                data-active={active || undefined}
+                data-displayed={selection.displayed === index || undefined}
+                data-direction={active ? selection.direction : undefined}
+                data-ready={selection.status.get(index) === 'ready' || undefined}
+                loading="eager"
+                fetchPriority={active ? 'high' : 'low'}
+                draggable={false}
+                onLoad={() => settleFrame(index, 'ready')}
+                onError={() => settleFrame(index, 'failed')}
+              />
+            );
+          })}
+        </div>
         <div className={styles.lightboxControls}>
           <button type="button" className={editorialStyles.plainButton} onClick={() => step(-1)}>
             Previous
           </button>
           <p role="status">
-            {item && selected !== null && (
+            {item && selection && (
               <span className={styles.lightboxCaption} key={item.name}>
                 <span className={styles.lightboxCounter}>
-                  {selected + 1} / {items.length}
+                  {selection.index + 1} / {items.length}
                 </span>{' '}
-                · {item.country}
+                ·{' '}
+                {selection.status.get(selection.index) === 'failed'
+                  ? 'Photo unavailable'
+                  : selection.displayed === selected
+                    ? item.country
+                    : 'Loading photo'}
               </span>
             )}
           </p>

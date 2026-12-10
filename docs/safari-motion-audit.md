@@ -32,3 +32,10 @@ A physical iPhone was not available. Playwright WebKit here is Linux headless We
 - Menu Close, Escape, route and same-route selection, focus restoration, rapid double close and resize across the breakpoint.
 - Stable photo stage during a deliberately delayed image request, directional swipes, rapid navigation and closing mid-drag.
 - Case-study progress, desktop pointer previews, keyboard flows and the existing accessibility suite.
+
+## Follow-up from iPhone preview review
+
+- The menu exit now lasts 300 ms. Complete rows move up in reverse order while the panel fades sooner and more gradually. Navigation still starts immediately and reduced motion still closes the dialog without an animation.
+- Below-fold titles, project rows and case-study media now lift and fade with enough contrast to read as they enter. The shared observer waits until each target is inside the viewport. The animations do not change document layout, run once, and are disabled in reduced motion.
+- Once the current lightbox photo is decoded, the viewer prepares its two neighbors at low priority (unless the browser reports data saver). It reuses those image elements when switching and keeps the previous photo visible until the next one is ready. Tests exercise delayed and failed requests as well as a preloaded switch.
+- Browser Back to Work now restores the section even when WebKit restores the page without its scroll position. The anchor fix is covered by the Independent → Uwork → Back → Forward regression.
