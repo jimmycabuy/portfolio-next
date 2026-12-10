@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import styles from './Footer.module.css';
-import { EditorialReveal } from '@/components/motion/EditorialReveal';
+import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { profile, socials } from '@/content/profile';
 import { IndexLabel } from '@/components/ui/IndexLabel/IndexLabel';
 import { TextLink } from '@/components/ui/TextLink/TextLink';

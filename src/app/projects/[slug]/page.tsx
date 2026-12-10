@@ -6,7 +6,7 @@ import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
 import caseStyles from './case-study.module.css';
 import { CaseProgress } from '@/features/projects/components/CaseProgress';
-import { EditorialReveal } from '@/components/motion/EditorialReveal';
+import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb';
 import { Media } from '@/components/ui/Media/Media';
 import { ProjectAnimation } from '@/features/projects/components/ProjectAnimation';

@@ -1,6 +1,6 @@
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import styles from '@/features/projects/components/WorkSectionNav.module.css';
-import { EditorialReveal } from '@/components/motion/EditorialReveal';
+import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { Divider } from '@/components/ui/Divider/Divider';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { FeaturedProjects, WorkList } from '@/features/projects/components/ProjectList';
