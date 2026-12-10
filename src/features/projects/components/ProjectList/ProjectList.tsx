@@ -5,7 +5,7 @@ import { Media } from '@/components/ui/Media/Media';
 import { PointerPreview } from '@/components/motion/PointerPreview/PointerPreview';
 import { ViewportStagger } from '@/components/motion/ViewportStagger/ViewportStagger';
 
-import { ProjectCover } from './ProjectCover';
+import { ProjectCover } from '../ProjectCover/ProjectCover';
 
 export function WorkList({
   projects,

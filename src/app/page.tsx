@@ -6,7 +6,7 @@ import { IndexLabel } from '@/components/ui/IndexLabel/IndexLabel';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
 import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { Media } from '@/components/ui/Media/Media';
-import { FeaturedProjects } from '@/features/projects/components/ProjectList';
+import { FeaturedProjects } from '@/features/projects/components/ProjectList/ProjectList';
 import { PointerPreview, type PreviewPicture } from '@/components/motion/PointerPreview/PointerPreview';
 import { galleryLead } from '@/content/gallery';
 import { featured } from '@/content/projects';

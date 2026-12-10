@@ -1,10 +1,10 @@
 import editorialStyles from '@/components/ui/Editorial.module.css';
-import styles from '@/features/projects/components/WorkSectionNav.module.css';
+import styles from '@/features/projects/components/WorkSectionNav/WorkSectionNav.module.css';
 import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { Divider } from '@/components/ui/Divider/Divider';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
-import { FeaturedProjects, WorkList } from '@/features/projects/components/ProjectList';
-import { WorkSectionNav } from '@/features/projects/components/WorkSectionNav';
+import { FeaturedProjects, WorkList } from '@/features/projects/components/ProjectList/ProjectList';
+import { WorkSectionNav } from '@/features/projects/components/WorkSectionNav/WorkSectionNav';
 import { featured, independent } from '@/content/projects';
 import { pageMetadata } from '@/lib/site';
 
