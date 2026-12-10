@@ -8,7 +8,7 @@ import { experience, navigation, profile } from '@/content/profile';
 import { galleryIndex } from '@/features/gallery/galleryIndex';
 const publicFile = (path: string) => existsSync(new URL('../public' + path, import.meta.url));
 describe('portfolio content', () => {
-  it('prioritizes selected work and retains the independent projects', () => {
+  it('prioritizes selected work and orders independent projects chronologically', () => {
     expect(projects.map((p) => p.slug)).toEqual([
       'decathlon-c2c',
       'decathlon-expert-brands',
@@ -17,7 +17,7 @@ describe('portfolio content', () => {
       'uwork',
       'jimpad',
     ]);
-    expect(independent.map((p) => p.slug)).toEqual(['thedailyjim', 'uwork', 'jimpad']);
+    expect(independent.map((p) => p.slug)).toEqual(['uwork', 'jimpad', 'thedailyjim']);
     expect(workSection(featured[0]!)).toBe('selected');
     expect(workSection(independent[0]!)).toBe('independent');
     expect(getProject('unknown')).toBeUndefined();
