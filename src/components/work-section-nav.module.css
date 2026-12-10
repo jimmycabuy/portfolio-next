@@ -1,3 +1,9 @@
+.workIndex {
+  --work-index-height: 3.2rem;
+  --work-index-gap: 1.05rem;
+  --work-anchor-offset: calc(var(--work-index-height) + var(--work-index-gap));
+  display: flow-root;
+}
 .workJump {
   display: flex;
   align-items: center;
@@ -6,8 +12,8 @@
   top: 0;
   z-index: 6;
   background: var(--paper);
-  min-height: 3.2rem;
-  margin-bottom: 1.1rem;
+  min-height: var(--work-index-height);
+  margin-bottom: var(--work-index-gap);
   font-size: clamp(0.74rem, 1.3vw, 0.86rem);
   font-weight: 620;
 }
@@ -24,19 +30,41 @@
   align-items: center;
   min-height: 3rem;
   padding-inline: 0.1rem;
+  color: var(--muted);
+  transition: color var(--motion-fast) var(--motion-ease);
 }
 .workJump a[aria-current] {
   color: var(--ink);
-  font-weight: 750;
 }
-.workMarker {
+.workJump a::after {
+  content: '';
+  pointer-events: none;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0.52rem;
   height: 1px;
   background: var(--vermilion);
+  opacity: 0;
+  transform: scaleX(0.65);
+}
+.workJump a[aria-current]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workJump a::after {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
+  }
 }
 .workSection {
-  scroll-margin-top: 4.25rem;
+  scroll-margin-top: var(--work-anchor-offset);
+}
+.workSection:last-child {
+  min-block-size: calc(100lvh - var(--work-anchor-offset));
+}
+.workJump a:is(:hover, :focus-visible) {
+  color: var(--ink);
 }

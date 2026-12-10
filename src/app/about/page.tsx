@@ -1,6 +1,7 @@
 import editorialStyles from '@/components/editorial.module.css';
 import styles from './page.module.css';
 import { PageIntro, Divider, TextLink } from '@/components/editorial';
+import { EditorialReveal } from '@/components/editorial-motion';
 import { Media } from '@/components/media';
 import { experience, profile } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';
@@ -16,7 +17,7 @@ export default function AboutPage() {
         index="02"
         label="Portrait / Background"
         title="About"
-        description="I’m Jimmy, a front-end developer based in Brussels. I care about how an interface feels as much as what it does."
+        description="I’m Jimmy, a Brussels-based front-end developer working where UI design and e-commerce meet."
       />
       <section
         className={`wrap ${editorialStyles.section} ${styles.aboutGrid}`}
@@ -41,9 +42,9 @@ export default function AboutPage() {
             retrained at La Capsule so I could move from communicating about products to building them.
           </p>
           <p>
-            I’ve been a front-end developer at Decathlon Belgium since June 2023. I like turning a need
-            into a small set of clear components, then refining the details that make a flow feel
-            obvious.
+            I’ve been a front-end developer at Decathlon Belgium since June 2023. I’ve worked on the
+            second-hand marketplace and sport-specific storefronts, with a focus on the steps that help
+            someone find a product or get it listed.
           </p>
           <p>Outside work, I run and shoot photographs, mostly on the street or while travelling.</p>
           <div className={editorialStyles.linkGroup}>
@@ -54,12 +55,14 @@ export default function AboutPage() {
       </section>
       <section className={`wrap ${editorialStyles.section}`} aria-labelledby="timeline-heading">
         <Divider index="01">Milestones</Divider>
-        <h2 className={editorialStyles.sectionTitle} id="timeline-heading">
-          The path so far
-          <span className="point" aria-hidden>
-            .
-          </span>
-        </h2>
+        <EditorialReveal>
+          <h2 className={editorialStyles.sectionTitle} id="timeline-heading">
+            The path so far
+            <span className="point" aria-hidden>
+              .
+            </span>
+          </h2>
+        </EditorialReveal>
         <ol className={styles.timeline}>
           {experience.map((e) => (
             <li key={e.id}>

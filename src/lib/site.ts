@@ -1,7 +1,21 @@
 import type { Metadata } from 'next';
 import { profile } from '@/content/profile';
 import type { InternalPath } from '@/content/models';
-export const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.jimmycabuy.com');
+const liveOrigin = 'https://jimmycabuy.vercel.app';
+
+export function canonicalOrigin(address = liveOrigin): URL {
+  const url = new URL(address);
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
+    throw new Error('NEXT_PUBLIC_SITE_URL must be an HTTP(S) site origin.');
+  }
+  return new URL(url.origin);
+}
+
+export const origin = canonicalOrigin(process.env.NEXT_PUBLIC_SITE_URL);
+export const isPreview =
+  process.env.STATIC_PREVIEW === '1' ||
+  (Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== 'production');
+
 export function pageMetadata(
   title: string,
   description: string,

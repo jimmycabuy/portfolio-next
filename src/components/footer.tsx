@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import styles from './footer.module.css';
+import { EditorialReveal } from './editorial-motion';
 import { profile, socials } from '@/content/profile';
 import { IndexLabel, TextLink } from './editorial';
 const subscribe = () => () => {};
@@ -14,20 +15,22 @@ export function Footer() {
   );
   return (
     <footer className={`${styles.siteFooter} wrap`}>
-      <div className={styles.footerMain}>
+      <EditorialReveal className={styles.footerMain}>
         <div>
           <IndexLabel index="04">Contact</IndexLabel>
           <h2>
-            Get in touch
-            <span className="point" aria-hidden>
-              .
-            </span>
+            <a href={`mailto:${profile.email}`} className={styles.footerGreeting}>
+              Get in touch
+              <span className="point" aria-hidden>
+                .
+              </span>
+            </a>
           </h2>
         </div>
         <div className={styles.footerLink}>
           <TextLink href={`mailto:${profile.email}`}>{profile.email}</TextLink>
         </div>
-      </div>
+      </EditorialReveal>
       <div className={styles.footerBase}>
         <span>
           {profile.name} · Brussels, BE{year !== null && ` · ${year}`}

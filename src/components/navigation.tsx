@@ -2,11 +2,14 @@
 import styles from './navigation.module.css';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import type { Navigation } from '@/content/models';
+import { motionTokens } from '@/lib/motion';
 
-export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: () => void }) {
+type OnNavigate = NonNullable<ComponentProps<typeof Link>['onNavigate']>;
+
+export function BrandLink({ name, onNavigate }: { name: string; onNavigate?: OnNavigate }) {
   return (
     <Link href="/" className={styles.brandLink} onNavigate={onNavigate}>
       <span className={styles.monogram} aria-hidden>
@@ -58,7 +61,7 @@ export function NavigationLinks({
                   aria-hidden
                   className={styles.navMarker}
                   layoutId={reduced ? undefined : 'current-section'}
-                  transition={{ type: 'spring', stiffness: 490, damping: 39 }}
+                  transition={{ type: 'spring', ...motionTokens.pointerSpring }}
                 />
               )}
             </Link>
@@ -74,10 +77,79 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
     closeButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  const reduced = useReducedMotion();
   const navigating = useRef(false);
+  const links = useRef<HTMLElement>(null);
+  const closeAnimations = useRef<Animation[]>([]);
+
   function close() {
-    dialog.current?.close();
+    const panel = dialog.current;
+    if (!panel?.open || closeAnimations.current.length) return;
+    if (
+      typeof panel.animate !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      panel.close();
+      return;
+    }
+
+    const rows = Array.from(links.current?.querySelectorAll('a') ?? []).reverse();
+    panel.dataset.closing = '';
+    const total = motionTokens.duration.menuExit * 1000;
+    const rowDuration = total * 0.6;
+    const stagger = (motionTokens.stagger * 1000) / 2;
+    const easing = `cubic-bezier(${motionTokens.ease.join(',')})`;
+    const drift = rows.map((row, index) =>
+      row.animate(
+        [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-8px)' },
+        ],
+        {
+          duration: rowDuration,
+          delay: Math.min(index * stagger, total - rowDuration),
+          easing,
+          fill: 'both',
+        },
+      ),
+    );
+    const wash = panel.animate(
+      [{ opacity: 1 }, { opacity: 1, offset: 0.42, easing: 'ease-in-out' }, { opacity: 0 }],
+      { duration: total, fill: 'forwards' },
+    );
+    closeAnimations.current = [...drift, wash];
+    wash.onfinish = () => {
+      if (!closeAnimations.current.includes(wash)) return;
+      panel.close();
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      closeAnimations.current = [];
+      delete panel.dataset.closing;
+    };
+  }
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 44rem)');
+    const reset = () => {
+      if (mobile.matches || !dialog.current?.open) return;
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      closeAnimations.current = [];
+      delete dialog.current.dataset.closing;
+      dialog.current.close();
+    };
+    mobile.addEventListener('change', reset);
+    return () => {
+      closeAnimations.current.forEach((animation) => animation.cancel());
+      mobile.removeEventListener('change', reset);
+    };
+  }, []);
+
+  function go(event: Parameters<OnNavigate>[0], href: string) {
+    if (closeAnimations.current.length) {
+      event.preventDefault();
+      return;
+    }
+    navigating.current = path.replace(/\/$/, '') !== href.replace(/\/$/, '');
+    if (!navigating.current) event.preventDefault();
+    close();
   }
   return (
     <div className={styles.mobileNav}>
@@ -102,9 +174,15 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
         className={styles.mobileDialog}
         id="mobile-menu"
         aria-labelledby="menu-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
         onClose={() => {
+          if (dialog.current?.open) return;
           setOpen(false);
-          if (!navigating.current) trigger.current?.focus();
+          const destination = navigating.current ? document.getElementById('content') : trigger.current;
+          destination?.focus({ preventScroll: true });
         }}
       >
         <div className="wrap">
@@ -112,54 +190,31 @@ export function MobileMenu({ items, brandName }: { items: readonly Navigation[];
             Navigation
           </h2>
           <div className={styles.masthead}>
-            <BrandLink
-              name={brandName}
-              onNavigate={() => {
-                navigating.current = path !== '/';
-                close();
-              }}
-            />
+            <BrandLink name={brandName} onNavigate={(event) => go(event, '/')} />
             <button type="button" className={styles.menuToggle} onClick={close} ref={closeButton}>
               Close <span aria-hidden>×</span>
             </button>
           </div>
-          {open && (
-            <motion.nav
-              aria-label="Mobile navigation"
-              className={styles.mobileDialogNav}
-              initial={reduced ? false : 'hidden'}
-              animate="shown"
-              variants={{ hidden: {}, shown: { transition: { staggerChildren: reduced ? 0 : 0.045 } } }}
-            >
-              {items.map((item) => (
-                <motion.div
-                  key={item.href}
-                  variants={{
-                    hidden: { opacity: 0, y: 8 },
-                    shown: { opacity: 1, y: 0, transition: { duration: 0.21 } },
-                  }}
-                >
-                  <Link
-                    href={item.href}
-                    onClick={() => {
-                      navigating.current = path !== item.href;
-                      close();
-                    }}
-                    aria-current={
-                      isSectionActive(path, item.href)
-                        ? path === item.href || path === item.href + '/'
-                          ? 'page'
-                          : 'location'
-                        : undefined
-                    }
-                  >
-                    <small aria-hidden>{item.index}</small>
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.nav>
-          )}
+          <nav aria-label="Mobile navigation" className={styles.mobileDialogNav} ref={links}>
+            {items.map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{ '--link-order': index } as CSSProperties}
+                onNavigate={(event) => go(event, item.href)}
+                aria-current={
+                  isSectionActive(path, item.href)
+                    ? path === item.href || path === item.href + '/'
+                      ? 'page'
+                      : 'location'
+                    : undefined
+                }
+              >
+                <small aria-hidden>{item.index}</small>
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </dialog>
     </div>

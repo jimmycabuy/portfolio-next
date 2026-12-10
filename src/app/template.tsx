@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { RouteEntry } from '@/components/editorial-motion';
+import styles from '@/components/editorial.module.css';
+
 export default function Template({ children }: { children: ReactNode }) {
-  return <RouteEntry>{children}</RouteEntry>;
+  return <div className={styles.routeEntry}>{children}</div>;
 }

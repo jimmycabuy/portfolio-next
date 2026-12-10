@@ -8,7 +8,7 @@ export const profile = {
   cv: '/document/jimmy_cabuy_resume.pdf',
   portrait: { src: '/media/jimmy-portrait.webp', width: 825, height: 1100 } satisfies MediaImage,
   description:
-    'Front-end developer in Brussels. I bring engineering, design and e-commerce experience together to build useful, maintainable interfaces.',
+    'Front-end developer in Brussels, building e-commerce experiences with a focus on UI and UX, from specialist brand storefronts to second-hand marketplaces.',
   photoSite: 'https://thedailyjim-app.vercel.app/',
 } as const;
 
@@ -34,7 +34,7 @@ export const experience = [
     role: 'Front-end Developer',
     organization: 'Decathlon Belgium',
     description:
-      'E-commerce interfaces, the C2C marketplace and websites for Decathlon’s specialist brands. I work on reusable UI components and end-to-end user flows.',
+      'Front-end work across Decathlon Belgium’s second-hand marketplace and specialist brand websites, from seller onboarding to reusable storefront components.',
   },
   {
     id: 'worldline',

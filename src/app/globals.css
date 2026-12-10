@@ -24,7 +24,13 @@
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
   --content-width: 100rem;
   --duration: 180ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-fast: 160ms;
+  --motion-medium: 280ms;
+  --motion-slow: 520ms;
+  --motion-stagger: 45ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --reveal-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --ease-out: var(--motion-ease);
 }
 html {
   min-width: 280px;

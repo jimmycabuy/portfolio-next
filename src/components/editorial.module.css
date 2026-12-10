@@ -2,16 +2,17 @@
   font-size: 0.88rem;
   font-weight: 620;
   text-decoration-line: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.27em;
-  transition: text-decoration-color var(--duration) var(--ease-out);
+  transition:
+    text-decoration-color var(--motion-fast) var(--motion-ease),
+    text-underline-offset var(--motion-fast) var(--motion-ease);
 }
-.textLink {
-  text-decoration-color: currentColor;
-}
-.textLink:hover {
+.textLink:hover,
+.textLink:focus-visible {
   text-decoration-color: var(--vermilion);
+  text-underline-offset: 0.39em;
 }
 .indexLabel {
   display: inline-flex;
@@ -111,24 +112,72 @@
   background: var(--ink);
   color: var(--paper);
 }
-.introMotion {
-  animation: intro-in 460ms var(--ease-out) both;
-}
-@keyframes intro-in {
-  from {
-    opacity: 0.76;
-    transform: translateY(0.58rem);
+@media (prefers-reduced-motion: no-preference) {
+  .routeEntry .introMotion {
+    animation: title-fade-arrive var(--motion-slow) var(--motion-ease) both;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  .routeEntry .pageIntroGrid > p {
+    animation: secondary-arrive var(--motion-medium) var(--motion-ease) both;
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+  .reveal:is([data-reveal-pending], [data-revealed]):not(:focus-within) > .sectionTitle {
+    animation: section-title-arrive var(--motion-slow) var(--reveal-ease) backwards;
+  }
+
+  .reveal[data-reveal-pending]:not(:focus-within) > .sectionTitle {
+    animation-play-state: paused;
+  }
+
+  @keyframes section-title-arrive {
+    from {
+      opacity: 0.42;
+      transform: translateY(0.36em);
+    }
+  }
+
+  @keyframes title-fade-arrive {
+    from {
+      opacity: 0.62;
+      transform: translateY(0.27em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes title-mask-arrive {
+    from {
+      clip-path: inset(44% -0.22em -0.2em -0.22em);
+      opacity: 0.62;
+      transform: translateY(0.27em);
+    }
+    to {
+      clip-path: inset(-0.2em -0.22em -0.2em -0.22em);
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes secondary-arrive {
+    from {
+      opacity: 0.64;
+      transform: translateY(0.55rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .routeEntry .introMotion {
+    animation-name: title-mask-arrive;
+  }
+}
+
 @media (max-width: 44rem) {
   .pageIntroGrid {
     grid-template-columns: 1fr;
-  }
-  .pageIntroGrid {
     gap: 0.65rem;
   }
   .pageTitle {

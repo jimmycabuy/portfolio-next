@@ -70,3 +70,93 @@ test('hides the mobile toggle focus ring only for touch activation', async ({ pa
   await expect(close).toBeFocused();
   await expect(close).toHaveCSS('outline-style', 'solid');
 });
+
+test('keeps the native dialog open during its reverse-staggered exit', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/projects');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const dialog = page.locator('#mobile-menu');
+  await menu.click();
+  const close = dialog.getByRole('button', { name: 'Close' });
+  await expect(close).toBeFocused();
+  const result = await close.evaluate((button: HTMLButtonElement) => {
+    const panel = button.closest('dialog')!;
+    button.click();
+    button.click();
+    const rows = [...panel.querySelectorAll('nav a')];
+    const delays = rows.map(
+      (row) =>
+        row
+          .getAnimations()
+          .find((animation) => !(animation instanceof CSSAnimation))
+          ?.effect?.getTiming().delay,
+    );
+    const [wash] = panel.getAnimations();
+    const effect = wash?.effect;
+    return {
+      open: panel.open,
+      closing: panel.hasAttribute('data-closing'),
+      washDuration: effect?.getTiming().duration,
+      fadeStart: effect instanceof KeyframeEffect ? effect.getKeyframes()[1]?.computedOffset : null,
+      delayFirst: delays[0],
+      delayLast: delays.at(-1),
+      washCount: panel.getAnimations().length,
+    };
+  });
+  expect(result.open).toBe(true);
+  expect(result.closing).toBe(true);
+  expect(result.washCount).toBe(1);
+  expect(result.washDuration).toBe(300);
+  expect(result.fadeStart).toBeLessThan(0.5);
+  expect(result.delayLast).toBe(0);
+  expect(result.delayFirst).toBeGreaterThan(0);
+  await expect(dialog).not.toBeVisible();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.setViewportSize({ width: 800, height: 720 });
+  await expect(dialog).not.toHaveAttribute('open', '');
+});
+
+test('finishes the menu exit on route selection and transfers focus', async ({ page }) => {
+  await page.setViewportSize({ width: 414, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/projects');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const dialog = page.locator('#mobile-menu');
+  await menu.click();
+  const about = dialog.getByRole('link', { name: 'About' });
+  await expect(about).toBeVisible();
+
+  const active = await about.evaluate((link: HTMLAnchorElement) => {
+    link.click();
+    const panel = link.closest('dialog')!;
+    return panel.open && panel.hasAttribute('data-closing');
+  });
+  expect(active).toBe(true);
+  await expect(page).toHaveURL(/\/about\/?$/);
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+
+  await menu.click();
+  await dialog.getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveURL(/\/about\/?$/);
+  await expect(dialog).not.toBeVisible();
+  await expect(menu).toBeFocused();
+});
+
+test('reduced motion dismisses the menu synchronously', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  const close = page.getByRole('dialog', { name: 'Navigation' }).getByRole('button', { name: 'Close' });
+  const active = await close.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    return button.closest('dialog')!.open;
+  });
+  expect(active).toBe(false);
+  await expect(menu).toBeFocused();
+});
