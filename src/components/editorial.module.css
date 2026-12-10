@@ -120,11 +120,15 @@
     animation: secondary-arrive var(--motion-medium) var(--motion-ease) both;
     animation-delay: calc(var(--motion-stagger) * 2);
   }
-  .reveal[data-revealed] > .sectionTitle {
-    animation: title-fade-arrive var(--motion-slow) var(--motion-ease) both;
+  .reveal[data-revealed]:not(:focus-within) > .sectionTitle {
+    animation: section-title-arrive var(--motion-slow) var(--reveal-ease) backwards;
   }
-  .reveal:focus-within > .sectionTitle {
-    animation: none;
+
+  @keyframes section-title-arrive {
+    from {
+      opacity: 0.42;
+      transform: translateY(0.36em);
+    }
   }
 
   @keyframes title-fade-arrive {
@@ -162,8 +166,7 @@
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .routeEntry .introMotion,
-  .reveal[data-revealed]:not(:focus-within) > .sectionTitle {
+  .routeEntry .introMotion {
     animation-name: title-mask-arrive;
   }
 }

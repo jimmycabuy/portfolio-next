@@ -29,6 +29,7 @@
   --motion-slow: 520ms;
   --motion-stagger: 45ms;
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --reveal-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
   --ease-out: var(--motion-ease);
 }
 html {

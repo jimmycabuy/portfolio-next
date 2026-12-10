@@ -1,5 +1,6 @@
 import editorialStyles from '@/components/editorial.module.css';
 import styles from '@/components/work-section-nav.module.css';
+import { EditorialReveal } from '@/components/editorial-motion';
 import { Divider, PageIntro } from '@/components/editorial';
 import { FeaturedProjects, WorkList } from '@/components/project-list';
 import { WorkSectionNav } from '@/components/work-section-nav';
@@ -27,12 +28,14 @@ export default function WorkPage() {
         aria-labelledby="selected-heading"
       >
         <Divider index="A">Selected</Divider>
-        <h2 className={editorialStyles.sectionTitle} id="selected-heading">
-          Selected
-          <span className="point" aria-hidden>
-            .
-          </span>
-        </h2>
+        <EditorialReveal>
+          <h2 className={editorialStyles.sectionTitle} id="selected-heading">
+            Selected
+            <span className="point" aria-hidden>
+              .
+            </span>
+          </h2>
+        </EditorialReveal>
         <FeaturedProjects projects={featured} />
       </section>
       <section
@@ -41,12 +44,14 @@ export default function WorkPage() {
         aria-labelledby="independent-heading"
       >
         <Divider index="B">Independent projects</Divider>
-        <h2 className={editorialStyles.sectionTitle} id="independent-heading">
-          Independent
-          <span className="point" aria-hidden>
-            .
-          </span>
-        </h2>
+        <EditorialReveal>
+          <h2 className={editorialStyles.sectionTitle} id="independent-heading">
+            Independent
+            <span className="point" aria-hidden>
+              .
+            </span>
+          </h2>
+        </EditorialReveal>
         <WorkList projects={independent} numberOffset={featured.length} />
       </section>
     </div>

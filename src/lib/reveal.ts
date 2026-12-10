@@ -17,14 +17,9 @@ export function observeReveal(element: Element, attribute: RevealAttribute) {
         const target = targets.get(entry.target);
         if (!target) continue;
 
-        const alreadyVisible =
-          target.initial &&
-          (entry.isIntersecting ||
-            (entry.boundingClientRect.top < (entry.rootBounds?.bottom ?? window.innerHeight) &&
-              entry.boundingClientRect.bottom > (entry.rootBounds?.top ?? 0)));
-
+        const alreadyVisible = target.initial && entry.isIntersecting;
         target.initial = false;
-        if (!alreadyVisible && !entry.isIntersecting) continue;
+        if (!entry.isIntersecting) continue;
         if (!alreadyVisible && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           entry.target.setAttribute(target.attribute, '');
         }
@@ -32,7 +27,7 @@ export function observeReveal(element: Element, attribute: RevealAttribute) {
         targets.delete(entry.target);
       }
     },
-    { threshold: 0.1 },
+    { rootMargin: '0px 0px -32px 0px' },
   );
   targets.set(element, { attribute, initial: true });
   observer.observe(element);
