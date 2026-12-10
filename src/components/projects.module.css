@@ -131,10 +131,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .featuredGrid > li[data-entered]:not(:focus-within),
-  .workList > li[data-entered]:not(:focus-within) {
+  .featuredGrid > li:is([data-reveal-pending], [data-entered]):not(:focus-within) > a,
+  .workList > li:is([data-reveal-pending], [data-entered]):not(:focus-within) > a {
     animation: project-row-arrival var(--motion-slow) var(--reveal-ease) backwards;
     animation-delay: calc(var(--item-delay, 0) * var(--motion-stagger));
+  }
+
+  .featuredGrid > li[data-reveal-pending]:not(:focus-within) > a,
+  .workList > li[data-reveal-pending]:not(:focus-within) > a {
+    animation-play-state: paused;
   }
 }
 .featuredGrid > li:nth-child(2),

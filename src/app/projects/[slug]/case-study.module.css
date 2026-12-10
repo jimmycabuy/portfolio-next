@@ -87,16 +87,21 @@
     animation: cover-settle var(--motion-medium) var(--motion-ease);
   }
 
-  .heading[data-revealed] > :is(h2, p),
-  .imageFrame[data-revealed] img {
+  .heading:is([data-reveal-pending], [data-revealed]) > :is(h2, p),
+  .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation: frame-fade-enter var(--motion-slow) var(--reveal-ease) backwards;
   }
 
-  .heading[data-revealed] > p {
+  .heading[data-reveal-pending] > :is(h2, p),
+  .imageFrame[data-reveal-pending] img {
+    animation-play-state: paused;
+  }
+
+  .heading:is([data-reveal-pending], [data-revealed]) > p {
     animation-delay: var(--motion-stagger);
   }
 
-  .phone .imageFrame[data-revealed] img {
+  .phone .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation-delay: var(--motion-stagger);
   }
 }
@@ -108,7 +113,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .imageFrame[data-revealed] img {
+  .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation-name: frame-mask-enter;
   }
 }

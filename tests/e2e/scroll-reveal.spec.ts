@@ -14,18 +14,16 @@ test('reveals offscreen editorial content once as it scrolls into view', async (
     await afterPaint();
 
     const initiallyOffscreen = target.getBoundingClientRect().top > innerHeight;
-    const animationStart = new Promise<boolean>((resolve) =>
-      element.addEventListener('animationstart', () => resolve(true), { once: true }),
-    );
-    const started = Promise.race([
-      animationStart,
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2000)),
-    ]);
-    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight + 64);
+    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight * 0.8);
     await afterPaint();
     const beforeThreshold = target.hasAttribute('data-revealed');
-    window.scrollBy(0, 64);
-    const event = await started;
+    const before = getComputedStyle(element);
+    const paused = before.animationPlayState === 'paused';
+    const preparedOpacity = Number(before.opacity);
+    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight * 0.6);
+    await afterPaint();
+    const started =
+      target.hasAttribute('data-revealed') && getComputedStyle(element).animationPlayState === 'running';
     const effect = element.getAnimations()[0]?.effect;
     const firstFrame = effect instanceof KeyframeEffect && effect.getKeyframes()[0];
     const duration = effect?.getTiming().duration;
@@ -33,15 +31,17 @@ test('reveals offscreen editorial content once as it scrolls into view', async (
     const transform = firstFrame ? String(firstFrame.transform) : 'none';
 
     const layoutTop = target.offsetTop;
-    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    if (started) await Promise.all(element.getAnimations().map((animation) => animation.finished));
     window.scrollTo(0, 0);
     await afterPaint();
-    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight + 140);
+    window.scrollBy(0, target.getBoundingClientRect().top - innerHeight * 0.6);
     await afterPaint();
     return {
       initiallyOffscreen,
       beforeThreshold,
-      started: Boolean(event),
+      paused,
+      preparedOpacity,
+      started,
       duration,
       opacity,
       transform,
@@ -53,12 +53,14 @@ test('reveals offscreen editorial content once as it scrolls into view', async (
   expect(result).toMatchObject({
     initiallyOffscreen: true,
     beforeThreshold: false,
+    paused: true,
     started: true,
     stableLayout: true,
     replayed: false,
   });
   expect(result.duration).toBeGreaterThanOrEqual(450);
   expect(result.opacity).toBeLessThan(0.5);
+  expect(result.preparedOpacity).toBeCloseTo(result.opacity);
   expect(result.transform).toContain('translateY');
 });
 
@@ -70,6 +72,7 @@ test('keeps below-fold project cards visible without animating in reduced motion
   await card.scrollIntoViewIfNeeded();
   await expect(card).toBeInViewport();
   await expect(item).not.toHaveAttribute('data-entered', '');
-  await expect(item).toHaveCSS('animation-name', 'none');
-  await expect(item).toHaveCSS('opacity', '1');
+  await expect(item).not.toHaveAttribute('data-reveal-pending', '');
+  await expect(card).toHaveCSS('animation-name', 'none');
+  await expect(card).toHaveCSS('opacity', '1');
 });

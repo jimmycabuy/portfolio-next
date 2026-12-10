@@ -120,8 +120,12 @@
     animation: secondary-arrive var(--motion-medium) var(--motion-ease) both;
     animation-delay: calc(var(--motion-stagger) * 2);
   }
-  .reveal[data-revealed]:not(:focus-within) > .sectionTitle {
+  .reveal:is([data-reveal-pending], [data-revealed]):not(:focus-within) > .sectionTitle {
     animation: section-title-arrive var(--motion-slow) var(--reveal-ease) backwards;
+  }
+
+  .reveal[data-reveal-pending]:not(:focus-within) > .sectionTitle {
+    animation-play-state: paused;
   }
 
   @keyframes section-title-arrive {
