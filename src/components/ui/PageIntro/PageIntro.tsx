@@ -1,5 +1,5 @@
-import styles from './Editorial.module.css';
-import { IndexLabel } from './IndexLabel';
+import styles from '../Editorial.module.css';
+import { IndexLabel } from '../IndexLabel/IndexLabel';
 
 export function PageIntro({
   index,

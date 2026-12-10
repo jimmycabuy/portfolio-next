@@ -1,6 +1,6 @@
 import styles from './ProjectCover.module.css';
 import type { Project } from '@/types/project.types';
-import { Media } from '@/components/ui/Media';
+import { Media } from '@/components/ui/Media/Media';
 
 type ProjectCoverProps = {
   project: Project;

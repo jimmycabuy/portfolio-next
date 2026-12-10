@@ -1,4 +1,4 @@
-import styles from './Editorial.module.css';
+import styles from '../Editorial.module.css';
 import type { ReactNode } from 'react';
 
 export function IndexLabel({ index, children }: { index?: string; children: ReactNode }) {

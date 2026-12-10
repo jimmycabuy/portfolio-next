@@ -1,4 +1,4 @@
-import styles from './Editorial.module.css';
+import styles from '../Editorial.module.css';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 

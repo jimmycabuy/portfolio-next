@@ -2,7 +2,7 @@
 
 import type { ProjectMedia } from '@/types/project.types';
 import { useSyncExternalStore } from 'react';
-import { Media } from '@/components/ui/Media';
+import { Media } from '@/components/ui/Media/Media';
 
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 const subscribe = (notify: () => void) => {

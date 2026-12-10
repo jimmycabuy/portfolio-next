@@ -1,8 +1,8 @@
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import styles from './page.module.css';
-import { OutboundLink, TextLink } from '@/components/ui/TextLink';
-import { PageIntro } from '@/components/ui/PageIntro';
-import { CopyEmail } from '@/components/ui/CopyEmail';
+import { OutboundLink, TextLink } from '@/components/ui/TextLink/TextLink';
+import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
+import { CopyEmail } from '@/components/ui/CopyEmail/CopyEmail';
 import { profile, socials } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';
 export const metadata = pageMetadata(

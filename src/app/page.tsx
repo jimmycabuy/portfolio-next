@@ -1,11 +1,11 @@
 import styles from './home.module.css';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import Link from 'next/link';
-import { Divider } from '@/components/ui/Divider';
-import { IndexLabel } from '@/components/ui/IndexLabel';
-import { TextLink } from '@/components/ui/TextLink';
+import { Divider } from '@/components/ui/Divider/Divider';
+import { IndexLabel } from '@/components/ui/IndexLabel/IndexLabel';
+import { TextLink } from '@/components/ui/TextLink/TextLink';
 import { EditorialReveal } from '@/components/motion/EditorialReveal';
-import { Media } from '@/components/ui/Media';
+import { Media } from '@/components/ui/Media/Media';
 import { FeaturedProjects } from '@/features/projects/components/ProjectList';
 import { PointerPreview, type PreviewPicture } from '@/components/motion/PointerPreview';
 import { galleryLead } from '@/content/gallery';
