@@ -1,9 +1,9 @@
 'use client';
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { GalleryPhoto } from '@/content/gallery';
-import { prefersReducedMotion } from '../prefersReducedMotion';
-import { PhotoLightbox, type PhotoLightboxHandle } from './PhotoLightbox';
-import { PhotoTile, revealThumbnail } from './PhotoTile';
+import { prefersReducedMotion } from '../../prefersReducedMotion';
+import { PhotoLightbox, type PhotoLightboxHandle } from '../PhotoLightbox/PhotoLightbox';
+import { PhotoTile, revealThumbnail } from '../PhotoTile/PhotoTile';
 import styles from './GalleryGrid.module.css';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 
