@@ -1,6 +1,6 @@
-import styles from './Editorial.module.css';
+import styles from '../Editorial.module.css';
 import type { ReactNode } from 'react';
-import { IndexLabel } from './IndexLabel';
+import { IndexLabel } from '../IndexLabel/IndexLabel';
 
 export function Divider({
   index,

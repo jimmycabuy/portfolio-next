@@ -3,9 +3,9 @@ import { useCallback, useImperativeHandle, useRef, useState, type KeyboardEvent,
 import { flushSync } from 'react-dom';
 import type { GalleryPhoto } from '@/content/gallery';
 import editorialStyles from '@/components/ui/Editorial.module.css';
-import { galleryIndex } from '../galleryIndex';
-import { prefersReducedMotion } from '../prefersReducedMotion';
-import { usePhotoSwipe } from '../usePhotoSwipe';
+import { galleryIndex } from '../../galleryIndex';
+import { prefersReducedMotion } from '../../prefersReducedMotion';
+import { usePhotoSwipe } from '../../usePhotoSwipe';
 import styles from './PhotoLightbox.module.css';
 
 type PhotoStatus = 'ready' | 'failed';

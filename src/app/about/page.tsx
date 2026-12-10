@@ -1,10 +1,10 @@
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import styles from './page.module.css';
-import { PageIntro } from '@/components/ui/PageIntro';
-import { Divider } from '@/components/ui/Divider';
-import { TextLink } from '@/components/ui/TextLink';
-import { EditorialReveal } from '@/components/motion/EditorialReveal';
-import { Media } from '@/components/ui/Media';
+import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
+import { Divider } from '@/components/ui/Divider/Divider';
+import { TextLink } from '@/components/ui/TextLink/TextLink';
+import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
+import { Media } from '@/components/ui/Media/Media';
 import { experience, profile } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';
 export const metadata = pageMetadata(

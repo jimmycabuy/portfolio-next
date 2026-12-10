@@ -1,8 +1,8 @@
 import styles from '@/components/ui/Editorial.module.css';
-import { Divider } from '@/components/ui/Divider';
-import { PageIntro } from '@/components/ui/PageIntro';
-import { TextLink } from '@/components/ui/TextLink';
-import { GalleryGrid } from '@/features/gallery/components/GalleryGrid';
+import { Divider } from '@/components/ui/Divider/Divider';
+import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
+import { TextLink } from '@/components/ui/TextLink/TextLink';
+import { GalleryGrid } from '@/features/gallery/components/GalleryGrid/GalleryGrid';
 import { gallery } from '@/content/gallery';
 import { profile } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';

@@ -1,11 +1,11 @@
 import styles from './ProjectList.module.css';
 import Link from 'next/link';
 import type { Project } from '@/types/project.types';
-import { Media } from '@/components/ui/Media';
-import { PointerPreview } from '@/components/motion/PointerPreview';
-import { ViewportStagger } from '@/components/motion/ViewportStagger';
+import { Media } from '@/components/ui/Media/Media';
+import { PointerPreview } from '@/components/motion/PointerPreview/PointerPreview';
+import { ViewportStagger } from '@/components/motion/ViewportStagger/ViewportStagger';
 
-import { ProjectCover } from './ProjectCover';
+import { ProjectCover } from '../ProjectCover/ProjectCover';
 
 export function WorkList({
   projects,

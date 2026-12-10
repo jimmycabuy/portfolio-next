@@ -4,7 +4,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import { Header } from '@/components/layout/Header/Header';
 import { Footer } from '@/components/layout/Footer/Footer';
-import { PointerFocus } from '@/components/layout/PointerFocus';
+import { PointerFocus } from '@/components/layout/PointerFocus/PointerFocus';
 import { profile } from '@/content/profile';
 import { isPreview, origin } from '@/lib/site';
 
