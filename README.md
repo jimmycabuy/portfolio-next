@@ -38,14 +38,19 @@ Open [localhost:3000](http://localhost:3000).
 
 ## Project structure
 
-| Path             | Responsibility                                                     |
-| ---------------- | ------------------------------------------------------------------ |
-| `src/app`        | Routes, page layouts, metadata, robots and sitemap.                |
-| `src/components` | Shared editorial UI, interactive components and their CSS Modules. |
-| `src/content`    | Typed profile, case studies and photography data.                  |
-| `src/lib`        | Shared motion presets and canonical URL handling.                  |
-| `public/media`   | Local portfolio photography, covers and case-study captures.       |
-| `tests`          | Component, content and browser tests.                              |
+| Path                                               | Responsibility                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/app`                                          | App Router pages, layouts, metadata and route-specific composition.    |
+| `src/components/layout`                            | Shared header, navigation and footer.                                  |
+| `src/components/ui` and `src/components/motion`    | Editorial primitives and reusable interaction components.              |
+| `src/features/projects` and `src/features/gallery` | Domain-specific components, CSS Modules and local interaction logic.   |
+| `src/types` and `src/content`                      | Shared domain contracts and the content that uses them.                |
+| `src/lib`                                          | Shared motion presets, viewport observation and site metadata helpers. |
+| `public/media` and `tests`                         | Portfolio assets and component, content and browser tests.             |
+
+Components use `PascalCase.tsx`, colocated component styles use `ComponentName.module.css`, and hooks use `useSomething.ts`. Utilities use camelCase. App Router files keep Next.js names such as `page.tsx`. Shared types are imported directly from their domain; feature-specific types and hooks stay with the feature.
+
+Use `@/` for imports across folders and relative imports for nearby files. Route composition stays server-side; only interactive entry points opt into client components. The shared editorial CSS Module keeps type, spacing and link treatments consistent across primitives.
 
 ## Quality
 
