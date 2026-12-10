@@ -48,9 +48,9 @@ Open [localhost:3000](http://localhost:3000).
 | `src/lib`                                          | Shared motion presets, viewport observation and site metadata helpers. |
 | `public/media` and `tests`                         | Portfolio assets and component, content and browser tests.             |
 
-Components use `PascalCase.tsx`, colocated component styles use `ComponentName.module.css`, and hooks use `useSomething.ts`. Utilities use camelCase. App Router files keep Next.js names such as `page.tsx`. Shared types are imported directly from their domain; feature-specific types and hooks stay with the feature.
+Each component has a PascalCase folder with a matching `.tsx` file and its CSS Module when needed, for example `PointerPreview/PointerPreview.tsx` and `PointerPreview/PointerPreview.module.css`. The header keeps its closely related brand and navigation pieces together. Shared editorial styles stay in `components/ui/Editorial.module.css`; the case-study stylesheet lives in `features/projects/styles/`, not in a component folder.
 
-Use `@/` for imports across folders and relative imports for nearby files. Route composition stays server-side; only interactive entry points opt into client components. The shared editorial CSS Module keeps type, spacing and link treatments consistent across primitives.
+Use direct `@/` imports across domains and relative imports for nearby files. Hooks follow `useSomething.ts`, utilities use camelCase, and feature-specific helpers stay in their feature. App Router files keep Next.js names such as `page.tsx`. Route composition stays server-side; only interactive entry points opt into client components.
 
 ## Quality
 
