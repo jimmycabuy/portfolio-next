@@ -1,0 +1,45 @@
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--masthead-gap);
+  justify-self: start;
+}
+.monogram {
+  flex: none;
+  display: inline-flex;
+  height: 2.45rem;
+  width: 2.45rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ink);
+  font-size: 1rem;
+  font-weight: 780;
+  letter-spacing: -0.08em;
+}
+.mastheadCaption {
+  display: grid;
+  gap: 2px;
+  font-size: 0.73rem;
+  line-height: 1.18;
+}
+.mastheadCaption strong {
+  font-weight: 650;
+}
+.mastheadCaption span {
+  color: var(--muted);
+}
+
+.monogram {
+  transition:
+    border-color var(--motion-medium) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.brandLink:hover .monogram,
+.brandLink:focus-visible .monogram {
+  border-color: var(--focus);
+}
+
+.brandLink:active .monogram {
+  transform: scale(0.94);
+}

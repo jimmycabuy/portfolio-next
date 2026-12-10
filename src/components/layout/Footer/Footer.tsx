@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import styles from './footer.module.css';
+import styles from './Footer.module.css';
 import { EditorialReveal } from '@/components/motion/EditorialReveal';
 import { profile, socials } from '@/content/profile';
 import { IndexLabel } from '@/components/ui/IndexLabel';

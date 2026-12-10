@@ -1,0 +1,42 @@
+.desktopNav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.1rem, 3vw, 3.2rem);
+}
+.navLink {
+  position: relative;
+  padding-block: 0.68rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (max-width: 44rem) {
+  .desktopNav {
+    display: none;
+  }
+}
+
+.navMarker {
+  position: absolute;
+  height: 1px;
+  background: var(--vermilion);
+  left: 0;
+  right: 0;
+  bottom: 0.51rem;
+}
+
+.navLink::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  inset: auto 0 0.51rem;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-medium) var(--motion-ease);
+}
+
+.navLink:not([aria-current]):is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
