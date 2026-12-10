@@ -11,7 +11,7 @@ export const profile = {
   portrait: { src: '/media/jimmy-portrait.webp', width: 825, height: 1100 } satisfies MediaImage,
   description:
     'Front-end developer in Brussels, building e-commerce experiences with a focus on UI and UX, from specialist brand storefronts to second-hand marketplaces.',
-  photoSite: 'https://thedailyjim-app.vercel.app/',
+  photoSite: 'https://thedailyjim.vercel.app/',
 } as const;
 
 export const navigation = [
