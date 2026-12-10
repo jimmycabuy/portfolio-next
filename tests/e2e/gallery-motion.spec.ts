@@ -191,3 +191,97 @@ test('keeps the previous photograph when its neighbor cannot load', async ({ pag
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(current).toHaveAttribute('alt', /Palm Spring/);
 });
+
+test('plays the final photo transition after rapid swipes past a pending neighbor', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Swipe is a touch interaction.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const neighbor = (url: URL) =>
+    decodeURIComponent(url.href).includes('/media/photos/full/antelope.webp');
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(neighbor, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const neighborRequested = page.waitForRequest((request) => neighbor(new URL(request.url())));
+
+  try {
+    await page.goto('/gallery');
+    await page.getByTestId('photo-grid').getByRole('button').first().tap();
+    const dialog = page.getByRole('dialog');
+    const frame = dialog.getByTestId('lightbox-photo');
+    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Agafay Desert/);
+    await neighborRequested;
+
+    await frame.evaluate((stage) => {
+      stage.addEventListener('animationstart', (event) => {
+        if (
+          event.target instanceof HTMLImageElement &&
+          event.target.hasAttribute('data-displayed') &&
+          event.target.alt.includes('Palm Spring')
+        ) {
+          stage.setAttribute('data-test-arrival-started', 'true');
+        }
+      });
+      for (const pointerId of [21, 22]) {
+        const swipe = { bubbles: true, pointerId, pointerType: 'touch', isPrimary: true, clientY: 120 };
+        stage.dispatchEvent(new PointerEvent('pointerdown', { ...swipe, clientX: 170 }));
+        stage.dispatchEvent(new PointerEvent('pointermove', { ...swipe, clientX: 70 }));
+        stage.dispatchEvent(new PointerEvent('pointerup', { ...swipe, clientX: 70 }));
+      }
+    });
+
+    await expect(dialog.getByRole('status')).toContainText('3 /');
+    const displayed = frame.locator('img[data-displayed]');
+    await expect(displayed).toHaveAttribute('alt', /Palm Spring/);
+    await expect(displayed).toHaveAttribute('data-direction', '1');
+    await expect(frame).toHaveAttribute('data-test-arrival-started', 'true');
+    await expect(frame).not.toHaveAttribute('data-dragging');
+  } finally {
+    release();
+  }
+});
+
+test('closes before a pending photo arrives and restores focus to the opener', async ({ page }) => {
+  const neighbor = (url: URL) =>
+    decodeURIComponent(url.href).includes('/media/photos/full/antelope.webp');
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(neighbor, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const neighborRequested = page.waitForRequest((request) => neighbor(new URL(request.url())));
+
+  try {
+    await page.goto('/gallery');
+    const tiles = page.getByTestId('photo-grid').getByRole('button');
+    const opener = tiles.first();
+    await opener.click();
+    const dialog = page.getByRole('dialog');
+    const frame = dialog.getByTestId('lightbox-photo');
+    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Agafay Desert/);
+    await neighborRequested;
+
+    await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(dialog.getByRole('status')).toContainText('Loading photo');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    await expect(page.getByTestId('lightbox-photo').locator('img')).toHaveCount(0);
+    release();
+
+    await tiles.nth(2).click();
+    await expect(dialog.getByRole('status')).toContainText('3 /');
+    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Palm Spring/);
+  } finally {
+    release();
+  }
+});
