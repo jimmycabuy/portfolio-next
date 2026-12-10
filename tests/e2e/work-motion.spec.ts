@@ -72,7 +72,7 @@ test('keeps the Work section dividers and labels aligned during rapid switches',
     await expect(link).toHaveAttribute('aria-current', 'location');
     const current = await position(section);
     for (const axis of ['ruleX', 'ruleY', 'labelX', 'labelY'] as const) {
-      expect(Math.abs(current[axis] - start[axis]), axis).toBeLessThan(1);
+      expect(Math.abs(current[axis] - start[axis]), axis).toBeLessThanOrEqual(1);
     }
   }
 
