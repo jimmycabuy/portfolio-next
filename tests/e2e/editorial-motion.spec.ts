@@ -55,3 +55,35 @@ test('staggers mobile menu labels and restores focus after the exit', async ({ p
   await menu.tap();
   for (const label of await labels.all()) await expect(label).toHaveCSS('animation-name', 'none');
 });
+
+test('keeps the desktop navigation line aligned across routes and after resize', async ({
+  isMobile,
+  page,
+}) => {
+  test.skip(isMobile, 'Desktop section indicator');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const marker = nav.getByTestId('desktop-nav-marker');
+  const assertMarker = async (label: string) => {
+    const link = nav.getByRole('link', { name: label, exact: true });
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect
+      .poll(async () => {
+        const line = await marker.boundingBox();
+        const text = await link.boundingBox();
+        return line && text
+          ? Math.max(Math.abs(line.x - text.x), Math.abs(line.width - text.width))
+          : Infinity;
+      })
+      .toBeLessThan(1.25);
+  };
+  await assertMarker('Work');
+  await nav.getByRole('link', { name: 'About', exact: true }).click();
+  await assertMarker('About');
+  await page.setViewportSize({ width: 900, height: 800 });
+  await assertMarker('About');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await nav.getByRole('link', { name: 'Photography', exact: true }).click();
+  await assertMarker('Photography');
+});

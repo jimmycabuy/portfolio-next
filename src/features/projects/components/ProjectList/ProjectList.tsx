@@ -61,6 +61,15 @@ function Feature({ project, index }: { project: Project; index: number }) {
           <h3>{project.label}</h3>
           <p>{project.intro}</p>
         </div>
+        <svg
+          className={styles.featureDirection}
+          data-testid="feature-direction"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" />
+        </svg>
       </div>
     </Link>
   );

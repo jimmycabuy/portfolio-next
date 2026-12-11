@@ -198,6 +198,19 @@
   clip-path: inset(-0.15em -0.3em -0.15em -0.15em);
 }
 
+@media (hover: none) {
+  .heroName {
+    display: grid;
+  }
+
+  .heroLine {
+    clip-path: none;
+    overflow: hidden;
+    margin: -0.15em 0 -0.15em -0.15em;
+    padding: 0.15em 0 0.15em 0.15em;
+  }
+}
+
 .heroLine > span,
 .heroPoint {
   display: inline-block;
@@ -227,7 +240,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .heroLine > span {
-    animation: name-arrive var(--motion-slow) var(--motion-ease) both;
+    animation: name-arrive var(--motion-slow) var(--motion-ease) backwards;
   }
   .heroLine:nth-child(2) > span {
     animation-delay: calc(var(--motion-stagger) * 2);
