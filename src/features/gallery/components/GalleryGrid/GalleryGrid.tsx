@@ -70,13 +70,13 @@ export function GalleryGrid({ items }: GalleryGridProps) {
 
   useEffect(() => {
     let frame = 0;
-    function syncFromLocation() {
+    function syncFromLocation(closeIfMissing: boolean) {
       cancelAnimationFrame(frame);
       const name = readPhotoHash(window.location.hash);
       const index = name === null ? -1 : items.findIndex((photo) => photo.name === name);
       frame = requestAnimationFrame(() => {
         if (index < 0) {
-          viewer.current?.close();
+          if (closeIfMissing) viewer.current?.close();
           return;
         }
         viewer.current?.open(
@@ -85,11 +85,12 @@ export function GalleryGrid({ items }: GalleryGridProps) {
         );
       });
     }
-    syncFromLocation();
-    window.addEventListener('hashchange', syncFromLocation);
+    const syncHashChange = () => syncFromLocation(true);
+    syncFromLocation(false);
+    window.addEventListener('hashchange', syncHashChange);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('hashchange', syncHashChange);
     };
   }, [items]);
 
