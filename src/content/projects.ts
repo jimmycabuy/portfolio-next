@@ -64,48 +64,25 @@ export const projects: readonly Project[] = [
     links: [{ label: 'Visit the marketplace', href: 'https://c2c.decathlon.be/' }],
     caseSections: [
       {
-        id: 'marketplace',
-        title: 'The resale marketplace',
+        id: 'seller-dashboard',
+        title: 'Seller dashboard',
         description:
-          'The public marketplace explains how resale works and gives buyers and sellers separate ways to get started.',
+          'The dashboard gave sellers a place to return to after opening an account. I worked on reminders that made incomplete identity verification visible without putting it in the way of starting a listing.',
       },
       {
         id: 'seller-journey',
-        title: 'From account to listing',
+        title: 'Add a product',
         description:
-          'We separated account creation and listing into distinct steps. Sellers could start a listing before completing verification; the dashboard showed what still needed their attention. The screenshots show the public explanation of the flow, not the signed-in dashboard.',
+          'Creating a listing used to sit inside the same flow as account setup. I worked on the standalone product form, so sellers could start describing and photographing the item before finishing their identity verification.',
+      },
+      {
+        id: 'locker',
+        title: 'Locker',
+        description:
+          'I also contributed to Locker, which gives sellers another starting point: choose an item from their past Decathlon purchases instead of starting from a blank listing.',
       },
     ],
-    media: [
-      caseCapture(
-        'c2c-desktop',
-        'marketplace',
-        'desktop',
-        'Decathlon Belgium’s public second-hand marketplace landing page',
-        'Marketplace · desktop',
-      ),
-      caseCapture(
-        'c2c-mobile',
-        'marketplace',
-        'mobile',
-        'Mobile landing page with an entry point to sell an item',
-        'Marketplace · mobile',
-      ),
-      caseCapture(
-        'c2c-seller-desktop',
-        'seller-journey',
-        'desktop',
-        'Public guide to creating a seller profile, listing an item, shipping it and getting paid',
-        'Seller guide · desktop',
-      ),
-      caseCapture(
-        'c2c-seller-mobile',
-        'seller-journey',
-        'mobile',
-        'Public mobile seller guide with the steps to create a profile and list an item',
-        'Seller guide · mobile',
-      ),
-    ],
+    media: [],
   },
   {
     slug: 'decathlon-expert-brands',

@@ -12,7 +12,6 @@ import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialRe
 import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb/WorkBreadcrumb';
 import { Media } from '@/components/ui/Media/Media';
 import { ProjectAnimation } from '@/features/projects/components/ProjectAnimation/ProjectAnimation';
-import { ScreenInspector } from '@/features/projects/components/ScreenInspector/ScreenInspector';
 import { ProjectCover } from '@/features/projects/components/ProjectCover/ProjectCover';
 import { getProject, projects, workSection } from '@/content/projects';
 import type { CaseSection, ProjectMedia } from '@/types/project.types';
@@ -78,12 +77,10 @@ function CaseChapter({
   chapter,
   items,
   index,
-  inspect = false,
 }: {
   chapter: CaseSection;
   items: readonly ProjectMedia[];
   index: string;
-  inspect?: boolean;
 }) {
   const titleId = `chapter-${chapter.id}`;
 
@@ -101,9 +98,7 @@ function CaseChapter({
         <h2 id={`${titleId}-heading`}>{chapter.title}</h2>
         <p>{chapter.description}</p>
       </EditorialReveal>
-      {inspect ? (
-        <ScreenInspector items={items} />
-      ) : (
+      {items.length > 0 && (
         <div className={caseStyles.pair}>
           {items.map((item) => (
             <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
@@ -215,7 +210,6 @@ export default async function ProjectPage({ params }: Params) {
         ? p.caseSections.map((chapter, i) => (
             <CaseChapter
               chapter={chapter}
-              inspect={p.slug === 'decathlon-c2c' && chapter.id === 'seller-journey'}
               items={p.media.filter((item) => item.section === chapter.id)}
               index={String(i + 2).padStart(2, '0')}
               key={chapter.id}

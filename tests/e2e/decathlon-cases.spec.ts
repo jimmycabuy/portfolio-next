@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const cases = [
-  ['decathlon-c2c', ['The resale marketplace', 'From account to listing']],
-  ['decathlon-expert-brands', ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC']],
-] as const;
+const cases = [['decathlon-expert-brands', ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC']]] as const;
 
 test('shows paired public captures in each Decathlon case without overflowing', async ({ page }) => {
   for (const [slug, titles] of cases) {
@@ -27,4 +24,25 @@ test('shows paired public captures in each Decathlon case without overflowing', 
     );
     expect(overflow).toBe(false);
   }
+});
+
+test('C2C describes the actual seller workflows without unrelated screenshots', async ({ page }) => {
+  await page.goto('/projects/decathlon-c2c');
+  const index = page.getByRole('navigation', { name: 'On this page' });
+  await expect(index.getByRole('link')).toHaveText([
+    'Overview',
+    'Seller dashboard',
+    'Add a product',
+    'Locker',
+  ]);
+  for (const [title, detail] of [
+    ['Seller dashboard', 'incomplete identity verification'],
+    ['Add a product', 'standalone product form'],
+    ['Locker', 'past Decathlon purchases'],
+  ] as const) {
+    const section = page.getByRole('region', { name: title, exact: true });
+    await expect(section).toContainText(detail);
+    await expect(section.locator('figure')).toHaveCount(0);
+  }
+  await expect(page.getByRole('group', { name: 'Inspect this screen' })).toHaveCount(0);
 });
