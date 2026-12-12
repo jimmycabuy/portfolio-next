@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type Ref,
 } from 'react';
 import { flushSync } from 'react-dom';
@@ -17,6 +18,12 @@ import { galleryIndex } from '../../galleryIndex';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { usePhotoSwipe } from '../../usePhotoSwipe';
 import styles from './PhotoLightbox.module.css';
+
+function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
 
 type PhotoStatus = 'ready' | 'failed';
 
@@ -74,6 +81,7 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null),
     returnTo = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const backdropStart = useRef<{ x: number; y: number } | null>(null);
   const item = selected !== null ? items[selected] : undefined;
   const frames = selection
     ? photoWindow(selection.index, selection.displayed, items.length, selection.warmAdjacent)
@@ -177,6 +185,25 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
       className={styles.lightbox}
       ref={dialog}
       onKeyDown={handleKey}
+      onPointerDown={(event) => {
+        backdropStart.current =
+          event.isPrimary && event.button === 0 && isBackdrop(event)
+            ? { x: event.clientX, y: event.clientY }
+            : null;
+      }}
+      onPointerCancel={() => {
+        backdropStart.current = null;
+      }}
+      onClick={(event) => {
+        const start = backdropStart.current;
+        backdropStart.current = null;
+        if (
+          start &&
+          isBackdrop(event) &&
+          Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 10
+        )
+          close();
+      }}
       aria-labelledby="lightbox-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -191,6 +218,7 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
             window.location.pathname + window.location.search,
           );
         }
+        backdropStart.current = null;
         resetPointer(stage.current);
         setSelection(null);
         returnTo.current?.focus();
