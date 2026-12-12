@@ -5,6 +5,7 @@ import './globals.css';
 import { Header } from '@/components/layout/Header/Header';
 import { Footer } from '@/components/layout/Footer/Footer';
 import { PointerFocus } from '@/components/layout/PointerFocus/PointerFocus';
+import { DesktopCursor } from '@/components/motion/DesktopCursor/DesktopCursor';
 import { profile } from '@/content/profile';
 import { isPreview, origin } from '@/lib/site';
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <PointerFocus />
+        <DesktopCursor />
         <a className="skip-link" href="#content">
           Skip to content
         </a>
