@@ -246,6 +246,13 @@ test('links to the current photography studio from the gallery and case study', 
     const link = page.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href', 'https://thedailyjim.vercel.app/');
     await expect(link).toHaveAttribute('target', '_blank');
+    if (path === '/projects/thedailyjim') {
+      const cover = page.getByTestId('case-cover').getByRole('img', { name: /laptop and a phone/i });
+      await expect(cover).toHaveAttribute('src', /tdj-studio-devices\.webp/);
+      await expect
+        .poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
   }
 });
 test('plays the Evidensy walkthrough inline and uses a still for reduced motion', async ({

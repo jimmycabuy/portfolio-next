@@ -389,5 +389,10 @@
     "src": "/media/screens/c2c-dashboard-with-sidebar.webp",
     "width": 1333,
     "height": 812
+  },
+  "tdj-studio-devices": {
+    "src": "/media/covers/tdj-studio-devices.webp",
+    "width": 1800,
+    "height": 1200
   }
 }

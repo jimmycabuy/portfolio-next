@@ -271,7 +271,11 @@ export const projects: readonly Project[] = [
       'I designed the site around the way I shoot and sequence my work: images lead, with just enough text to give them a place.',
     stack: ['SvelteKit'],
     links: [{ label: 'Visit the photography studio', href: profile.photoSite }],
-    cover: asset('tdj-studio-cover', 'cover', 'thedailyjim studio homepage and Canada photographs'),
+    cover: asset(
+      'tdj-studio-devices',
+      'cover',
+      'The thedailyjim studio homepage displayed on a laptop and a phone',
+    ),
     media: [
       asset('tdj-studio-home', 'desktop', 'The studio homepage with a row of photographs from Canada'),
       asset('tdj-studio-lightbox', 'desktop', 'The studio photo viewer displaying a lake in Canada'),
