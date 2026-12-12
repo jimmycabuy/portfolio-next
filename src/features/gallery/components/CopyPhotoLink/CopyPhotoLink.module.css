@@ -1,0 +1,37 @@
+.share {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.button {
+  min-height: 44px;
+  padding-inline: 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.25em;
+}
+
+.button:hover,
+.button:focus-visible {
+  text-decoration-color: var(--focus);
+}
+
+.status {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.link {
+  flex: 0 0 100%;
+  min-width: 0;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: 0.4rem;
+  font: inherit;
+}
