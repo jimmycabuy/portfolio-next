@@ -8,8 +8,8 @@ test('crops Escape horizontally and Skatepark vertically with independent positi
   const study = page.getByRole('region', { name: /Framing Studies/ });
   const image = study.getByRole('img');
   const slider = study.getByRole('slider');
-  const desktop = study.getByRole('button', { name: 'Desktop 3:2' });
-  const mobile = study.getByRole('button', { name: 'Mobile 4:5' });
+  const desktop = study.getByRole('button', { name: 'Landscape 3:2' });
+  const mobile = study.getByRole('button', { name: 'Portrait 2:3' });
   const cropGuide = study.getByRole('button', { name: 'Crop guide' });
   const finalCrop = study.getByRole('button', { name: 'Final crop' });
   const picture = image.locator('..');
@@ -25,11 +25,11 @@ test('crops Escape horizontally and Skatepark vertically with independent positi
   await expect(slider).toHaveAttribute('aria-valuetext', '0% from the left');
   await finalCrop.click();
   await expect(picture).not.toHaveCSS('clip-path', 'none');
-  expect(await inset('right')).toBeCloseTo(46.67, 1);
+  expect(await inset('right')).toBeCloseTo(55.56, 1);
   expect(await inset('left')).toBe(0);
   await slider.press('End');
   expect(await inset('right')).toBe(0);
-  expect(await inset('left')).toBeCloseTo(46.67, 1);
+  expect(await inset('left')).toBeCloseTo(55.56, 1);
 
   await desktop.click();
   await expect(image).toHaveAttribute('src', /skatepark\.webp/);
@@ -52,6 +52,8 @@ test('crops Escape horizontally and Skatepark vertically with independent positi
   const box = await guide.boundingBox();
   expect(box!.width / box!.height).toBeCloseTo(1.5, 1);
   await mobile.click();
+  const portraitBox = await guide.boundingBox();
+  expect(portraitBox!.width / portraitBox!.height).toBeCloseTo(2 / 3, 1);
   await expect(slider).toHaveValue('100');
   await study.getByRole('button', { name: 'Reset' }).click();
   await expect(slider).toHaveValue('52');

@@ -12,15 +12,15 @@ type View = 'guide' | 'result';
 const formats = {
   wide: {
     ratio: 3 / 2,
-    label: 'Desktop 3:2',
+    label: 'Landscape 3:2',
     alt: 'A skater in a painted bowl above the coast in Taghazout.',
     note: 'Move the crop vertically to balance the skater with the coastline and the sky.',
     defaultPosition: 69,
     title: 'Skatepark',
   },
   portrait: {
-    ratio: 4 / 5,
-    label: 'Mobile 4:5',
+    ratio: 2 / 3,
+    label: 'Portrait 2:3',
     alt: 'Colourful gondolas suspended above palms and a boardwalk in Santa Cruz.',
     note: 'Move the crop horizontally to choose which gondolas and palms stay in the portrait frame.',
     defaultPosition: 52,
