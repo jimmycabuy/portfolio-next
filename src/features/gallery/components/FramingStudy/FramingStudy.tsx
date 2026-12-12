@@ -66,38 +66,10 @@ export function FramingStudy({ image }: { image: MediaImage }) {
       </figure>
 
       <div className={styles.panel}>
-        <fieldset className={styles.group}>
-          <legend className={styles.label}>01 / Format</legend>
-          <div className={styles.options}>
-            {(Object.keys(formats) as Format[]).map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={format === value}
-                onClick={() => setFormat(value)}
-              >
-                {formats[value].label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend className={styles.label}>02 / View</legend>
-          <div className={styles.options}>
-            <button type="button" aria-pressed={view === 'guide'} onClick={() => setView('guide')}>
-              Crop guide
-            </button>
-            <button type="button" aria-pressed={view === 'result'} onClick={() => setView('result')}>
-              Final crop
-            </button>
-          </div>
-        </fieldset>
-
         <div className={styles.position}>
           <div className={styles.positionHeader}>
             <label htmlFor="framing-position" className={styles.label}>
-              03 / Crop position
+              01 / Crop position
             </label>
             <button
               type="button"
@@ -125,6 +97,34 @@ export function FramingStudy({ image }: { image: MediaImage }) {
             <span>Right</span>
           </div>
         </div>
+
+        <fieldset className={styles.group}>
+          <legend className={styles.label}>02 / Format</legend>
+          <div className={styles.options}>
+            {(Object.keys(formats) as Format[]).map((value) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={format === value}
+                onClick={() => setFormat(value)}
+              >
+                {formats[value].label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend className={styles.label}>03 / View</legend>
+          <div className={styles.options}>
+            <button type="button" aria-pressed={view === 'guide'} onClick={() => setView('guide')}>
+              Crop guide
+            </button>
+            <button type="button" aria-pressed={view === 'result'} onClick={() => setView('result')}>
+              Final crop
+            </button>
+          </div>
+        </fieldset>
 
         <p id="framing-note" className={styles.note}>
           {preset.note}

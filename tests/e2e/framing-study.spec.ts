@@ -35,10 +35,14 @@ test('lets the visitor compose and preview the real crop', async ({ page }) => {
 });
 
 test('framing stays in the viewport on a narrow phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/gallery#framing-studies');
   const study = page.getByRole('region', { name: /Framing Studies/ });
+  const slider = study.getByRole('slider');
+  await slider.scrollIntoViewIfNeeded();
+  await expect(slider).toBeInViewport();
+  await expect(study.getByRole('img')).toBeInViewport({ ratio: 0.65 });
   await study.getByRole('button', { name: 'Final crop' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(study.getByRole('button', { name: 'Final crop' })).toHaveAttribute(
