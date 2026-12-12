@@ -35,20 +35,20 @@ export const sellerScreens = {
   ],
   locker: [
     {
-      id: 'history',
-      label: 'Start from a past purchase',
+      id: 'catalogue',
+      label: 'Reuse catalogue details',
       detail:
-        'Locker uses eligible Decathlon purchases as a starting point. The purchase information is already there, so sellers do not have to begin with a blank listing.',
-      x: 61,
-      y: 26,
+        'A catalogue photo is included and the product title comes prefilled. Unlike the four-step route, sellers start from a known product in a single modal.',
+      x: 53,
+      y: 13,
     },
     {
-      id: 'resell',
-      label: 'Resell the item',
+      id: 'pricing',
+      label: 'Review price and condition',
       detail:
-        'The resale action sits on each item. Sellers select the one they want to list rather than looking it up and entering its details again.',
-      x: 49,
-      y: 79,
+        'A suggested price range gives sellers a starting point. They enter their own price and choose the item’s current condition before listing it.',
+      x: 36,
+      y: 67,
     },
   ],
 } as const satisfies Record<string, readonly ScreenNote[]>;

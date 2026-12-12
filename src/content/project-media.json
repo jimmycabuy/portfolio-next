@@ -4,10 +4,20 @@
     "width": 997,
     "height": 1044
   },
-  "c2c-locker-anonymized": {
-    "src": "/media/screens/c2c-locker-anonymized.webp",
-    "width": 940,
-    "height": 439
+  "c2c-seller-dashboard": {
+    "src": "/media/screens/c2c-seller-dashboard.webp",
+    "width": 970,
+    "height": 815
+  },
+  "c2c-locker": {
+    "src": "/media/screens/c2c-locker.webp",
+    "width": 967,
+    "height": 786
+  },
+  "c2c-quick-resale": {
+    "src": "/media/screens/c2c-quick-resale.webp",
+    "width": 814,
+    "height": 901
   },
   "2-tdj": {
     "src": "/media/covers/2-tdj.webp",

@@ -15,8 +15,13 @@
 .anchor[id='overview'] {
   scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem));
 }
-.anchor:focus:not(:focus-visible) {
+.anchor:focus {
   outline: none;
+}
+.anchor:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 .caseHeading h1 {
   font-size: clamp(3rem, 7vw, 7.3rem);

@@ -70,7 +70,9 @@ test('keeps the C2C index pinned when returning to Overview', async ({ isMobile,
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(link).toHaveAttribute('aria-current', 'location');
     await expect.poll(async () => Math.abs((await index.boundingBox())!.y - 2)).toBeLessThan(2);
-    const section = await page.locator(`#${id}`).boundingBox();
+    const anchor = page.locator(`#${id}`);
+    await expect(anchor).toHaveCSS('outline-style', 'none');
+    const section = await anchor.boundingBox();
     const nav = await index.boundingBox();
     expect(section!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height - 1);
   }

@@ -67,22 +67,29 @@ export const projects: readonly Project[] = [
         id: 'seller-dashboard',
         title: 'Seller dashboard',
         description:
-          'The dashboard gave sellers a place to return to after opening an account. I worked on reminders that made incomplete identity verification visible without putting it in the way of starting a listing.',
+          'The seller dashboard gives two ways to start selling and shortcuts to active listings and sales. I worked on reminders that made incomplete identity verification visible without putting it in the way of starting a listing.',
       },
       {
         id: 'seller-journey',
         title: 'Add a product',
         description:
-          'Creating a listing used to sit inside the same flow as account setup. I worked on the standalone product form, so sellers could start describing and photographing the item before finishing their identity verification.',
+          'I worked on the standalone product form, separate from account setup. The standard route takes sellers through four steps: product details (photos, title and description), category, price and condition, and parcel size.',
       },
       {
         id: 'locker',
         title: 'Locker',
         description:
-          'I also contributed to Locker, which gives sellers another starting point: choose an item from their past Decathlon purchases instead of starting from a blank listing.',
+          'I also contributed to Locker. Sellers choose an item from their past Decathlon purchases, see a suggested price range, and open a shorter form that reuses Decathlon product information. They still describe the item’s actual condition and set their own price.',
       },
     ],
     media: [
+      caseCapture(
+        'c2c-seller-dashboard',
+        'seller-dashboard',
+        'desktop',
+        'Seller dashboard with entry points for creating a listing or reselling a Decathlon purchase and shortcuts to products and sales',
+        'Seller dashboard',
+      ),
       caseCapture(
         'c2c-listing-form',
         'seller-journey',
@@ -91,11 +98,18 @@ export const projects: readonly Project[] = [
         'Live seller form · cropped to the product fields',
       ),
       caseCapture(
-        'c2c-locker-anonymized',
+        'c2c-quick-resale',
         'locker',
         'desktop',
-        'Decathlon Locker with resale controls and the purchase details removed',
-        'Live Locker screen · purchase details hidden',
+        'Quick Resale modal with the catalogue photo and prefilled title, followed by suggested pricing and condition choices',
+        'Quick Resale form · opened from a Locker item',
+      ),
+      caseCapture(
+        'c2c-locker',
+        'locker',
+        'desktop',
+        'Locker with real product photos, suggested price ranges and a resale action per product',
+        'Locker · purchase dates and amounts omitted',
       ),
     ],
   },

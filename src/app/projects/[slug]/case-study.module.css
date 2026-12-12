@@ -45,6 +45,15 @@
   gap: clamp(0.75rem, 1.8vw, 1.6rem);
 }
 
+.single {
+  max-width: 60rem;
+}
+
+.single + fieldset {
+  margin-top: clamp(1.3rem, 3vw, 2.6rem);
+}
+
+.single figure,
 .pair figure {
   margin: 0;
 }
@@ -62,6 +71,7 @@
   outline-offset: -1px;
 }
 
+.single figcaption,
 .pair figcaption {
   padding-top: 0.55rem;
   font-size: 0.75rem;

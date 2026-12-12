@@ -36,22 +36,24 @@ test('C2C describes the actual seller workflows without unrelated screenshots', 
     'Add a product',
     'Locker',
   ]);
-  for (const [title, detail, name] of [
-    ['Seller dashboard', 'incomplete identity verification', null],
-    ['Add a product', 'standalone product form', /empty Decathlon listing form/i],
-    ['Locker', 'past Decathlon purchases', /Locker with resale controls/i],
+  for (const [title, detail, captures] of [
+    ['Seller dashboard', 'incomplete identity verification', [/seller dashboard with entry points/i]],
+    [
+      'Add a product',
+      'category, price and condition, and parcel size',
+      [/empty Decathlon listing form/i],
+    ],
+    ['Locker', 'past Decathlon purchases', [/Locker with real product photos/i, /Quick Resale modal/i]],
   ] as const) {
     const section = page.getByRole('region', { name: title, exact: true });
     await expect(section).toContainText(detail);
-    if (!name) {
-      await expect(section.locator('figure')).toHaveCount(0);
-      continue;
+    for (const name of captures) {
+      const capture = section.getByRole('img', { name });
+      await capture.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => capture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
     }
-    const capture = section.getByRole('img', { name });
-    await capture.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => capture.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBeGreaterThan(0);
   }
   await expect(page.getByRole('group', { name: 'Inspect this screen' })).toHaveCount(2);
 });
@@ -79,8 +81,10 @@ test('inspects the product form and Locker independently with keyboard and touch
   expect(box?.height).toBeGreaterThanOrEqual(44);
   if (isMobile) await marker.tap();
   else await marker.click();
-  await expect(locker.getByRole('radio', { name: 'Resell the item' })).toBeChecked();
-  await expect(locker.getByText('The resale action sits on each item.', { exact: false })).toBeVisible();
+  await expect(locker.getByRole('radio', { name: 'Review price and condition' })).toBeChecked();
+  await expect(
+    locker.getByText('A suggested price range gives sellers a starting point.', { exact: false }),
+  ).toBeVisible();
   await expect(photos).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     (page.viewportSize()?.width ?? 0) + 1,
@@ -93,7 +97,7 @@ test('seller annotations work without JavaScript', async ({ browser, baseURL }) 
     await page.goto('/projects/decathlon-c2c#chapter-locker');
     const locker = page.getByRole('region', { name: 'Locker', exact: true });
     await locker.locator('label[data-note="1"]').click();
-    await expect(locker.getByRole('radio', { name: 'Resell the item' })).toBeChecked();
+    await expect(locker.getByRole('radio', { name: 'Review price and condition' })).toBeChecked();
   } finally {
     await page.close();
   }

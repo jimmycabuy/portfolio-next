@@ -86,6 +86,8 @@ function CaseChapter({
   index: string;
 }) {
   const titleId = `chapter-${chapter.id}`;
+  const [inspected, ...supporting] = inspect ? items : [];
+  const illustrations = inspected ? supporting : items;
 
   return (
     <section
@@ -101,11 +103,9 @@ function CaseChapter({
         <h2 id={`${titleId}-heading`}>{chapter.title}</h2>
         <p>{chapter.description}</p>
       </EditorialReveal>
-      {inspect && items[0] ? (
-        <SellerScreen chapter={chapter.id} image={items[0]} />
-      ) : items.length > 0 ? (
-        <div className={caseStyles.pair}>
-          {items.map((item) => (
+      {illustrations.length > 0 && (
+        <div className={illustrations.length === 1 ? caseStyles.single : caseStyles.pair}>
+          {illustrations.map((item) => (
             <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
               <EditorialReveal className={caseStyles.imageFrame}>
                 <Media
@@ -122,7 +122,8 @@ function CaseChapter({
             </figure>
           ))}
         </div>
-      ) : null}
+      )}
+      {inspected && <SellerScreen chapter={chapter.id} image={inspected} />}
     </section>
   );
 }
@@ -215,7 +216,7 @@ export default async function ProjectPage({ params }: Params) {
         ? p.caseSections.map((chapter, i) => (
             <CaseChapter
               chapter={chapter}
-              inspect={p.slug === 'decathlon-c2c'}
+              inspect={p.slug === 'decathlon-c2c' && chapter.id !== 'seller-dashboard'}
               items={p.media.filter((item) => item.section === chapter.id)}
               index={String(i + 2).padStart(2, '0')}
               key={chapter.id}
