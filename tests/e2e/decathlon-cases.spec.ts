@@ -84,6 +84,13 @@ test('inspects the product form and Locker independently with keyboard and touch
   await expect(photos).toBeChecked();
   await expect(form.getByText('Sellers can add up to seven photos.', { exact: false })).toBeVisible();
 
+  const tipsMarker = form.locator('label[data-note="3"]');
+  if (isMobile) await tipsMarker.tap();
+  else await tipsMarker.click();
+  const tips = form.getByRole('radio', { name: 'Seller tips' });
+  await expect(tips).toBeChecked();
+  await expect(form.getByText('Short tips sit next to the form', { exact: false })).toBeVisible();
+
   const locker = page.getByRole('region', { name: 'Locker', exact: true });
   const marker = locker.locator('label[data-note="1"]');
   await marker.scrollIntoViewIfNeeded();
@@ -96,7 +103,7 @@ test('inspects the product form and Locker independently with keyboard and touch
   await expect(
     locker.getByText('A suggested price range gives sellers a starting point.', { exact: false }),
   ).toBeVisible();
-  await expect(photos).toBeChecked();
+  await expect(tips).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     (page.viewportSize()?.width ?? 0) + 1,
   );

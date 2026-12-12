@@ -77,6 +77,7 @@
 .inspector:has(input[data-note='0']:checked) .hotspot[data-note='0'] span,
 .inspector:has(input[data-note='1']:checked) .hotspot[data-note='1'] span,
 .inspector:has(input[data-note='2']:checked) .hotspot[data-note='2'] span,
+.inspector:has(input[data-note='3']:checked) .hotspot[data-note='3'] span,
 .hotspot:hover span {
   border-color: var(--ink);
   color: var(--paper);

@@ -12,7 +12,7 @@ export const sellerScreens = {
       id: 'steps',
       label: 'Four focused steps',
       detail:
-        'The stepper separates product details, category, price and condition, and parcel size. Selling has its own form instead of being part of account setup.',
+        'The screen shown is step one: product details. Category, price and condition, and parcel size follow as three separate steps, outside the account setup flow.',
       x: 52,
       y: 25,
     },
@@ -31,6 +31,14 @@ export const sellerScreens = {
         'Examples in the title and description fields show what a useful listing looks like. Account verification is not part of this form.',
       x: 42,
       y: 70,
+    },
+    {
+      id: 'guidance',
+      label: 'Seller tips',
+      detail:
+        'Short tips sit next to the form, where they are useful: show the item from several angles, photograph defects, and include details like the model, size or mileage when relevant.',
+      x: 91,
+      y: 29,
     },
   ],
   locker: [
