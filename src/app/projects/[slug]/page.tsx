@@ -5,6 +5,7 @@ import { Divider } from '@/components/ui/Divider/Divider';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
 import caseStyles from './case-study.module.css';
+import { CasePager } from '@/features/projects/components/CasePager/CasePager';
 import { CaseProgress } from '@/features/projects/components/CaseProgress/CaseProgress';
 import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
 import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb/WorkBreadcrumb';
@@ -203,9 +204,7 @@ export default async function ProjectPage({ params }: Params) {
         </>
       )}
 
-      <nav className={`wrap ${styles.casePager} ${styles.caseSection}`} aria-label="Back to work">
-        <TextLink href={`/projects#${section}`}>Back to Work</TextLink>
-      </nav>
+      <CasePager project={p} />
     </article>
   );
 }

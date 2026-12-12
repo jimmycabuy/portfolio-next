@@ -293,5 +293,11 @@ export const independent = projects
   .filter((p) => p.group === 'independent')
   .sort((a, b) => Number(a.year ?? Infinity) - Number(b.year ?? Infinity));
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+const workOrder = [...featured, ...independent];
+
+export function getNextProject(slug: string): Project | undefined {
+  const index = workOrder.findIndex((project) => project.slug === slug);
+  return index < 0 ? undefined : workOrder[index + 1];
+}
 export const workSection = (project: Project) =>
   project.group === 'featured' ? 'selected' : 'independent';

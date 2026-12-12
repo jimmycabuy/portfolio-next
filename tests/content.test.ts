@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { featured, getProject, independent, projects, workSection } from '@/content/projects';
+import {
+  featured,
+  getNextProject,
+  getProject,
+  independent,
+  projects,
+  workSection,
+} from '@/content/projects';
 import sources from '@/content/gallery-source.json';
 import { gallery } from '@/content/gallery';
 import { experience, navigation, profile } from '@/content/profile';
@@ -21,6 +28,18 @@ describe('portfolio content', () => {
     expect(workSection(featured[0]!)).toBe('selected');
     expect(workSection(independent[0]!)).toBe('independent');
     expect(getProject('unknown')).toBeUndefined();
+  });
+  it('continues in Work index order without wrapping past the last project', () => {
+    const ordered = [...featured, ...independent];
+    expect(ordered.map(({ slug }) => getNextProject(slug)?.slug)).toEqual([
+      'decathlon-expert-brands',
+      'evidensy',
+      'uwork',
+      'jimpad',
+      'thedailyjim',
+      undefined,
+    ]);
+    expect(getNextProject('unknown')).toBeUndefined();
   });
   it('serves every case-study image and depicts the public Decathlon sites with responsive captures', () => {
     for (const [slug, chapterCount] of [
