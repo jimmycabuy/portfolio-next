@@ -66,7 +66,7 @@ test('C2C describes the actual seller workflows without unrelated screenshots', 
         .toBeGreaterThan(0);
     }
   }
-  await expect(page.getByRole('group', { name: 'Inspect this screen' })).toHaveCount(2);
+  await expect(page.getByRole('group', { name: /^Inspect this screen:/ })).toHaveCount(4);
 });
 
 test('inspects the product form and Locker independently with keyboard and touch targets', async ({
@@ -91,7 +91,7 @@ test('inspects the product form and Locker independently with keyboard and touch
   await expect(tips).toBeChecked();
   await expect(form.getByText('Short tips sit next to the form', { exact: false })).toBeVisible();
 
-  const locker = page.getByRole('region', { name: 'Locker', exact: true });
+  const locker = page.getByRole('group', { name: 'Inspect this screen: Quick Resale', exact: true });
   const marker = locker.locator('label[data-note="1"]');
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
@@ -113,7 +113,7 @@ test('seller annotations work without JavaScript', async ({ browser, baseURL }) 
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/projects/decathlon-c2c#chapter-locker');
-    const locker = page.getByRole('region', { name: 'Locker', exact: true });
+    const locker = page.getByRole('group', { name: 'Inspect this screen: Quick Resale', exact: true });
     await locker.locator('label[data-note="1"]').click();
     await expect(locker.getByRole('radio', { name: 'Review price and condition' })).toBeChecked();
   } finally {
@@ -124,9 +124,46 @@ test('seller annotations work without JavaScript', async ({ browser, baseURL }) 
 test('seller annotations pass scoped axe accessibility checks', async ({ page }) => {
   await page.goto('/projects/decathlon-c2c');
   const results = await new AxeBuilder({ page })
+    .include('#chapter-seller-dashboard fieldset')
     .include('#chapter-seller-journey fieldset')
     .include('#chapter-locker fieldset')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(results.violations).toEqual([]);
+});
+
+test('every Dashboard and Locker hotspot opens its own note even on a narrow phone', async ({
+  isMobile,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto('/projects/decathlon-c2c#chapter-seller-dashboard');
+  const dashboard = page.getByRole('group', {
+    name: 'Inspect this screen: Seller dashboard',
+    exact: true,
+  });
+  const locker = page.getByRole('group', { name: 'Inspect this screen: Locker products', exact: true });
+  const quick = page.getByRole('group', { name: 'Inspect this screen: Quick Resale', exact: true });
+  for (const [group, labels] of [
+    [dashboard, ['Two ways to start selling', 'Seller navigation', 'Sign out']],
+    [
+      locker,
+      [
+        'Size from the original order',
+        'Suggested price range',
+        'Open the Quick Resale form',
+        'I no longer own this item',
+      ],
+    ],
+  ] as const) {
+    for (const [i, name] of labels.entries()) {
+      const pin = group.locator(`label[data-note="${i}"]`);
+      await pin.scrollIntoViewIfNeeded();
+      if (isMobile) await pin.tap();
+      else await pin.click();
+      await expect(group.getByRole('radio', { name, exact: true })).toBeChecked();
+    }
+  }
+  await expect(dashboard.getByRole('radio', { name: 'Sign out' })).toBeChecked();
+  await expect(quick.getByRole('radio', { name: 'Reuse catalogue details' })).toBeChecked();
 });

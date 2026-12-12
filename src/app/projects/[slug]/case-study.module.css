@@ -54,8 +54,9 @@
   max-width: 60rem;
 }
 
-.single + fieldset {
-  margin-top: clamp(1.3rem, 3vw, 2.6rem);
+.inspections {
+  display: grid;
+  gap: clamp(1.6rem, 4vw, 3.3rem);
 }
 
 .single figure,

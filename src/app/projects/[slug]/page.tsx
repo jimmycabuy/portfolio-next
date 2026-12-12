@@ -13,6 +13,7 @@ import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb/Wo
 import { Media } from '@/components/ui/Media/Media';
 import { ProjectAnimation } from '@/features/projects/components/ProjectAnimation/ProjectAnimation';
 import { SellerScreen } from '@/features/projects/components/SellerScreen/SellerScreen';
+import { getSellerScreen } from '@/features/projects/components/SellerScreen/sellerScreens';
 import { ProjectCover } from '@/features/projects/components/ProjectCover/ProjectCover';
 import { getProject, projects, workSection } from '@/content/projects';
 import type { CaseSection, ProjectMedia } from '@/types/project.types';
@@ -78,16 +79,17 @@ function CaseChapter({
   chapter,
   items,
   index,
-  inspect,
 }: {
   chapter: CaseSection;
-  inspect: boolean;
   items: readonly ProjectMedia[];
   index: string;
 }) {
   const titleId = `chapter-${chapter.id}`;
-  const [inspected, ...supporting] = inspect ? items : [];
-  const illustrations = inspected ? supporting : items;
+  const screenCaptures = items.flatMap((image) => {
+    const screen = getSellerScreen(image.src);
+    return screen ? [{ image, screen }] : [];
+  });
+  const illustrations = items.filter(({ src }) => !getSellerScreen(src));
   const sideBySide = illustrations.length > 1 && illustrations.every(({ kind }) => kind === 'desktop');
 
   return (
@@ -145,7 +147,13 @@ function CaseChapter({
           ))}
         </div>
       )}
-      {inspected && <SellerScreen chapter={chapter.id} image={inspected} />}
+      {screenCaptures.length > 0 && (
+        <div className={caseStyles.inspections}>
+          {screenCaptures.map(({ image, screen }) => (
+            <SellerScreen key={screen.id} image={image} screen={screen} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -238,7 +246,6 @@ export default async function ProjectPage({ params }: Params) {
         ? p.caseSections.map((chapter, i) => (
             <CaseChapter
               chapter={chapter}
-              inspect={p.slug === 'decathlon-c2c' && chapter.id !== 'seller-dashboard'}
               items={p.media.filter((item) => item.section === chapter.id)}
               index={String(i + 2).padStart(2, '0')}
               key={chapter.id}

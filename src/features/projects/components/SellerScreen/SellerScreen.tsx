@@ -1,23 +1,20 @@
 import type { CSSProperties } from 'react';
 import { Media } from '@/components/ui/Media/Media';
 import type { ProjectMedia } from '@/types/project.types';
-import { getSellerScreen } from './sellerScreens';
+import type { SellerScreenData } from './sellerScreens';
 import styles from './SellerScreen.module.css';
 
-export function SellerScreen({ chapter, image }: { chapter: string; image: ProjectMedia }) {
-  const notes = getSellerScreen(chapter);
-  if (!notes) return null;
-
-  const name = `inspect-${chapter}`;
+export function SellerScreen({ screen, image }: { screen: SellerScreenData; image: ProjectMedia }) {
+  const name = `inspect-${screen.id}`;
 
   return (
     <fieldset className={styles.inspector}>
-      <legend>Inspect this screen</legend>
+      <legend>Inspect this screen: {screen.label}</legend>
       <div className={styles.layout}>
         <figure className={styles.capture}>
-          <div className={styles.frame} data-screen={chapter}>
+          <div className={styles.frame} data-screen={screen.id}>
             <Media image={image} alt={image.alt} sizes="(max-width: 760px) 90vw, 58vw" />
-            {notes.map((note, i) => (
+            {screen.notes.map((note, i) => (
               <label
                 key={note.id}
                 className={styles.hotspot}
@@ -34,7 +31,7 @@ export function SellerScreen({ chapter, image }: { chapter: string; image: Proje
         </figure>
 
         <div className={styles.notes}>
-          {notes.map((note, i) => (
+          {screen.notes.map((note, i) => (
             <div className={styles.note} key={note.id}>
               <label className={styles.option}>
                 <input
