@@ -57,3 +57,21 @@ test('renders only the existing media sections for a non-Decathlon case', async 
   );
   await expect(page.getByRole('region', { name: 'App screens' })).toBeInViewport();
 });
+
+test('keeps the C2C index pinned when returning to Overview', async ({ isMobile, page }) => {
+  await page.goto('/projects/decathlon-c2c');
+  const index = page.getByRole('navigation', { name: 'On this page' });
+  await expect(index).toBeVisible();
+
+  for (const id of ['chapter-seller-journey', 'overview', 'chapter-seller-journey', 'overview']) {
+    const link = index.locator(`a[href="#${id}"]`);
+    if (isMobile) await link.tap();
+    else await link.click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(link).toHaveAttribute('aria-current', 'location');
+    await expect.poll(async () => Math.abs((await index.boundingBox())!.y - 2)).toBeLessThan(2);
+    const section = await page.locator(`#${id}`).boundingBox();
+    const nav = await index.boundingBox();
+    expect(section!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height - 1);
+  }
+});

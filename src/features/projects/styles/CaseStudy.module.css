@@ -1,12 +1,13 @@
 .caseStudy {
   --content-width: 82rem;
+  --case-index-top: 2px;
   --case-spacing: clamp(2.4rem, 5vw, 4.5rem);
 }
 .caseSection {
   margin-bottom: var(--case-spacing);
 }
 .anchor {
-  scroll-margin-block-start: max(6.75rem, calc(var(--case-index-height, 0px) + 1rem));
+  scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem));
 }
 .anchor:focus:not(:focus-visible) {
   outline: none;

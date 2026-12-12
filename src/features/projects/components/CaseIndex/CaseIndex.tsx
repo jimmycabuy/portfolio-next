@@ -29,7 +29,7 @@ export function CaseIndex({ entries }: { entries: readonly CaseIndexEntry[] }) {
 
     function syncObserver() {
       if (!index || !article) return;
-      const height = Math.ceil(index.getBoundingClientRect().height) + 1;
+      const height = Math.round(index.getBoundingClientRect().height);
       article.style.setProperty('--case-index-height', `${height}px`);
       const anchorOffset = Number.parseFloat(
         getComputedStyle(sections[0]!.element).scrollMarginBlockStart,
