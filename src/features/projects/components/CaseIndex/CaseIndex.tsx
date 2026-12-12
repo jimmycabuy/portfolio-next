@@ -32,7 +32,7 @@ export function CaseIndex({ entries }: { entries: readonly CaseIndexEntry[] }) {
       const height = Math.round(index.getBoundingClientRect().height);
       article.style.setProperty('--case-index-height', `${height}px`);
       const anchorOffset = Number.parseFloat(
-        getComputedStyle(sections[0]!.element).scrollMarginBlockStart,
+        getComputedStyle((sections[1] ?? sections[0])!.element).scrollMarginBlockStart,
       );
       const threshold = Math.min(
         window.innerHeight - 2,
@@ -43,12 +43,13 @@ export function CaseIndex({ entries }: { entries: readonly CaseIndexEntry[] }) {
       observerRootHeight = window.innerHeight;
       observer?.disconnect();
       if (!('IntersectionObserver' in window)) return;
+      const stickyTop = Number.parseFloat(getComputedStyle(index).insetBlockStart);
       observer = new IntersectionObserver(
         (changes) => {
           const visible = changes.find((entry) => entry.isIntersecting);
           const id = visible && sections.find(({ element }) => element === visible.target)?.id;
           if (id) setCurrent(id);
-          else if (index.getBoundingClientRect().top > 1) setCurrent(sections[0]?.id);
+          else if (index.getBoundingClientRect().top > stickyTop + 1) setCurrent(sections[0]?.id);
         },
         { rootMargin: `-${offset}px 0px -${window.innerHeight - offset - 2}px 0px` },
       );

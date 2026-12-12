@@ -7,6 +7,12 @@
   margin-bottom: var(--case-spacing);
 }
 .anchor {
+  scroll-margin-block-start: max(
+    calc(var(--case-index-top) + var(--case-index-height, 6.75rem)),
+    6.75rem
+  );
+}
+.anchor[id='overview'] {
   scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem));
 }
 .anchor:focus:not(:focus-visible) {
