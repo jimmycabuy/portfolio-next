@@ -17,11 +17,11 @@
 }
 .picture {
   position: absolute;
-  inset: 0;
+  inset: var(--source-y) var(--source-x);
 }
 .stage[data-view='result'] .picture {
-  clip-path: inset(0 var(--crop-right) 0 var(--crop-left));
-  transform: translateX(var(--crop-offset));
+  clip-path: inset(var(--crop-top) var(--crop-right) var(--crop-bottom) var(--crop-left));
+  transform: translate(var(--crop-offset-x), var(--crop-offset-y));
 }
 .photo {
   display: block;
@@ -30,7 +30,7 @@
 }
 .frame {
   position: absolute;
-  inset: 0 var(--crop-right) 0 var(--crop-left);
+  inset: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
   border: 1px solid var(--paper);
   box-shadow: 0 0 0 100vmax rgb(25 25 25 / 70%);
   pointer-events: none;

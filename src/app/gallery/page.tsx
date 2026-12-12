@@ -14,7 +14,8 @@ export const metadata = pageMetadata(
   '/gallery',
 );
 export default function GalleryPage() {
-  const framingPhoto = gallery.find((photo) => photo.name === 'sf-golden');
+  const escape = gallery.find((photo) => photo.name === 'escape');
+  const skatepark = gallery.find((photo) => photo.name === 'skatepark');
   return (
     <>
       <PageIntro
@@ -29,7 +30,7 @@ export default function GalleryPage() {
         </Divider>
         <GalleryGrid items={gallery} />
       </section>
-      {framingPhoto && (
+      {escape && skatepark && (
         <section
           id="framing-studies"
           className={`wrap ${styles.section}`}
@@ -40,9 +41,10 @@ export default function GalleryPage() {
             Framing Studies<span className="point">.</span>
           </h2>
           <p className={framingStyles.intro}>
-            One photograph, two formats. Move the frame, then see what makes it into the final crop.
+            Two photographs, two ways to frame them. Move across Escape for a portrait crop, or up and
+            down Skatepark for a wide crop.
           </p>
-          <FramingStudy image={framingPhoto.image} />
+          <FramingStudy photos={{ portrait: escape, wide: skatepark }} />
         </section>
       )}
     </>

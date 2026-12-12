@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Media } from '@/components/ui/Media/Media';
-import type { MediaImage } from '@/types/media.types';
+import type { GalleryPhoto } from '@/content/gallery';
+import { framingGeometry } from './framingGeometry';
 import styles from './FramingStudy.module.css';
 
 type Format = 'wide' | 'portrait';
@@ -12,31 +13,37 @@ const formats = {
   wide: {
     ratio: 3 / 2,
     label: 'Desktop 3:2',
-    note: 'The wide frame leaves room for the coastline and the bridge together.',
+    alt: 'A skater in a painted bowl above the coast in Taghazout.',
+    note: 'Move the crop vertically to balance the skater with the coastline and the sky.',
+    defaultPosition: 69,
+    title: 'Skatepark',
   },
   portrait: {
     ratio: 4 / 5,
     label: 'Mobile 4:5',
-    note: 'Move the crop toward the bridge to make it the subject. Move it left to give the water more space.',
+    alt: 'Colourful gondolas suspended above palms and a boardwalk in Santa Cruz.',
+    note: 'Move the crop horizontally to choose which gondolas and palms stay in the portrait frame.',
+    defaultPosition: 52,
+    title: 'Escape',
   },
 } as const;
 
-const defaultPosition = 75;
-
-export function FramingStudy({ image }: { image: MediaImage }) {
+export function FramingStudy({ photos }: { photos: Record<Format, GalleryPhoto> }) {
   const [format, setFormat] = useState<Format>('portrait');
   const [view, setView] = useState<View>('guide');
-  const [position, setPosition] = useState(defaultPosition);
+  const [positions, setPositions] = useState<Record<Format, number>>({
+    wide: formats.wide.defaultPosition,
+    portrait: formats.portrait.defaultPosition,
+  });
+  const position = positions[format];
   const preset = formats[format];
-  const width = Math.min(1, preset.ratio / (image.width / image.height));
-  const left = (1 - width) * (position / 100);
-  const right = 1 - width - left;
-  const offset = (1 - width) / 2 - left;
-  const variables = {
-    '--crop-left': `${left * 100}%`,
-    '--crop-right': `${right * 100}%`,
-    '--crop-offset': `${offset * 100}%`,
-  } as CSSProperties;
+  const photo = photos[format];
+  const { moves, variables } = framingGeometry(photo.image, preset.ratio, position);
+  const [start, end] = moves === 'vertical' ? ['Top', 'Bottom'] : ['Left', 'Right'];
+
+  function setPosition(value: number) {
+    setPositions((current) => ({ ...current, [format]: value }));
+  }
 
   return (
     <div className={styles.layout}>
@@ -44,9 +51,13 @@ export function FramingStudy({ image }: { image: MediaImage }) {
         <div className={styles.stage} data-view={view} style={variables}>
           <div className={styles.picture}>
             <Media
-              image={image}
-              alt="The Golden Gate Bridge and headlands on the right, with open water on the left."
-              sizes="(max-width: 704px) 90vw, (max-width: 1600px) 56vw, 56rem"
+              image={photo.image}
+              alt={preset.alt}
+              sizes={
+                format === 'wide'
+                  ? '(max-width: 704px) 41vw, 25vw'
+                  : '(max-width: 704px) 90vw, (max-width: 1600px) 56vw, 56rem'
+              }
               className={styles.photo}
             />
           </div>
@@ -60,7 +71,9 @@ export function FramingStudy({ image }: { image: MediaImage }) {
           </span>
         </div>
         <figcaption className={styles.caption}>
-          <span>San Francisco, California</span>
+          <span>
+            {preset.title} · {photo.place}
+          </span>
           <span>Photograph by Jimmy Cabuy</span>
         </figcaption>
       </figure>
@@ -74,8 +87,8 @@ export function FramingStudy({ image }: { image: MediaImage }) {
             <button
               type="button"
               className={styles.reset}
-              onClick={() => setPosition(defaultPosition)}
-              disabled={format === 'wide'}
+              onClick={() => setPosition(preset.defaultPosition)}
+              disabled={!moves}
             >
               Reset
             </button>
@@ -87,14 +100,14 @@ export function FramingStudy({ image }: { image: MediaImage }) {
             min={0}
             max={100}
             value={position}
-            disabled={format === 'wide'}
+            disabled={!moves}
             aria-describedby="framing-note"
-            aria-valuetext={`${position}% from the left`}
+            aria-valuetext={`${position}% from the ${start.toLowerCase()}`}
             onChange={(event) => setPosition(event.currentTarget.valueAsNumber)}
           />
           <div className={styles.ends} aria-hidden="true">
-            <span>Left</span>
-            <span>Right</span>
+            <span>{start}</span>
+            <span>{end}</span>
           </div>
         </div>
 
