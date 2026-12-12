@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const cases = [['decathlon-expert-brands', ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC']]] as const;
@@ -96,4 +97,14 @@ test('seller annotations work without JavaScript', async ({ browser, baseURL }) 
   } finally {
     await page.close();
   }
+});
+
+test('seller annotations pass scoped axe accessibility checks', async ({ page }) => {
+  await page.goto('/projects/decathlon-c2c');
+  const results = await new AxeBuilder({ page })
+    .include('#chapter-seller-journey fieldset')
+    .include('#chapter-locker fieldset')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
 });

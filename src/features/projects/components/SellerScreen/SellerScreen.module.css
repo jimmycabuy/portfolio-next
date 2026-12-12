@@ -108,7 +108,10 @@
 }
 
 .option:has(input:checked) span[aria-hidden] {
-  color: var(--vermilion);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion);
+  text-underline-offset: 0.21em;
 }
 
 .option:has(input:focus-visible) {
