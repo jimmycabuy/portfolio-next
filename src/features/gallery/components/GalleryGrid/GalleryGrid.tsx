@@ -1,6 +1,7 @@
 'use client';
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { GalleryPhoto } from '@/content/gallery';
+import { readPhotoHash } from '../../photoLink';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { PhotoLightbox, type PhotoLightboxHandle } from '../PhotoLightbox/PhotoLightbox';
 import { PhotoTile, revealThumbnail } from '../PhotoTile/PhotoTile';
@@ -66,6 +67,32 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   const open = useCallback((index: number, trigger: HTMLButtonElement) => {
     viewer.current?.open(index, trigger);
   }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    function syncFromLocation(closeIfMissing: boolean) {
+      cancelAnimationFrame(frame);
+      const name = readPhotoHash(window.location.hash);
+      const index = name === null ? -1 : items.findIndex((photo) => photo.name === name);
+      frame = requestAnimationFrame(() => {
+        if (index < 0) {
+          if (closeIfMissing) viewer.current?.close();
+          return;
+        }
+        viewer.current?.open(
+          index,
+          tileRefs.current[index] ?? more.current ?? tileRefs.current[0] ?? null,
+        );
+      });
+    }
+    const syncHashChange = () => syncFromLocation(true);
+    syncFromLocation(false);
+    window.addEventListener('hashchange', syncHashChange);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', syncHashChange);
+    };
+  }, [items]);
 
   function showMore() {
     const first = limit;

@@ -1,9 +1,27 @@
 .caseStudy {
   --content-width: 82rem;
+  --case-index-top: 2px;
   --case-spacing: clamp(2.4rem, 5vw, 4.5rem);
 }
 .caseSection {
   margin-bottom: var(--case-spacing);
+}
+.anchor {
+  scroll-margin-block-start: max(
+    calc(var(--case-index-top) + var(--case-index-height, 6.75rem)),
+    6.75rem
+  );
+}
+.anchor[id='overview'] {
+  scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem));
+}
+.anchor:focus {
+  outline: none;
+}
+.anchor:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 .caseHeading h1 {
   font-size: clamp(3rem, 7vw, 7.3rem);

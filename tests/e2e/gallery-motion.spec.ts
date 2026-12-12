@@ -285,3 +285,36 @@ test('closes before a pending photo arrives and restores focus to the opener', a
     release();
   }
 });
+
+test('dismisses the lightbox by clicking or tapping the backdrop without catching photo interactions', async ({
+  isMobile,
+  page,
+}) => {
+  await page.goto('/gallery');
+  const first = page.getByTestId('photo-grid').getByRole('button').first();
+  const dialog = page.getByRole('dialog');
+  if (isMobile) await first.tap();
+  else await first.click();
+  const frame = dialog.getByTestId('lightbox-photo');
+  await expect(frame.locator('img[data-active]')).toHaveAttribute('data-ready', 'true');
+  if (isMobile) await frame.tap();
+  else await frame.click();
+  await expect(dialog).toBeVisible();
+
+  const box = await dialog.boundingBox();
+  const image = await frame.boundingBox();
+  const outside = { x: Math.floor(box!.x / 2), y: Math.round(box!.y + box!.height / 2) };
+  expect(outside.x).toBeLessThan(box!.x);
+
+  if (!isMobile) {
+    await page.mouse.move(image!.x + image!.width / 2, image!.y + image!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(outside.x, outside.y);
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+  }
+  if (isMobile) await page.touchscreen.tap(outside.x, outside.y);
+  else await page.mouse.click(outside.x, outside.y);
+  await expect(dialog).toBeHidden();
+  await expect(first).toBeFocused();
+});

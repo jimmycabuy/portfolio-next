@@ -1,0 +1,138 @@
+.inspector {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inspector legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 690;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.9rem, 3vw, 2.7rem);
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(0.7rem, 2vw, 1.4rem);
+}
+
+.capture {
+  margin: 0;
+  min-width: 0;
+}
+
+.frame {
+  position: relative;
+  background: var(--surface);
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+
+.capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.capture figcaption {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hotspot {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.hotspot span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 720;
+  line-height: 1;
+}
+
+.inspector:has(input[data-note='0']:checked) .hotspot[data-note='0'] span,
+.inspector:has(input[data-note='1']:checked) .hotspot[data-note='1'] span,
+.inspector:has(input[data-note='2']:checked) .hotspot[data-note='2'] span,
+.inspector:has(input[data-note='3']:checked) .hotspot[data-note='3'] span,
+.hotspot:hover span {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.notes {
+  border-top: 1px solid var(--rule);
+}
+
+.note {
+  border-bottom: 1px solid var(--rule);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  font-size: 0.92rem;
+  font-weight: 640;
+  cursor: pointer;
+}
+
+.option span[aria-hidden] {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.option:has(input:checked) span[aria-hidden] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion);
+  text-underline-offset: 0.21em;
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.note p {
+  display: none;
+  margin: 0 0 0.85rem 1.6rem;
+  font-size: 0.89rem;
+  line-height: 1.5;
+}
+
+.note:has(input:checked) p {
+  display: block;
+}
+
+@media (max-width: 47.5rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

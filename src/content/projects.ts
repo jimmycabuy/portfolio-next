@@ -38,10 +38,10 @@ function screenshots(label: string, prefix: string, desktop: number, mobile: num
   );
 }
 const expertBrands = [
-  { label: 'KIPRUN', href: 'https://kiprun.com' },
-  { label: 'SIMOND', href: 'https://simond.com' },
-  { label: 'VAN RYSEL', href: 'https://vanrysel.com' },
-  { label: 'SOLOGNAC', href: 'https://solognac.com' },
+  { label: 'KIPRUN', href: 'https://www.kiprun.com/en-GB' },
+  { label: 'SIMOND', href: 'https://www.simond.com/en-GB' },
+  { label: 'VAN RYSEL', href: 'https://www.vanrysel.com/en-GB' },
+  { label: 'SOLOGNAC', href: 'https://www.solognac.com/en-GB' },
 ] as const;
 
 export const projects: readonly Project[] = [
@@ -64,46 +64,52 @@ export const projects: readonly Project[] = [
     links: [{ label: 'Visit the marketplace', href: 'https://c2c.decathlon.be/' }],
     caseSections: [
       {
-        id: 'marketplace',
-        title: 'The resale marketplace',
+        id: 'seller-dashboard',
+        title: 'Seller dashboard',
         description:
-          'The public marketplace explains how resale works and gives buyers and sellers separate ways to get started.',
+          'The seller dashboard gives two ways to start selling and shortcuts to active listings and sales. I worked on reminders that made incomplete identity verification visible without putting it in the way of starting a listing.',
       },
       {
         id: 'seller-journey',
-        title: 'From account to listing',
+        title: 'Add a product',
         description:
-          'We separated account creation and listing into distinct steps. Sellers could start a listing before completing verification; the dashboard showed what still needed their attention. The screenshots show the public explanation of the flow, not the signed-in dashboard.',
+          'I worked on the standalone product form, separate from account setup. The standard route takes sellers through four steps: product details (photos, title and description), category, price and condition, and parcel size.',
+      },
+      {
+        id: 'locker',
+        title: 'Locker',
+        description:
+          'I also contributed to Locker. Sellers choose an item from their past Decathlon purchases, see a suggested price range, and open a shorter form that reuses Decathlon product information. They still describe the item’s actual condition and set their own price.',
       },
     ],
     media: [
       caseCapture(
-        'c2c-desktop',
-        'marketplace',
+        'c2c-dashboard-with-sidebar',
+        'seller-dashboard',
         'desktop',
-        'Decathlon Belgium’s public second-hand marketplace landing page',
-        'Marketplace · desktop',
+        'Seller dashboard with entry points for creating a listing or reselling a Decathlon purchase, plus the blue seller navigation and account shortcuts',
+        'Seller dashboard',
       ),
       caseCapture(
-        'c2c-mobile',
-        'marketplace',
-        'mobile',
-        'Mobile landing page with an entry point to sell an item',
-        'Marketplace · mobile',
-      ),
-      caseCapture(
-        'c2c-seller-desktop',
+        'c2c-listing-form',
         'seller-journey',
         'desktop',
-        'Public guide to creating a seller profile, listing an item, shipping it and getting paid',
-        'Seller guide · desktop',
+        'Empty Decathlon listing form with four steps, a photo upload, a title and a description',
+        'Live seller form · cropped to the product fields',
       ),
       caseCapture(
-        'c2c-seller-mobile',
-        'seller-journey',
-        'mobile',
-        'Public mobile seller guide with the steps to create a profile and list an item',
-        'Seller guide · mobile',
+        'c2c-locker',
+        'locker',
+        'desktop',
+        'Locker with real product photos, suggested price ranges and a resale action per product',
+        'Locker · purchase dates and amounts omitted',
+      ),
+      caseCapture(
+        'c2c-quick-resale',
+        'locker',
+        'desktop',
+        'Quick Resale modal with the catalogue photo and prefilled title, followed by suggested pricing and condition choices',
+        'Quick Resale form · opened from a Locker item',
       ),
     ],
   },
@@ -129,81 +135,106 @@ export const projects: readonly Project[] = [
         id: 'kiprun',
         title: 'KIPRUN',
         description:
-          'Road and trail running, with footwear and equipment presented alongside training and race stories.',
+          'The KIPSTORM LAB product page moves from a studio photography grid to technical details, with scales that put cushioning and stability in context.',
+        links: [
+          {
+            label: 'KIPSTORM LAB product page',
+            href: 'https://www.kiprun.com/en-GB/product/road-running-shoes-with-carbon-plate-kiprun-kipstorm-lab_369831--c140m8953316',
+          },
+        ],
       },
       {
         id: 'simond',
         title: 'SIMOND',
-        description: 'Climbing and mountain sports, from the crag to alpine terrain.',
+        description:
+          'The Quiet Lines gives a backcountry film room to breathe. The mixed-mountaineering listing takes a different approach, putting sorting, product cards and prices up front.',
+        links: [
+          {
+            label: 'The Quiet Lines',
+            href: 'https://www.simond.com/en-GB/c/lp/collection-the-quiet-lines',
+          },
+          {
+            label: 'Mixed mountaineering',
+            href: 'https://www.simond.com/en-GB/browse/mixed-mountaineering',
+          },
+        ],
       },
       {
         id: 'van-rysel',
         title: 'VAN RYSEL',
-        description: 'Road cycling, with performance bikes and equipment.',
+        description:
+          'The RCR-F Pro page pairs large bike photography with a side-by-side comparison for riders weighing two builds.',
+        links: [
+          {
+            label: 'RCR-F Pro product page',
+            href: 'https://www.vanrysel.com/en-GB/product/road-bike-rcr-f-pro-shimano-dura-ace-di2-12v-signature_358149--c425m8913100',
+          },
+        ],
       },
       {
         id: 'solognac',
         title: 'SOLOGNAC',
         description:
-          'Hunting and wildlife observation, with outdoor gear presented in its field context.',
+          'The Heritage page combines field photography with an expandable chronology. The image carries the atmosphere, while the timeline makes the story easy to browse.',
+        links: [{ label: 'Heritage page', href: 'https://www.solognac.com/en-GB/c/lp/our-heritage' }],
       },
     ],
     media: [
       caseCapture(
-        'kiprun-desktop',
+        'kiprun-product-en-gb',
         'kiprun',
         'desktop',
-        'KIPRUN’s KIPCLIMB MAX trail campaign with desktop navigation',
-        'Homepage · desktop',
+        'Pink KIPSTORM LAB shoes in a product photography grid beside the product details',
+        'Product gallery',
       ),
       caseCapture(
-        'kiprun-mobile',
+        'kiprun-specs-en-gb',
         'kiprun',
-        'mobile',
-        'KIPRUN’s KIPCLIMB MAX trail campaign with stacked mobile controls',
-        'Homepage · mobile',
+        'desktop',
+        'KIPSTORM LAB specification panel with cushioning and stability scales and three illustrated benefits',
+        'Specifications and performance scales',
       ),
       caseCapture(
-        'simond-desktop',
+        'simond-quiet-lines-en-gb',
         'simond',
         'desktop',
-        'SIMOND’s backcountry skiing campaign on a wide viewport',
-        'Homepage · desktop',
+        'The Quiet Lines editorial introduces a backcountry film above a wide mountain scene',
+        'The Quiet Lines · editorial',
       ),
       caseCapture(
-        'simond-mobile',
+        'simond-listing-en-gb',
         'simond',
-        'mobile',
-        'SIMOND’s backcountry skiing campaign with stacked mobile calls to action',
-        'Homepage · mobile',
+        'desktop',
+        'Mixed mountaineering product grid with sorting, Makalu tents and an alpine boot',
+        'Mixed mountaineering · product listing',
       ),
       caseCapture(
-        'vanrysel-desktop',
+        'vanrysel-product-en-gb',
         'van-rysel',
         'desktop',
-        'VAN RYSEL cycling category cards for road, gravel and indoor riding on desktop',
-        'Categories · desktop',
+        'Black RCR-F Pro road bike shown beside product details, pricing and ride-use notes',
+        'RCR-F Pro · product detail',
       ),
       caseCapture(
-        'vanrysel-mobile',
+        'vanrysel-compare-en-gb',
         'van-rysel',
-        'mobile',
-        'VAN RYSEL cycling category cards in a horizontal mobile carousel',
-        'Categories · mobile',
+        'desktop',
+        'Two VAN RYSEL road bikes shown side by side with their prices and comparison specifications',
+        'Side-by-side bike comparison',
       ),
       caseCapture(
-        'solognac-desktop',
+        'solognac-editorial-en-gb',
         'solognac',
         'desktop',
-        'SOLOGNAC’s hunting and wildlife exploration category panels on desktop',
-        'Categories · desktop',
+        'Heritage editorial pairs field photography in orange safety clothing with a story about product development',
+        'Heritage · photo-led editorial',
       ),
       caseCapture(
-        'solognac-mobile',
+        'solognac-history-en-gb',
         'solognac',
-        'mobile',
-        'SOLOGNAC’s hunting category panel on mobile',
-        'Categories · mobile',
+        'desktop',
+        'Expandable SOLOGNAC history milestones beside a photograph of two stags',
+        'Heritage · expandable timeline',
       ),
     ],
   },
@@ -240,7 +271,11 @@ export const projects: readonly Project[] = [
       'I designed the site around the way I shoot and sequence my work: images lead, with just enough text to give them a place.',
     stack: ['SvelteKit'],
     links: [{ label: 'Visit the photography studio', href: profile.photoSite }],
-    cover: asset('tdj-studio-cover', 'cover', 'thedailyjim studio homepage and Canada photographs'),
+    cover: asset(
+      'tdj-studio-devices',
+      'cover',
+      'The thedailyjim studio homepage displayed on a laptop and a phone',
+    ),
     media: [
       asset('tdj-studio-home', 'desktop', 'The studio homepage with a row of photographs from Canada'),
       asset('tdj-studio-lightbox', 'desktop', 'The studio photo viewer displaying a lake in Canada'),

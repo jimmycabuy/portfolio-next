@@ -2,6 +2,8 @@ import styles from '@/components/ui/Editorial.module.css';
 import { Divider } from '@/components/ui/Divider/Divider';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
+import framingStyles from '@/features/gallery/components/FramingStudy/FramingStudy.module.css';
+import { FramingStudy } from '@/features/gallery/components/FramingStudy/FramingStudy';
 import { GalleryGrid } from '@/features/gallery/components/GalleryGrid/GalleryGrid';
 import { gallery } from '@/content/gallery';
 import { profile } from '@/content/profile';
@@ -12,6 +14,8 @@ export const metadata = pageMetadata(
   '/gallery',
 );
 export default function GalleryPage() {
+  const escape = gallery.find((photo) => photo.name === 'escape');
+  const skatepark = gallery.find((photo) => photo.name === 'skatepark');
   return (
     <>
       <PageIntro
@@ -26,6 +30,23 @@ export default function GalleryPage() {
         </Divider>
         <GalleryGrid items={gallery} />
       </section>
+      {escape && skatepark && (
+        <section
+          id="framing-studies"
+          className={`wrap ${styles.section}`}
+          aria-labelledby="framing-studies-title"
+        >
+          <Divider index="02">Responsive Composition</Divider>
+          <h2 className={framingStyles.title} id="framing-studies-title">
+            Framing Studies<span className="point">.</span>
+          </h2>
+          <p className={framingStyles.intro}>
+            Two photographs, two ways to frame them. Move across Escape for a portrait crop, or up and
+            down Skatepark for a wide crop.
+          </p>
+          <FramingStudy photos={{ portrait: escape, wide: skatepark }} />
+        </section>
+      )}
     </>
   );
 }

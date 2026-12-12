@@ -33,10 +33,9 @@ test('opens projects from Home and Work and returns to the right section', async
   await expect(
     page.getByRole('heading', { name: 'Decathlon / Expert Brands', exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'VAN RYSEL', exact: true })).toHaveAttribute(
-    'href',
-    'https://vanrysel.com',
-  );
+  await expect(
+    page.getByRole('region', { name: 'Context' }).getByRole('link', { name: 'VAN RYSEL', exact: true }),
+  ).toHaveAttribute('href', 'https://www.vanrysel.com/en-GB');
   await expect(page.locator('img[src*="simond-public"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/à préciser|visuel public|to be confirmed/i);
   await page.goto('/projects');
@@ -247,6 +246,13 @@ test('links to the current photography studio from the gallery and case study', 
     const link = page.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href', 'https://thedailyjim.vercel.app/');
     await expect(link).toHaveAttribute('target', '_blank');
+    if (path === '/projects/thedailyjim') {
+      const cover = page.getByTestId('case-cover').getByRole('img', { name: /laptop and a phone/i });
+      await expect(cover).toHaveAttribute('src', /tdj-studio-devices\.webp/);
+      await expect
+        .poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
   }
 });
 test('plays the Evidensy walkthrough inline and uses a still for reduced motion', async ({

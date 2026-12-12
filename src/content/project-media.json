@@ -1,4 +1,24 @@
 {
+  "c2c-listing-form": {
+    "src": "/media/screens/c2c-listing-form.webp",
+    "width": 997,
+    "height": 1044
+  },
+  "c2c-seller-dashboard": {
+    "src": "/media/screens/c2c-seller-dashboard.webp",
+    "width": 970,
+    "height": 815
+  },
+  "c2c-locker": {
+    "src": "/media/screens/c2c-locker.webp",
+    "width": 967,
+    "height": 786
+  },
+  "c2c-quick-resale": {
+    "src": "/media/screens/c2c-quick-resale.webp",
+    "width": 814,
+    "height": 901
+  },
   "2-tdj": {
     "src": "/media/covers/2-tdj.webp",
     "width": 1800,
@@ -324,5 +344,55 @@
     "src": "/media/cases/solognac-mobile.webp",
     "width": 390,
     "height": 664
+  },
+  "solognac-editorial-en-gb": {
+    "src": "/media/screens/solognac-editorial-en-gb.webp",
+    "width": 1200,
+    "height": 599
+  },
+  "vanrysel-compare-en-gb": {
+    "src": "/media/screens/vanrysel-compare-en-gb.webp",
+    "width": 971,
+    "height": 826
+  },
+  "simond-quiet-lines-en-gb": {
+    "src": "/media/screens/simond-quiet-lines-en-gb.webp",
+    "width": 1200,
+    "height": 779
+  },
+  "solognac-history-en-gb": {
+    "src": "/media/screens/solognac-history-en-gb.webp",
+    "width": 1200,
+    "height": 499
+  },
+  "vanrysel-product-en-gb": {
+    "src": "/media/screens/vanrysel-product-en-gb.webp",
+    "width": 1200,
+    "height": 743
+  },
+  "kiprun-specs-en-gb": {
+    "src": "/media/screens/kiprun-specs-en-gb.webp",
+    "width": 1200,
+    "height": 794
+  },
+  "simond-listing-en-gb": {
+    "src": "/media/screens/simond-listing-en-gb.webp",
+    "width": 1200,
+    "height": 685
+  },
+  "kiprun-product-en-gb": {
+    "src": "/media/screens/kiprun-product-en-gb.webp",
+    "width": 1200,
+    "height": 767
+  },
+  "c2c-dashboard-with-sidebar": {
+    "src": "/media/screens/c2c-dashboard-with-sidebar.webp",
+    "width": 1333,
+    "height": 812
+  },
+  "tdj-studio-devices": {
+    "src": "/media/covers/tdj-studio-devices.webp",
+    "width": 1800,
+    "height": 1200
   }
 }

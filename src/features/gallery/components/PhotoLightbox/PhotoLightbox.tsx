@@ -1,12 +1,29 @@
 import Image from 'next/image';
-import { useCallback, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref,
+} from 'react';
 import { flushSync } from 'react-dom';
 import type { GalleryPhoto } from '@/content/gallery';
 import editorialStyles from '@/components/ui/Editorial.module.css';
+import { CopyPhotoLink } from '../CopyPhotoLink/CopyPhotoLink';
+import { photoHash, readPhotoHash } from '../../photoLink';
 import { galleryIndex } from '../../galleryIndex';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { usePhotoSwipe } from '../../usePhotoSwipe';
 import styles from './PhotoLightbox.module.css';
+
+function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
 
 type PhotoStatus = 'ready' | 'failed';
 
@@ -49,7 +66,8 @@ function showSelection(
 }
 
 export type PhotoLightboxHandle = Readonly<{
-  open: (index: number, trigger: HTMLButtonElement) => void;
+  open: (index: number, trigger: HTMLButtonElement | null) => void;
+  close: () => void;
 }>;
 
 type PhotoLightboxProps = Readonly<{
@@ -63,30 +81,41 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null),
     returnTo = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const backdropStart = useRef<{ x: number; y: number } | null>(null);
   const item = selected !== null ? items[selected] : undefined;
   const frames = selection
     ? photoWindow(selection.index, selection.displayed, items.length, selection.warmAdjacent)
     : [];
-  const open = useCallback((index: number, trigger: HTMLButtonElement) => {
-    const viewer = dialog.current;
-    if (!viewer || viewer.open) return;
-    returnTo.current = trigger;
-    delete viewer.dataset.closing;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    flushSync(() =>
-      setSelection({
-        index,
-        direction: 0,
-        displayed: null,
-        status: new Map(),
-        warmAdjacent: connection?.saveData !== true,
-      }),
-    );
-    viewer.showModal();
-  }, []);
-  useImperativeHandle(ref, () => ({ open }), [open]);
+  const open = useCallback(
+    (index: number, trigger: HTMLButtonElement | null) => {
+      const viewer = dialog.current;
+      if (!viewer) return;
+      if (viewer.open) {
+        setSelection((current) =>
+          current && current.index !== index
+            ? showSelection(current, index, 0, current.status, items.length)
+            : current,
+        );
+        return;
+      }
+      returnTo.current = trigger;
+      delete viewer.dataset.closing;
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      flushSync(() =>
+        setSelection({
+          index,
+          direction: 0,
+          displayed: null,
+          status: new Map(),
+          warmAdjacent: connection?.saveData !== true,
+        }),
+      );
+      viewer.showModal();
+    },
+    [items.length],
+  );
 
-  function close() {
+  const close = useCallback(() => {
     const viewer = dialog.current;
     if (!viewer?.open || viewer.dataset.closing) return;
     if (prefersReducedMotion()) {
@@ -102,7 +131,15 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
     };
     if (animation) void animation.finished.then(finish, finish);
     else finish();
-  }
+  }, []);
+  useImperativeHandle(ref, () => ({ open, close }), [open, close]);
+
+  useEffect(() => {
+    if (!item || readPhotoHash(window.location.hash) === null) return;
+    const hash = photoHash(item.name);
+    if (window.location.hash === hash) return;
+    window.history.replaceState(window.history.state, '', hash);
+  }, [item]);
   function step(direction: -1 | 1) {
     if (dialog.current?.dataset.closing) return;
     setSelection((current) =>
@@ -148,6 +185,25 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
       className={styles.lightbox}
       ref={dialog}
       onKeyDown={handleKey}
+      onPointerDown={(event) => {
+        backdropStart.current =
+          event.isPrimary && event.button === 0 && isBackdrop(event)
+            ? { x: event.clientX, y: event.clientY }
+            : null;
+      }}
+      onPointerCancel={() => {
+        backdropStart.current = null;
+      }}
+      onClick={(event) => {
+        const start = backdropStart.current;
+        backdropStart.current = null;
+        if (
+          start &&
+          isBackdrop(event) &&
+          Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 10
+        )
+          close();
+      }}
       aria-labelledby="lightbox-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -155,6 +211,14 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
       }}
       onClose={() => {
         if (dialog.current?.open) return;
+        if (readPhotoHash(window.location.hash) !== null) {
+          window.history.replaceState(
+            window.history.state,
+            '',
+            window.location.pathname + window.location.search,
+          );
+        }
+        backdropStart.current = null;
         resetPointer(stage.current);
         setSelection(null);
         returnTo.current?.focus();
@@ -219,6 +283,7 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
           Next
         </button>
       </div>
+      {item && <CopyPhotoLink name={item.name} />}
     </dialog>
   );
 }
