@@ -1,37 +1,70 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('lets the visitor compose and preview the real crop', async ({ page }) => {
+test('crops Escape horizontally and Skatepark vertically with independent positions', async ({
+  page,
+}) => {
   await page.goto('/gallery#framing-studies');
   const study = page.getByRole('region', { name: /Framing Studies/ });
-  const image = study.getByRole('img', { name: /Golden Gate Bridge/ });
+  const image = study.getByRole('img');
   const slider = study.getByRole('slider');
   const desktop = study.getByRole('button', { name: 'Desktop 3:2' });
   const mobile = study.getByRole('button', { name: 'Mobile 4:5' });
+  const cropGuide = study.getByRole('button', { name: 'Crop guide' });
   const finalCrop = study.getByRole('button', { name: 'Final crop' });
+  const picture = image.locator('..');
+  const stage = picture.locator('..');
+  const inset = (side: string) =>
+    stage.evaluate((element, key) => parseFloat(element.style.getPropertyValue(key)), '--crop-' + side);
 
+  await expect(image).toHaveAttribute('src', /escape\.webp/);
   await expect(image).toBeInViewport();
   await expect(mobile).toHaveAttribute('aria-pressed', 'true');
-  await expect(slider).toHaveValue('75');
-  await slider.focus();
+  await expect(slider).toHaveValue('52');
   await slider.press('Home');
-  await expect(slider).toHaveValue('0');
-
+  await expect(slider).toHaveAttribute('aria-valuetext', '0% from the left');
   await finalCrop.click();
-  const picture = image.locator('..');
-  await expect(picture).toHaveCSS('clip-path', /inset\(0px 46\.\d+% 0px 0%\)/);
-  await slider.focus();
+  await expect(picture).not.toHaveCSS('clip-path', 'none');
+  expect(await inset('right')).toBeCloseTo(46.67, 1);
+  expect(await inset('left')).toBe(0);
   await slider.press('End');
-  await expect(slider).toHaveValue('100');
-  await expect(picture).toHaveCSS('clip-path', /inset\(0px 0% 0px 46\.\d+%\)/);
+  expect(await inset('right')).toBe(0);
+  expect(await inset('left')).toBeCloseTo(46.67, 1);
 
   await desktop.click();
-  await expect(slider).toBeDisabled();
-  await expect(picture).toHaveCSS('clip-path', /^inset\(0px 0%(?: 0px 0%)?\)$/);
+  await expect(image).toHaveAttribute('src', /skatepark\.webp/);
+  await expect(slider).toBeEnabled();
+  await expect(slider).toHaveValue('69');
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0% from the top');
+  expect(await inset('bottom')).toBeCloseTo(55.56, 1);
+  expect(await inset('top')).toBe(0);
+  await slider.press('End');
+  expect(await inset('bottom')).toBe(0);
+  expect(await inset('top')).toBeCloseTo(55.56, 1);
+
+  await cropGuide.click();
+  const guide = stage.locator('div[aria-hidden="true"]');
+  const box = await guide.boundingBox();
+  expect(box!.width / box!.height).toBeCloseTo(1.5, 1);
   await mobile.click();
+  await expect(slider).toHaveValue('100');
   await study.getByRole('button', { name: 'Reset' }).click();
-  await expect(slider).toHaveValue('75');
+  await expect(slider).toHaveValue('52');
   await expect(study.getByRole('img')).toHaveCount(1);
+});
+
+test('opens the upright Luna Park landscape from the existing photo link', async ({ page }) => {
+  await page.goto('/gallery#photo=luna-park');
+  const image = page.getByRole('dialog').getByRole('img');
+  await expect(image).toHaveAttribute('src', /luna-park\.webp/);
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) => {
+        return img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+      }),
+    )
+    .toBeCloseTo(1.5, 1);
 });
 
 test('framing stays in the viewport on a narrow phone', async ({ page }) => {
