@@ -23,7 +23,7 @@ export function CopyPhotoLink({ name }: { name: string }) {
       <button className={styles.button} type="button" onClick={copy}>
         Copy photo link
       </button>
-      <span className={styles.status} role="status">
+      <span className={styles.status} aria-live="polite">
         {current?.copied ? 'Link copied.' : current ? 'Select the link to copy it.' : ''}
       </span>
       {current && !current.copied && (

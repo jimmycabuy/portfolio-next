@@ -14,7 +14,7 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
     });
   });
   await page.goto('/gallery?source=example');
-  await page.getByRole('button', { name: /Agafay Desert/ }).click();
+  await page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*01/ }).click();
   const viewer = page.getByRole('dialog');
   await viewer.getByRole('button', { name: 'Next', exact: true }).click();
   await viewer.getByRole('button', { name: 'Copy photo link' }).click();
@@ -26,7 +26,9 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
   await shared.goto(copied!);
   await expect(shared.getByRole('dialog', { name: 'Antelope Canyon, Arizona' })).toBeVisible();
   await shared.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(shared.getByRole('button', { name: /Antelope Canyon, Arizona/ })).toBeFocused();
+  await expect(
+    shared.getByRole('button', { name: /Antelope Canyon, Arizona\s*USA\s*02/ }),
+  ).toBeFocused();
   await expect(shared).toHaveURL(/\/gallery\/?$/);
 });
 
