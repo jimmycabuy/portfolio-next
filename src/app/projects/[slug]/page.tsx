@@ -88,6 +88,7 @@ function CaseChapter({
   const titleId = `chapter-${chapter.id}`;
   const [inspected, ...supporting] = inspect ? items : [];
   const illustrations = inspected ? supporting : items;
+  const sideBySide = illustrations.length > 1 && illustrations.every(({ kind }) => kind === 'desktop');
 
   return (
     <section
@@ -101,10 +102,29 @@ function CaseChapter({
       </div>
       <EditorialReveal className={caseStyles.heading}>
         <h2 id={`${titleId}-heading`}>{chapter.title}</h2>
-        <p>{chapter.description}</p>
+        <div>
+          <p>{chapter.description}</p>
+          {chapter.links?.length ? (
+            <div className={editorialStyles.linkGroup}>
+              {chapter.links.map(({ href, label }) => (
+                <TextLink href={href} key={href}>
+                  {label}
+                </TextLink>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </EditorialReveal>
       {illustrations.length > 0 && (
-        <div className={illustrations.length === 1 ? caseStyles.single : caseStyles.pair}>
+        <div
+          className={
+            illustrations.length === 1
+              ? caseStyles.single
+              : sideBySide
+                ? caseStyles.spread
+                : caseStyles.pair
+          }
+        >
           {illustrations.map((item) => (
             <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
               <EditorialReveal className={caseStyles.imageFrame}>
@@ -114,7 +134,9 @@ function CaseChapter({
                   sizes={
                     item.kind === 'mobile'
                       ? '(max-width: 700px) min(74vw, 320px), 20vw'
-                      : '(max-width: 700px) 90vw, 65vw'
+                      : sideBySide
+                        ? '(max-width: 700px) 90vw, 44vw'
+                        : '(max-width: 700px) 90vw, 65vw'
                   }
                 />
               </EditorialReveal>

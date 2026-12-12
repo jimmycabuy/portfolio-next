@@ -38,11 +38,16 @@
   max-width: 46ch;
 }
 
-.pair {
+.pair,
+.spread {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 2.3fr);
   align-items: start;
   gap: clamp(0.75rem, 1.8vw, 1.6rem);
+}
+
+.spread {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .single {
@@ -54,7 +59,8 @@
 }
 
 .single figure,
-.pair figure {
+.pair figure,
+.spread figure {
   margin: 0;
 }
 
@@ -72,7 +78,8 @@
 }
 
 .single figcaption,
-.pair figcaption {
+.pair figcaption,
+.spread figcaption {
   padding-top: 0.55rem;
   font-size: 0.75rem;
   font-weight: 560;
@@ -82,7 +89,8 @@
 
 @media (max-width: 700px) {
   .heading,
-  .pair {
+  .pair,
+  .spread {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -97,17 +105,17 @@
     animation: cover-settle var(--motion-medium) var(--motion-ease);
   }
 
-  .heading:is([data-reveal-pending], [data-revealed]) > :is(h2, p),
+  .heading:is([data-reveal-pending], [data-revealed]) > :is(h2, div),
   .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation: frame-fade-enter var(--motion-slow) var(--reveal-ease) backwards;
   }
 
-  .heading[data-reveal-pending] > :is(h2, p),
+  .heading[data-reveal-pending] > :is(h2, div),
   .imageFrame[data-reveal-pending] img {
     animation-play-state: paused;
   }
 
-  .heading:is([data-reveal-pending], [data-revealed]) > p {
+  .heading:is([data-reveal-pending], [data-revealed]) > div {
     animation-delay: var(--motion-stagger);
   }
 

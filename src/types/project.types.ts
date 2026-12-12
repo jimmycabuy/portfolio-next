@@ -13,6 +13,7 @@ export type CaseSection = Readonly<{
   id: string;
   title: string;
   description: string;
+  links?: readonly SocialLink[];
 }>;
 export type ProjectGroup = 'featured' | 'independent';
 export type Project = Readonly<{

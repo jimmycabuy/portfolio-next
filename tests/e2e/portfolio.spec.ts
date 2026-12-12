@@ -35,7 +35,7 @@ test('opens projects from Home and Work and returns to the right section', async
   ).toBeVisible();
   await expect(
     page.getByRole('region', { name: 'Context' }).getByRole('link', { name: 'VAN RYSEL', exact: true }),
-  ).toHaveAttribute('href', 'https://vanrysel.com');
+  ).toHaveAttribute('href', 'https://www.vanrysel.com/en-GB');
   await expect(page.locator('img[src*="simond-public"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/à préciser|visuel public|to be confirmed/i);
   await page.goto('/projects');

@@ -3,13 +3,20 @@ import { expect, test } from '@playwright/test';
 
 const cases = [['decathlon-expert-brands', ['KIPRUN', 'SIMOND', 'VAN RYSEL', 'SOLOGNAC']]] as const;
 
-test('shows paired public captures in each Decathlon case without overflowing', async ({ page }) => {
+test('shows en-GB interior captures and source links without overflowing', async ({ page }) => {
   for (const [slug, titles] of cases) {
     await page.goto(`/projects/${slug}`);
     for (const title of titles) {
       const section = page.getByRole('region', { name: title, exact: true });
       const figures = section.locator('figure');
       await expect(figures).toHaveCount(2);
+      const sources = section.getByRole('link');
+      expect(await sources.count()).toBeGreaterThan(0);
+      for (const link of await sources.all()) {
+        await expect(link).toHaveAttribute('href', /^https:\/\/www\.[^/]+\.com\/en-GB\//);
+        await expect(link).toHaveAttribute('target', '_blank');
+      }
+      await expect(figures.filter({ hasText: /homepage/i })).toHaveCount(0);
       for (const figure of await figures.all()) {
         const picture = figure.getByRole('img');
         await picture.scrollIntoViewIfNeeded();
@@ -37,7 +44,11 @@ test('C2C describes the actual seller workflows without unrelated screenshots', 
     'Locker',
   ]);
   for (const [title, detail, captures] of [
-    ['Seller dashboard', 'incomplete identity verification', [/seller dashboard with entry points/i]],
+    [
+      'Seller dashboard',
+      'incomplete identity verification',
+      [/seller dashboard.*blue seller navigation/i],
+    ],
     [
       'Add a product',
       'category, price and condition, and parcel size',
