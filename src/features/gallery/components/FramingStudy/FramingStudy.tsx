@@ -53,11 +53,7 @@ export function FramingStudy({ photos }: { photos: Record<Format, GalleryPhoto> 
             <Media
               image={photo.image}
               alt={preset.alt}
-              sizes={
-                format === 'wide'
-                  ? '(max-width: 704px) 41vw, 25vw'
-                  : '(max-width: 704px) 90vw, (max-width: 1600px) 56vw, 56rem'
-              }
+              sizes="(max-width: 704px) 90vw, (max-width: 1600px) 56vw, 56rem"
               className={styles.photo}
             />
           </div>

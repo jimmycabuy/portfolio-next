@@ -24,6 +24,7 @@ export function framingGeometry(image: MediaImage, targetRatio: number, position
   );
   const percent = (value: number) => `${Math.max(0, value) * 100}%`;
   const signedPercent = (value: number) => `${value * 100}%`;
+  const resultScale = 1 / Math.max(1 - x.frameStart - x.frameEnd, 1 - y.frameStart - y.frameEnd);
 
   return {
     moves: targetRatio === sourceRatio ? null : targetRatio < sourceRatio ? 'horizontal' : 'vertical',
@@ -40,6 +41,7 @@ export function framingGeometry(image: MediaImage, targetRatio: number, position
       '--frame-bottom': percent(y.frameEnd),
       '--crop-offset-x': signedPercent((x.end - x.start) / 2),
       '--crop-offset-y': signedPercent((y.end - y.start) / 2),
+      '--result-scale': resultScale,
     } as CSSProperties,
   };
 }

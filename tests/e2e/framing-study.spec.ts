@@ -35,6 +35,10 @@ test('crops Escape horizontally and Skatepark vertically with independent positi
   await expect(image).toHaveAttribute('src', /skatepark\.webp/);
   await expect(slider).toBeEnabled();
   await expect(slider).toHaveValue('69');
+  expect(await picture.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeCloseTo(
+    2.25,
+    2,
+  );
   await slider.press('Home');
   await expect(slider).toHaveAttribute('aria-valuetext', '0% from the top');
   expect(await inset('bottom')).toBeCloseTo(55.56, 1);

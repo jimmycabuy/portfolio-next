@@ -21,7 +21,7 @@
 }
 .stage[data-view='result'] .picture {
   clip-path: inset(var(--crop-top) var(--crop-right) var(--crop-bottom) var(--crop-left));
-  transform: translate(var(--crop-offset-x), var(--crop-offset-y));
+  transform: scale(var(--result-scale)) translate(var(--crop-offset-x), var(--crop-offset-y));
 }
 .photo {
   display: block;
