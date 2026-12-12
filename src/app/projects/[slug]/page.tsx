@@ -12,6 +12,7 @@ import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialRe
 import { WorkBreadcrumb } from '@/features/projects/components/WorkBreadcrumb/WorkBreadcrumb';
 import { Media } from '@/components/ui/Media/Media';
 import { ProjectAnimation } from '@/features/projects/components/ProjectAnimation/ProjectAnimation';
+import { SellerScreen } from '@/features/projects/components/SellerScreen/SellerScreen';
 import { ProjectCover } from '@/features/projects/components/ProjectCover/ProjectCover';
 import { getProject, projects, workSection } from '@/content/projects';
 import type { CaseSection, ProjectMedia } from '@/types/project.types';
@@ -77,8 +78,10 @@ function CaseChapter({
   chapter,
   items,
   index,
+  inspect,
 }: {
   chapter: CaseSection;
+  inspect: boolean;
   items: readonly ProjectMedia[];
   index: string;
 }) {
@@ -98,7 +101,9 @@ function CaseChapter({
         <h2 id={`${titleId}-heading`}>{chapter.title}</h2>
         <p>{chapter.description}</p>
       </EditorialReveal>
-      {items.length > 0 && (
+      {inspect && items[0] ? (
+        <SellerScreen chapter={chapter.id} image={items[0]} />
+      ) : items.length > 0 ? (
         <div className={caseStyles.pair}>
           {items.map((item) => (
             <figure className={item.kind === 'mobile' ? caseStyles.phone : undefined} key={item.src}>
@@ -117,7 +122,7 @@ function CaseChapter({
             </figure>
           ))}
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -210,6 +215,7 @@ export default async function ProjectPage({ params }: Params) {
         ? p.caseSections.map((chapter, i) => (
             <CaseChapter
               chapter={chapter}
+              inspect={p.slug === 'decathlon-c2c'}
               items={p.media.filter((item) => item.section === chapter.id)}
               index={String(i + 2).padStart(2, '0')}
               key={chapter.id}

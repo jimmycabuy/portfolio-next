@@ -1,4 +1,14 @@
 {
+  "c2c-listing-form": {
+    "src": "/media/screens/c2c-listing-form.webp",
+    "width": 997,
+    "height": 1044
+  },
+  "c2c-locker-anonymized": {
+    "src": "/media/screens/c2c-locker-anonymized.webp",
+    "width": 940,
+    "height": 439
+  },
   "2-tdj": {
     "src": "/media/covers/2-tdj.webp",
     "width": 1800,

@@ -82,7 +82,22 @@ export const projects: readonly Project[] = [
           'I also contributed to Locker, which gives sellers another starting point: choose an item from their past Decathlon purchases instead of starting from a blank listing.',
       },
     ],
-    media: [],
+    media: [
+      caseCapture(
+        'c2c-listing-form',
+        'seller-journey',
+        'desktop',
+        'Empty Decathlon listing form with four steps, a photo upload, a title and a description',
+        'Live seller form · cropped to the product fields',
+      ),
+      caseCapture(
+        'c2c-locker-anonymized',
+        'locker',
+        'desktop',
+        'Decathlon Locker with resale controls and the purchase details removed',
+        'Live Locker screen · purchase details hidden',
+      ),
+    ],
   },
   {
     slug: 'decathlon-expert-brands',
