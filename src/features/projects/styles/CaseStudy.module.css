@@ -102,7 +102,7 @@
 }
 @media (max-width: 44rem) {
   .indexedCase .anchor {
-    scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem));
+    scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem) + 1px);
   }
   .indexedCase .anchorDivider {
     min-height: 2.55rem;

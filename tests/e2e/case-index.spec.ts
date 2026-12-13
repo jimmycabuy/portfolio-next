@@ -149,7 +149,7 @@ for (const project of indexedProjects) {
           return {
             top,
             numberTop: range.getBoundingClientRect().top,
-            gap: Math.abs(top - nav.getBoundingClientRect().bottom),
+            gap: top - nav.getBoundingClientRect().bottom,
             title: label.textContent?.replace(/^\d+/, '').trim(),
             transform: labelStyle.textTransform,
             color: labelStyle.color,
@@ -158,7 +158,12 @@ for (const project of indexedProjects) {
           };
         }, hash);
 
-      await expect.poll(async () => (await geometry()).gap).toBeLessThan(2);
+      await expect
+        .poll(async () => {
+          const { gap } = await geometry();
+          return gap >= 0 && gap < 2;
+        })
+        .toBe(true);
       const measured = await geometry();
       overviewRule ??= measured;
       expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(2);
