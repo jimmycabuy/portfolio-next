@@ -4,7 +4,7 @@ test('loads device-specific upright thumbnails and keeps the original scene upri
   page,
 }) => {
   await page.goto('/gallery');
-  const agafay = page.getByTestId('photo-grid').getByRole('button').first();
+  const agafay = page.getByRole('button', { name: /Agafay Desert\s*Morocco/ });
   const thumb = agafay.locator('img');
   const mobile = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
   await expect
