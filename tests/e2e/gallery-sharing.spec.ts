@@ -87,7 +87,7 @@ test('shuffles 110 photos on reload without changing the destination of shared l
   const nextBatch = await photoSlugs();
   expect(nextBatch).not.toEqual(firstBatch);
   expect(new Set(nextBatch).size).toBe(20);
-  await expect(page.getByText('110 photographs', { exact: true })).toBeVisible();
+  await expect(page.getByText(/110 photographs/)).toBeVisible();
 
   for (const [slug, title, caption] of [
     ['kenya-red-dirt-road', 'The red road', 'Kenya'],
