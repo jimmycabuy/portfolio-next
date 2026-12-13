@@ -17,18 +17,17 @@ export type GalleryPhoto = Readonly<{
   landscapeThumbnail: MediaImage;
 }>;
 
-const archive: readonly GalleryPhoto[] = generated.map((photo) => ({
-  ...photo,
-  country: photo.country === 'Portugual' ? 'Portugal' : photo.country,
-  image: image(photo.image),
-  thumbnail: image(photo.thumbnail),
-  landscapeThumbnail: image(photo.landscapeThumbnail),
-}));
+const studioByAnchor = Map.groupBy(studioSelection, (photo) => photo.after);
 
-const studioPhotos: readonly GalleryPhoto[] = studioSelection.map((photo) => {
-  const full = image(photo.image);
-  return { ...photo, image: full, thumbnail: full, landscapeThumbnail: full };
-});
+export const gallery: readonly GalleryPhoto[] = generated
+  .flatMap((photo) => [photo, ...(studioByAnchor.get(photo.name) ?? [])])
+  .map((photo) => ({
+    name: photo.name,
+    place: photo.place,
+    country: photo.country === 'Portugual' ? 'Portugal' : photo.country,
+    image: image(photo.image),
+    thumbnail: image(photo.thumbnail),
+    landscapeThumbnail: image(photo.landscapeThumbnail),
+  }));
 
-export const gallery: readonly GalleryPhoto[] = [...studioPhotos, ...archive];
 export const galleryLead = gallery.find((photo) => photo.name === 'antelope') ?? gallery[0];

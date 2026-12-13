@@ -63,20 +63,21 @@ describe('portfolio content', () => {
     expect(featured[1]?.links).toHaveLength(4);
   });
   it('features both studio series without dropping archive photos or their crops', () => {
-    const featured = gallery.slice(0, 18);
-    const archive = gallery.slice(18);
-    expect(featured.map((photo) => photo.country)).toEqual([
-      ...Array(8).fill('Kenya'),
-      ...Array(10).fill('Bali, Indonesia'),
-    ]);
+    const archiveNames = new Set(sources.map((photo) => photo.name));
+    const featured = gallery.filter((photo) => !archiveNames.has(photo.name));
+    const archive = gallery.filter((photo) => archiveNames.has(photo.name));
+    expect(gallery).toHaveLength(110);
+    expect(featured.filter((photo) => photo.country === 'Kenya')).toHaveLength(8);
+    expect(featured.filter((photo) => photo.country === 'Bali, Indonesia')).toHaveLength(10);
+    for (let start = 0; start < 100; start += 20) {
+      const countries = gallery.slice(start, start + 20).map((photo) => photo.country);
+      expect(countries).toContain('Kenya');
+      expect(countries).toContain('Bali, Indonesia');
+    }
     expect(archive.map((x) => x.name)).toEqual(sources.map((x) => x.name));
     expect(new Set(gallery.map((photo) => photo.name)).size).toBe(gallery.length);
-    for (const photo of featured) {
-      expect(publicFile(photo.image.src), photo.image.src).toBe(true);
-      expect(photo.thumbnail).toEqual(photo.image);
-      expect(photo.landscapeThumbnail).toEqual(photo.image);
-    }
-    for (const x of archive) {
+    for (const x of gallery) {
+      expect(new Set([x.image.src, x.thumbnail.src, x.landscapeThumbnail.src]).size).toBe(3);
       for (const m of [x.image, x.landscapeThumbnail, x.thumbnail])
         expect(publicFile(m.src), m.src).toBe(true);
       expect(x.landscapeThumbnail.width / x.landscapeThumbnail.height).toBeCloseTo(1.5, 2);

@@ -73,9 +73,7 @@ test('honors hash navigation, browser Back and Forward, and invalid photo links'
   await expect(page.getByRole('dialog', { name: nextTitle, exact: true })).toBeVisible();
 });
 
-test('shuffles 110 photos on reload without changing the destination of shared links', async ({
-  page,
-}) => {
+test('keeps its curated order on reload and preserves direct photo links', async ({ page }) => {
   await page.goto('/gallery');
   const grid = page.getByTestId('photo-grid');
   const photoSlugs = () =>
@@ -85,7 +83,9 @@ test('shuffles 110 photos on reload without changing the destination of shared l
   const firstBatch = await photoSlugs();
   await page.reload();
   const nextBatch = await photoSlugs();
-  expect(nextBatch).not.toEqual(firstBatch);
+  expect(nextBatch).toEqual(firstBatch);
+  expect(nextBatch.some((slug) => slug?.startsWith('kenya-'))).toBe(true);
+  expect(nextBatch.some((slug) => slug?.startsWith('bali-'))).toBe(true);
   expect(new Set(nextBatch).size).toBe(20);
   await expect(page.getByText(/110 photographs/)).toBeVisible();
 
@@ -98,5 +98,39 @@ test('shuffles 110 photos on reload without changing the destination of shared l
     await expect(viewer).toBeVisible();
     await expect(viewer.getByRole('img')).toHaveAttribute('data-ready', 'true');
     await expect(viewer.getByRole('img')).toHaveAttribute('alt', new RegExp(caption));
+  }
+});
+
+test('keeps the HTML photo order while hydrating even when scripts load late', async ({ page }) => {
+  let releaseScripts: () => void = () => undefined;
+  const scriptsReady = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, async (route) => {
+    await scriptsReady;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('/gallery', { waitUntil: 'commit' });
+    const grid = page.getByTestId('photo-grid');
+    await expect(grid.getByRole('button')).toHaveCount(20);
+    const readOrder = () =>
+      grid
+        .locator('[data-photo-name]')
+        .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('data-photo-name')));
+    const serverOrder = await readOrder();
+    releaseScripts();
+    await page.waitForLoadState('load');
+
+    const first = await visiblePhoto(page, 0);
+    await first.button.click();
+    await expect(page.getByRole('dialog', { name: first.title, exact: true })).toBeVisible();
+    expect(await readOrder()).toEqual(serverOrder);
+    expect(errors).toEqual([]);
+  } finally {
+    releaseScripts();
   }
 });

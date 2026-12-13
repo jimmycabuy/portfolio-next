@@ -1,4 +1,3 @@
-import { connection } from 'next/server';
 import styles from '@/components/ui/Editorial.module.css';
 import { Divider } from '@/components/ui/Divider/Divider';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
@@ -6,7 +5,6 @@ import { TextLink } from '@/components/ui/TextLink/TextLink';
 import framingStyles from '@/features/gallery/components/FramingStudy/FramingStudy.module.css';
 import { FramingStudy } from '@/features/gallery/components/FramingStudy/FramingStudy';
 import { GalleryGrid } from '@/features/gallery/components/GalleryGrid/GalleryGrid';
-import { shufflePhotos } from '@/features/gallery/shufflePhotos';
 import { gallery } from '@/content/gallery';
 import { profile } from '@/content/profile';
 import { pageMetadata } from '@/lib/site';
@@ -15,10 +13,7 @@ export const metadata = pageMetadata(
   'Street and travel photography by Jimmy Cabuy, also known as thedailyjim.',
   '/gallery',
 );
-export default async function GalleryPage() {
-  const staticExport = process.env.STATIC_PREVIEW === '1';
-  if (!staticExport) await connection();
-  const photos = staticExport ? gallery : shufflePhotos(gallery);
+export default function GalleryPage() {
   const escape = gallery.find((photo) => photo.name === 'escape');
   const skatepark = gallery.find((photo) => photo.name === 'skatepark');
   return (
@@ -33,7 +28,7 @@ export default async function GalleryPage() {
         <Divider index="01" aside={<TextLink href={profile.photoSite}>thedailyjim studio</TextLink>}>
           {gallery.length} photographs
         </Divider>
-        <GalleryGrid items={photos} />
+        <GalleryGrid items={gallery} />
       </section>
       {escape && skatepark && (
         <section

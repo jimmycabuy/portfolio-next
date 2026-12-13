@@ -30,3 +30,30 @@ test('loads device-specific upright thumbnails and keeps the original scene upri
     .poll(() => active.evaluate((image: HTMLImageElement) => image.naturalWidth > image.naturalHeight))
     .toBe(true);
 });
+
+test('uses a dedicated crop for each viewport and the full source only in the viewer', async ({
+  page,
+}) => {
+  await page.goto('/gallery');
+  const mobile = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
+  for (const slug of ['kenya-giraffe', 'bali-split-gate']) {
+    const tile = await revealPhotoTile(page, slug);
+    const thumbnail = tile.locator('img');
+    await thumbnail.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => thumbnail.evaluate((image: HTMLImageElement) => decodeURIComponent(image.currentSrc)))
+      .toContain(`/media/photos/${mobile ? 'thumb' : 'thumb-landscape'}/${slug}.webp`);
+
+    await tile.click();
+    const viewer = page.getByRole('dialog');
+    await expect
+      .poll(() =>
+        viewer
+          .getByRole('img')
+          .evaluate((image: HTMLImageElement) => decodeURIComponent(image.currentSrc)),
+      )
+      .toContain(`/media/photos/full/${slug}.webp`);
+    await viewer.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(tile).toBeFocused();
+  }
+});
