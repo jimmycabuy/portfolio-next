@@ -14,6 +14,7 @@
 
 .title > span {
   color: var(--focus);
+  font-size: 0.75rem;
   font-weight: 760;
 }
 
