@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { visiblePhoto } from './galleryFixtures';
 import AxeBuilder from '@axe-core/playwright';
 test('opens projects from Home and Work and returns to the right section', async ({ page }) => {
   await page.goto('/');
@@ -86,14 +87,16 @@ test('opens projects from Home and Work and returns to the right section', async
 });
 test('loads the gallery progressively and restores focus after viewing', async ({ page }) => {
   await page.goto('/gallery');
-  const buttons = page.getByRole('button', { name: /The red road\s*Kenya\s*01/ });
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
+  const buttons = first.button;
   await expect(buttons).toBeVisible();
   await expect(page.getByTestId('photo-grid').locator('li')).toHaveCount(20);
   await buttons.click();
-  const viewer = page.getByRole('dialog', { name: 'The red road' });
+  const viewer = page.getByRole('dialog', { name: first.title, exact: true });
   await expect(viewer).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('dialog', { name: 'Giraffe under a blue sky' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: second.title, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Previous', exact: true }).click();
   await expect(viewer).toBeVisible();
   await page.keyboard.press('Escape');

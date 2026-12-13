@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { revealPhotoTile } from './galleryFixtures';
 
 test('loads device-specific upright thumbnails and keeps the original scene upright in the viewer', async ({
   page,
 }) => {
   await page.goto('/gallery');
-  const agafay = page.getByRole('button', { name: /Agafay Desert\s*Morocco/ });
+  const agafay = await revealPhotoTile(page, 'agafay');
   const thumb = agafay.locator('img');
   const mobile = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
   await expect
@@ -21,8 +22,7 @@ test('loads device-specific upright thumbnails and keeps the original scene upri
     .poll(() => active.evaluate((image: HTMLImageElement) => image.naturalWidth < image.naturalHeight))
     .toBe(true);
 
-  await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.goto('/gallery#photo=archi-palm');
   await expect
     .poll(() => active.evaluate((image: HTMLImageElement) => decodeURIComponent(image.currentSrc)))
     .toContain('/media/photos/full/archi-palm.webp');

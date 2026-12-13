@@ -158,5 +158,25 @@
       "width": 667,
       "height": 1000
     }
+  },
+  {
+    "name": "bali-evening-surf",
+    "country": "Bali, Indonesia",
+    "place": "Evening surf",
+    "image": {
+      "src": "/media/photos/full/bali-evening-surf.webp",
+      "width": 667,
+      "height": 1000
+    }
+  },
+  {
+    "name": "bali-fruit-stall",
+    "country": "Bali, Indonesia",
+    "place": "Fruit at the market",
+    "image": {
+      "src": "/media/photos/full/bali-fruit-stall.webp",
+      "width": 667,
+      "height": 1000
+    }
   }
 ]

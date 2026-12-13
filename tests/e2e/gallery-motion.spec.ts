@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { visiblePhoto } from './galleryFixtures';
+
+const fullPhoto = (slug: string) => (url: URL) =>
+  url.searchParams.get('url') === `/media/photos/full/${slug}.webp` &&
+  Number(url.searchParams.get('w')) >= 750;
 
 test('swipes between photos and ignores short, vertical and cancelled drags', async ({
   page,
@@ -81,25 +86,20 @@ test('keeps focus and photo controls usable with or without animation', async ({
 });
 
 test('reserves the lightbox frame while its full photograph is loading', async ({ page }) => {
+  await page.goto('/gallery');
+  const first = await visiblePhoto(page, 0);
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(
-    (url) => decodeURIComponent(url.href).includes('/media/photos/full/agafay.webp'),
-    async (route) => {
-      await gate;
-      await route.continue();
-    },
-  );
+  await page.route(fullPhoto(first.slug), async (route) => {
+    await gate;
+    await route.continue();
+  });
 
   try {
-    await page.goto('/gallery');
-    await page
-      .getByTestId('photo-grid')
-      .getByRole('button', { name: /Agafay Desert/ })
-      .click();
-    const dialog = page.getByRole('dialog', { name: 'Agafay Desert' });
+    await first.button.click();
+    const dialog = page.getByRole('dialog', { name: first.title });
     const frame = dialog.getByTestId('lightbox-photo');
     const active = frame.getByRole('img');
     await expect(active).not.toHaveAttribute('data-ready');
@@ -116,43 +116,40 @@ test('reserves the lightbox frame while its full photograph is loading', async (
 });
 
 test('warms adjacent photographs and keeps a photo visible during a slow switch', async ({ page }) => {
-  const fullPhoto = (name: string) => (url: URL) =>
-    decodeURIComponent(url.href).includes(`/media/photos/full/${name}.webp`);
+  await page.goto('/gallery');
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(fullPhoto('antelope'), async (route) => {
+  await page.route(fullPhoto(second.slug), async (route) => {
     await gate;
     await route.continue();
   });
   const neighborRequested = page.waitForRequest((request) =>
-    fullPhoto('antelope')(new URL(request.url())),
+    fullPhoto(second.slug)(new URL(request.url())),
   );
 
   try {
-    await page.goto('/gallery');
-    await page
-      .getByTestId('photo-grid')
-      .getByRole('button', { name: /Agafay Desert/ })
-      .click();
+    await first.button.click();
     const dialog = page.getByRole('dialog');
     const frame = dialog.getByTestId('lightbox-photo');
     const initial = frame.locator('img[data-displayed]');
-    await expect(initial).toHaveAttribute('alt', /Agafay Desert/);
+    await expect.poll(() => initial.getAttribute('alt')).toContain(first.title);
     await neighborRequested;
     await expect(frame.locator('img')).toHaveCount(3);
-    const preloaded = await frame.locator('img[src*="antelope"]').elementHandle();
+    const preloaded = await frame.locator(`img[src*="${second.slug}"]`).elementHandle();
 
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(dialog.getByRole('status')).toContainText('18 /');
+    await expect(dialog.getByRole('status')).toContainText('2 /');
     await expect(frame.getByRole('img')).not.toHaveAttribute('data-ready');
-    await expect(initial).toHaveAttribute('src', /agafay/);
+    await expect(initial).toHaveAttribute('src', new RegExp(first.slug));
     await expect(initial).toHaveCSS('opacity', '1');
     release();
 
     await expect(frame.getByRole('img')).toHaveAttribute('data-displayed', 'true');
-    await expect(frame.getByRole('img')).toHaveAttribute('alt', /Antelope Canyon/);
+    await expect.poll(() => frame.getByRole('img').getAttribute('alt')).toContain(second.title);
     expect(await frame.getByRole('img').evaluate((node, original) => node === original, preloaded)).toBe(
       true,
     );
@@ -167,41 +164,37 @@ test('does not warm adjacent photographs in data saver mode', async ({ page }) =
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
   });
   await page.goto('/gallery');
-  await page
-    .getByTestId('photo-grid')
-    .getByRole('button', { name: /Agafay Desert/ })
-    .click();
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
+  await first.button.click();
   const dialog = page.getByRole('dialog');
   const frame = dialog.getByTestId('lightbox-photo');
   await expect(frame.getByRole('img')).toHaveAttribute('data-displayed', 'true');
   await expect(frame.locator('img')).toHaveCount(1);
 
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(frame.getByRole('img')).toHaveAttribute('alt', /Antelope Canyon/);
+  await expect.poll(() => frame.getByRole('img').getAttribute('alt')).toContain(second.title);
   await expect(frame.getByRole('img')).toHaveAttribute('data-displayed', 'true');
   await expect(frame.locator('img')).toHaveCount(1);
 });
 
 test('keeps the previous photograph when its neighbor cannot load', async ({ page }) => {
-  await page.route(
-    (url) => decodeURIComponent(url.href).includes('/media/photos/full/antelope.webp'),
-    (route) => route.abort(),
-  );
   await page.goto('/gallery');
-  await page
-    .getByTestId('photo-grid')
-    .getByRole('button', { name: /Agafay Desert/ })
-    .click();
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
+  const third = await visiblePhoto(page, 2);
+  await page.route(fullPhoto(second.slug), (route) => route.abort());
+  await first.button.click();
   const dialog = page.getByRole('dialog');
   const current = dialog.getByTestId('lightbox-photo').locator('img[data-displayed]');
-  await expect(current).toHaveAttribute('alt', /Agafay Desert/);
+  await expect.poll(() => current.getAttribute('alt')).toContain(first.title);
 
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('Photo unavailable');
-  await expect(current).toHaveAttribute('src', /agafay/);
+  await expect(current).toHaveAttribute('src', new RegExp(first.slug));
   await expect(current).toHaveCSS('opacity', '1');
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(current).toHaveAttribute('alt', /Palm Spring/);
+  await expect.poll(() => current.getAttribute('alt')).toContain(third.title);
 });
 
 test('plays the final photo transition after rapid swipes past a pending neighbor', async ({
@@ -210,8 +203,11 @@ test('plays the final photo transition after rapid swipes past a pending neighbo
 }) => {
   test.skip(!isMobile, 'Swipe is a touch interaction.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const neighbor = (url: URL) =>
-    decodeURIComponent(url.href).includes('/media/photos/full/antelope.webp');
+  await page.goto('/gallery');
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
+  const third = await visiblePhoto(page, 2);
+  const neighbor = fullPhoto(second.slug);
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -223,22 +219,20 @@ test('plays the final photo transition after rapid swipes past a pending neighbo
   const neighborRequested = page.waitForRequest((request) => neighbor(new URL(request.url())));
 
   try {
-    await page.goto('/gallery');
-    await page
-      .getByTestId('photo-grid')
-      .getByRole('button', { name: /Agafay Desert/ })
-      .tap();
+    await first.button.tap();
     const dialog = page.getByRole('dialog');
     const frame = dialog.getByTestId('lightbox-photo');
-    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Agafay Desert/);
+    await expect
+      .poll(() => frame.locator('img[data-displayed]').getAttribute('alt'))
+      .toContain(first.title);
     await neighborRequested;
 
-    await frame.evaluate((stage) => {
+    await frame.evaluate((stage, title) => {
       stage.addEventListener('animationstart', (event) => {
         if (
           event.target instanceof HTMLImageElement &&
           event.target.hasAttribute('data-displayed') &&
-          event.target.alt.includes('Palm Spring')
+          event.target.alt.includes(title)
         ) {
           stage.setAttribute('data-test-arrival-started', 'true');
         }
@@ -249,11 +243,11 @@ test('plays the final photo transition after rapid swipes past a pending neighbo
         stage.dispatchEvent(new PointerEvent('pointermove', { ...swipe, clientX: 70 }));
         stage.dispatchEvent(new PointerEvent('pointerup', { ...swipe, clientX: 70 }));
       }
-    });
+    }, third.title);
 
-    await expect(dialog.getByRole('status')).toContainText('19 /');
+    await expect(dialog.getByRole('status')).toContainText('3 /');
     const displayed = frame.locator('img[data-displayed]');
-    await expect(displayed).toHaveAttribute('alt', /Palm Spring/);
+    await expect.poll(() => displayed.getAttribute('alt')).toContain(third.title);
     await expect(displayed).toHaveAttribute('data-direction', '1');
     await expect(frame).toHaveAttribute('data-test-arrival-started', 'true');
     await expect(frame).not.toHaveAttribute('data-dragging');
@@ -263,8 +257,11 @@ test('plays the final photo transition after rapid swipes past a pending neighbo
 });
 
 test('closes before a pending photo arrives and restores focus to the opener', async ({ page }) => {
-  const neighbor = (url: URL) =>
-    decodeURIComponent(url.href).includes('/media/photos/full/antelope.webp');
+  await page.goto('/gallery');
+  const first = await visiblePhoto(page, 0);
+  const second = await visiblePhoto(page, 1);
+  const third = await visiblePhoto(page, 2);
+  const neighbor = fullPhoto(second.slug);
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -276,12 +273,13 @@ test('closes before a pending photo arrives and restores focus to the opener', a
   const neighborRequested = page.waitForRequest((request) => neighbor(new URL(request.url())));
 
   try {
-    await page.goto('/gallery');
-    const opener = page.getByRole('button', { name: /Agafay Desert/ });
+    const opener = first.button;
     await opener.click();
     const dialog = page.getByRole('dialog');
     const frame = dialog.getByTestId('lightbox-photo');
-    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Agafay Desert/);
+    await expect
+      .poll(() => frame.locator('img[data-displayed]').getAttribute('alt'))
+      .toContain(first.title);
     await neighborRequested;
 
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
@@ -292,12 +290,11 @@ test('closes before a pending photo arrives and restores focus to the opener', a
     await expect(page.getByTestId('lightbox-photo').locator('img')).toHaveCount(0);
     release();
 
-    await page
-      .getByRole('button', { name: /Palm Spring, California/ })
-      .first()
-      .click();
-    await expect(dialog.getByRole('status')).toContainText('19 /');
-    await expect(frame.locator('img[data-displayed]')).toHaveAttribute('alt', /Palm Spring/);
+    await third.button.click();
+    await expect(dialog.getByRole('status')).toContainText('3 /');
+    await expect
+      .poll(() => frame.locator('img[data-displayed]').getAttribute('alt'))
+      .toContain(third.title);
   } finally {
     release();
   }

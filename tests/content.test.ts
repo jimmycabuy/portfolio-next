@@ -63,11 +63,11 @@ describe('portfolio content', () => {
     expect(featured[1]?.links).toHaveLength(4);
   });
   it('features both studio series without dropping archive photos or their crops', () => {
-    const featured = gallery.slice(0, 16);
-    const archive = gallery.slice(16);
+    const featured = gallery.slice(0, 18);
+    const archive = gallery.slice(18);
     expect(featured.map((photo) => photo.country)).toEqual([
       ...Array(8).fill('Kenya'),
-      ...Array(8).fill('Bali, Indonesia'),
+      ...Array(10).fill('Bali, Indonesia'),
     ]);
     expect(archive.map((x) => x.name)).toEqual(sources.map((x) => x.name));
     expect(new Set(gallery.map((photo) => photo.name)).size).toBe(gallery.length);
