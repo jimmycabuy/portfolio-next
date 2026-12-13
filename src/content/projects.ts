@@ -57,7 +57,7 @@ export const projects: readonly Project[] = [
     intro: 'Giving sports gear a second life through peer-to-peer resale.',
     context:
       'Decathlon’s Belgian resale marketplace connects people buying and selling second-hand sports gear. For sellers, publishing a listing means navigating account setup, identity verification and the listing itself.',
-    role: 'Front-end developer at Decathlon Belgium, with a focus on the seller journey.',
+    role: 'I’m a front-end developer on C2C and the person my team turns to for UI/UX design. When a feature request comes in from the business, I design the flow and interface in Figma, refine it after review, then build it.',
     contribution:
       'I worked on the seller dashboard, the standalone listing form and reminders for incomplete identity verification. I also contributed to Quick Resale and Locker, two routes into selling for people who had already bought gear from Decathlon.',
     stack: ['TypeScript', 'Svelte / SvelteKit'],
