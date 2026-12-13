@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-test('serves the iPhone home screen icon from the home and gallery pages', async ({ page }) => {
+test('serves the browser and iPhone home screen icons from the home and gallery pages', async ({
+  page,
+}) => {
   for (const path of ['/', '/gallery']) {
     await page.goto(path);
+    const favicon = page.locator('head link[rel="icon"][type="image/svg+xml"]');
+    await expect(favicon).toHaveCount(1);
+    const faviconUrl = await favicon.evaluate((link: HTMLLinkElement) => link.href);
+    const faviconResponse = await page.request.get(faviconUrl);
+    expect(faviconResponse.ok()).toBe(true);
+    expect(faviconResponse.headers()['content-type']).toContain('image/svg+xml');
+
     const icon = page.locator('head link[rel="apple-touch-icon"]');
     await expect(icon).toHaveCount(1);
     await expect(icon).toHaveAttribute('sizes', '180x180');
