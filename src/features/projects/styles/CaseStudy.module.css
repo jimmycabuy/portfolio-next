@@ -111,6 +111,13 @@
     font-weight: 660;
     line-height: 1.55;
   }
+  .indexedCase .anchorDivider > span {
+    color: var(--focus);
+    font-weight: 760;
+  }
+  .indexedCase .anchorDivider > span > [aria-hidden] {
+    color: inherit;
+  }
   .caseGrid {
     grid-template-columns: 1fr;
   }

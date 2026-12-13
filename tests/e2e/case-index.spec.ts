@@ -152,6 +152,7 @@ for (const project of indexedProjects) {
             gap: Math.abs(top - nav.getBoundingClientRect().bottom),
             title: label.textContent?.replace(/^\d+/, '').trim(),
             transform: labelStyle.textTransform,
+            color: labelStyle.color,
             typography: [labelStyle.fontSize, labelStyle.fontWeight, labelStyle.letterSpacing],
             border: [ruleStyle.borderTopWidth, ruleStyle.borderTopColor],
           };
@@ -164,6 +165,8 @@ for (const project of indexedProjects) {
       expect(Math.abs(measured.numberTop - overviewRule.numberTop)).toBeLessThan(2);
       expect(measured.title).toBe(title);
       expect(measured.transform).toBe('uppercase');
+      expect(measured.color).toBe('rgb(175, 43, 36)');
+      expect(measured.typography[1]).toBe('760');
       expect(measured.typography).toEqual(overviewRule.typography);
       expect(measured.border[0]).toBe('1px');
       expect(measured.border).toEqual(overviewRule.border);
