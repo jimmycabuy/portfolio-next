@@ -164,6 +164,13 @@ for (const project of indexedProjects) {
           return gap >= 0 && gap < 2;
         })
         .toBe(true);
+      await expect
+        .poll(() =>
+          index.evaluate((nav) =>
+            Math.abs(nav.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(nav).top)),
+          ),
+        )
+        .toBeLessThan(0.2);
       const measured = await geometry();
       overviewRule ??= measured;
       expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(2);

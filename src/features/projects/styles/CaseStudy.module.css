@@ -104,6 +104,9 @@
   .indexedCase .anchor {
     scroll-margin-block-start: calc(var(--case-index-top) + var(--case-index-height, 6.75rem) + 1px);
   }
+  .indexedCase .anchor[id='overview'] {
+    margin-block-start: 2px;
+  }
   .indexedCase .anchorDivider {
     min-height: 2.55rem;
     padding-block-start: 0;
