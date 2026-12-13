@@ -35,7 +35,9 @@ test('opens projects from Home and Work and returns to the right section', async
     page.getByRole('heading', { name: 'Decathlon / Expert Brands', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Context' }).getByRole('link', { name: 'VAN RYSEL', exact: true }),
+    page
+      .getByRole('region', { name: 'Overview', exact: true })
+      .getByRole('link', { name: 'VAN RYSEL', exact: true }),
   ).toHaveAttribute('href', 'https://www.vanrysel.com/en-GB');
   await expect(page.locator('img[src*="simond-public"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/à préciser|visuel public|to be confirmed/i);

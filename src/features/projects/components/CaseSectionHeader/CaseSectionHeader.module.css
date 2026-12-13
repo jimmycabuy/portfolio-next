@@ -1,0 +1,57 @@
+.title {
+  display: flex;
+  align-items: center;
+  min-block-size: 3.2rem;
+  margin: 0;
+  border-block-start: 1px solid var(--ink);
+}
+
+@media (width > 44rem) {
+  .chapter .title {
+    display: block;
+    min-block-size: 0;
+    border: 0;
+    font-size: clamp(1.9rem, 5vw, 4.25rem);
+    font-weight: 680;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .chapter .title > span {
+    display: contents;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+  }
+
+  .chapter .title > span::before,
+  .chapter .title > span > [aria-hidden] {
+    display: none;
+  }
+}
+
+@media (max-width: 44rem) {
+  .rail {
+    min-block-size: calc(2.55rem + var(--case-anchor-landing));
+  }
+
+  .title {
+    position: sticky;
+    inset-block-start: var(--case-heading-top);
+    min-block-size: 2.55rem;
+  }
+
+  .title > span {
+    color: var(--focus);
+    font-weight: 760;
+  }
+
+  .title > span > [aria-hidden] {
+    color: inherit;
+  }
+
+  :global([data-pointer-focus]) .rail .title {
+    text-decoration: none;
+  }
+}

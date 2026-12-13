@@ -24,15 +24,6 @@
   margin: clamp(0.55rem, 2vw, 1.65rem) 0 clamp(1.05rem, 2.8vw, 2.25rem);
 }
 
-.heading h2 {
-  margin: 0;
-  font-size: clamp(1.9rem, 5vw, 4.25rem);
-  font-weight: 680;
-  letter-spacing: -0.07em;
-  line-height: 1;
-  text-wrap: balance;
-}
-
 .heading p {
   margin: 0;
   max-width: 46ch;
@@ -88,26 +79,6 @@
   text-wrap: balance;
 }
 
-@media (width > 44rem) {
-  .heading .chapterHeading {
-    display: block;
-    min-height: 0;
-    border: 0;
-  }
-
-  .chapterHeading > span {
-    display: contents;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: none;
-  }
-
-  .chapterHeading > span::before,
-  .chapterHeading > span > [aria-hidden] {
-    display: none;
-  }
-}
-
 @media (max-width: 44rem) {
   .chapterRule {
     display: none;
@@ -117,10 +88,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     margin-block-start: 0;
-  }
-
-  :global([data-pointer-focus]) .heading .chapterHeading {
-    text-decoration: none;
   }
 }
 
@@ -142,17 +109,17 @@
     animation: cover-settle var(--motion-medium) var(--motion-ease);
   }
 
-  .heading:is([data-reveal-pending], [data-revealed]) > :is(h2, div),
+  .heading:is([data-reveal-pending], [data-revealed]) > div,
   .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation: frame-fade-enter var(--motion-slow) var(--reveal-ease) backwards;
   }
 
-  .heading[data-reveal-pending] > :is(h2, div),
+  .heading[data-reveal-pending] > div,
   .imageFrame[data-reveal-pending] img {
     animation-play-state: paused;
   }
 
-  .heading:is([data-reveal-pending], [data-revealed]) > div {
+  .heading:is([data-reveal-pending], [data-revealed]) > div:not([data-case-section-header]) {
     animation-delay: var(--motion-stagger);
   }
 
@@ -162,7 +129,7 @@
 }
 
 @media (max-width: 44rem) and (prefers-reduced-motion: no-preference) {
-  .heading:is([data-reveal-pending], [data-revealed]) > .chapterHeading {
+  .heading:is([data-reveal-pending], [data-revealed]) > [data-case-section-header] {
     animation: none;
   }
 }

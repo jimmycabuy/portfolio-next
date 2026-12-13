@@ -47,7 +47,7 @@ test('direct chapter links clear the sticky index at compact mobile widths', asy
   const nav = await index.boundingBox();
   const heading = await title.locator(':scope > span').boundingBox();
   expect(heading!.y).toBeGreaterThan(nav!.y + nav!.height);
-  const section = page.locator('#chapter-solognac');
+  const section = title;
   await expect
     .poll(async () =>
       Math.abs(
@@ -84,7 +84,7 @@ test('keeps the C2C index pinned when returning to Overview', async ({ isMobile,
     await expect.poll(async () => Math.abs((await index.boundingBox())!.y - 2)).toBeLessThan(2);
     const anchor = page.locator(`#${id}`);
     await expect(anchor).toHaveCSS('outline-style', 'none');
-    const section = await anchor.boundingBox();
+    const section = await anchor.locator('[data-case-section-header] h2').boundingBox();
     const nav = await index.boundingBox();
     expect(section!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height - 1);
   }
@@ -123,14 +123,7 @@ for (const project of indexedProjects) {
 
       const geometry = () =>
         index.evaluate((nav, target) => {
-          const children = document
-            .querySelector(target)
-            ?.querySelectorAll(':scope > *, :scope > * > h2');
-          const rule = Array.from(children ?? []).find(
-            (element) =>
-              element.getBoundingClientRect().height > 0 &&
-              Number.parseFloat(getComputedStyle(element).borderTopWidth) > 0,
-          );
+          const rule = document.querySelector(`${target} [data-case-section-header] h2`);
           if (!rule) throw new Error('Missing visible divider');
           const label = rule.querySelector('span');
           if (!label) throw new Error('Missing divider label');
@@ -173,8 +166,8 @@ for (const project of indexedProjects) {
         .toBeLessThan(0.2);
       const measured = await geometry();
       overviewRule ??= measured;
-      expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(2);
-      expect(Math.abs(measured.numberTop - overviewRule.numberTop)).toBeLessThan(2);
+      expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(0.2);
+      expect(Math.abs(measured.numberTop - overviewRule.numberTop)).toBeLessThan(0.2);
       expect(measured.title).toBe(title);
       expect(measured.transform).toBe('uppercase');
       expect(measured.color).toBe('rgb(175, 43, 36)');
@@ -182,9 +175,36 @@ for (const project of indexedProjects) {
       expect(measured.typography).toEqual(overviewRule.typography);
       expect(measured.border[0]).toBe('1px');
       expect(measured.border).toEqual(overviewRule.border);
-      if (hash !== '#overview') {
-        await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
-      }
+      await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
     }
   });
 }
+
+test('keeps C2C chapter numbers and rules aligned across iPhone widths', async ({ isMobile, page }) => {
+  test.skip(!isMobile, 'Mobile anchor alignment only');
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/projects/decathlon-c2c');
+    const index = page.getByRole('navigation', { name: 'On this page' });
+    const coordinates: Array<{ top: number; left: number; numberTop: number; numberLeft: number }> = [];
+    for (const label of ['Overview', 'Locker', 'Seller dashboard', 'Add a product', 'Locker']) {
+      const link = index.getByRole('link', { name: label, exact: true });
+      await link.tap();
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      const heading = page.getByRole('heading', { name: label, level: 2, exact: true });
+      coordinates.push(
+        await heading.evaluate((heading) => {
+          const rule = heading.getBoundingClientRect();
+          const number = heading.querySelector('[aria-hidden]')!.getBoundingClientRect();
+          return { top: rule.top, left: rule.left, numberTop: number.top, numberLeft: number.left };
+        }),
+      );
+    }
+    const [overview, ...chapters] = coordinates;
+    for (const chapter of chapters) {
+      for (const key of ['top', 'left', 'numberTop', 'numberLeft'] as const) {
+        expect(Math.abs(chapter[key] - overview![key])).toBeLessThan(0.2);
+      }
+    }
+  }
+});

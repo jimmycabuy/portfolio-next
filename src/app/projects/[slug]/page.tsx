@@ -1,12 +1,11 @@
 import styles from '@/features/projects/styles/CaseStudy.module.css';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import { notFound } from 'next/navigation';
-import { Divider } from '@/components/ui/Divider/Divider';
-import { IndexLabel } from '@/components/ui/IndexLabel/IndexLabel';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
 import caseStyles from './case-study.module.css';
 import { CaseIndex } from '@/features/projects/components/CaseIndex/CaseIndex';
+import { CaseSectionHeader } from '@/features/projects/components/CaseSectionHeader/CaseSectionHeader';
 import { CasePager } from '@/features/projects/components/CasePager/CasePager';
 import { CaseProgress } from '@/features/projects/components/CaseProgress/CaseProgress';
 import { EditorialReveal } from '@/components/motion/EditorialReveal/EditorialReveal';
@@ -51,12 +50,7 @@ function Screens({
       tabIndex={-1}
       aria-labelledby={heading}
     >
-      <Divider index={index} className={styles.anchorDivider}>
-        {title}
-      </Divider>
-      <h2 className="sr-only" id={heading}>
-        {title}
-      </h2>
+      <CaseSectionHeader id={heading} index={index} title={title} />
       <div className={mobile ? `${styles.caseMediaGrid} ${styles.mobileScreens}` : styles.caseMediaGrid}>
         {items.map((item) => (
           <figure
@@ -106,12 +100,7 @@ function CaseChapter({
         {index}
       </div>
       <EditorialReveal className={caseStyles.heading}>
-        <h2
-          id={`${titleId}-heading`}
-          className={`${caseStyles.chapterHeading} ${styles.anchorDivider} ${editorialStyles.divider}`}
-        >
-          <IndexLabel index={index}>{chapter.title}</IndexLabel>
-        </h2>
+        <CaseSectionHeader id={`${titleId}-heading`} index={index} title={chapter.title} chapter />
         <div>
           <p>{chapter.description}</p>
           {chapter.links?.length ? (
@@ -198,11 +187,9 @@ export default async function ProjectPage({ params }: Params) {
         id="overview"
         className={`wrap ${styles.caseSection} ${styles.anchor}`}
         tabIndex={-1}
-        aria-labelledby="case-context"
+        aria-labelledby="overview-heading"
       >
-        <Divider index="01" className={styles.anchorDivider}>
-          Overview
-        </Divider>
+        <CaseSectionHeader id="overview-heading" index="01" title="Overview" />
         <div className={styles.caseGrid}>
           <dl className={styles.caseFacts}>
             <div>
@@ -230,7 +217,7 @@ export default async function ProjectPage({ params }: Params) {
           </dl>
           <div className={styles.caseCopy}>
             <div>
-              <h2 id="case-context">Context</h2>
+              <h3>Context</h3>
               <p>{p.context}</p>
             </div>
             <div>
