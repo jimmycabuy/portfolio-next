@@ -1,9 +1,15 @@
-.progress {
+.track {
   position: fixed;
   inset: 0 0 auto;
   z-index: 8;
   height: 2px;
   pointer-events: none;
+  background: var(--paper);
+  overflow: clip;
+}
+
+.progress {
+  height: 100%;
   background: var(--vermilion);
   transform: scaleX(0);
   transform-origin: left center;

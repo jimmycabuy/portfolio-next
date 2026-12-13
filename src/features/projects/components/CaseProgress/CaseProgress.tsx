@@ -46,5 +46,9 @@ export function CaseProgress() {
     };
   }, []);
 
-  return <div className={styles.progress} ref={ref} aria-hidden="true" data-testid="case-progress" />;
+  return (
+    <div className={styles.track} aria-hidden="true" data-testid="case-progress-track">
+      <div className={styles.progress} ref={ref} data-testid="case-progress" />
+    </div>
+  );
 }

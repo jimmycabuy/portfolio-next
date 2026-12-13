@@ -24,16 +24,25 @@ test('opens the project on the first tap without creating a cursor preview', asy
   await expect(page.getByTestId('pointer-preview')).toHaveCount(0);
 });
 
-test('shows reading progress through a case study', async ({ page }) => {
+test('shows reading progress over an opaque track in both scroll directions', async ({ page }) => {
   await page.goto('/projects/evidensy');
+  const track = page.getByTestId('case-progress-track');
   const progress = page.getByTestId('case-progress');
-  await expect(progress).toHaveAttribute('aria-hidden', 'true');
+  await expect(track).toHaveAttribute('aria-hidden', 'true');
+  await expect(track).toHaveCSS('background-color', 'rgb(248, 247, 244)');
+  await expect(track).toHaveCSS('pointer-events', 'none');
+  const scale = () =>
+    progress.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect
-    .poll(() =>
-      progress.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a),
-    )
-    .toBeGreaterThan(0.9);
+  await expect.poll(scale).toBeGreaterThan(0.9);
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await expect.poll(scale).toBeLessThan(0.5);
+  expect(
+    await track.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return { top: bounds.top, fullWidth: Math.abs(bounds.width - window.innerWidth) < 1 };
+    }),
+  ).toEqual({ top: 0, fullWidth: true });
 });
 
 test('keeps the Work section dividers and labels aligned during rapid switches', async ({
