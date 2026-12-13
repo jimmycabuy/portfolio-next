@@ -7,6 +7,9 @@ test('jumps to any brand, preserves focused navigation and tracks the chapter', 
   await page.goto('/projects/decathlon-expert-brands');
   const index = page.getByRole('navigation', { name: 'On this page' });
   await expect(index.getByRole('link')).toHaveCount(5);
+  const linkRow = index.getByRole('list').locator('..');
+  await expect(linkRow).toHaveCSS('border-top-width', '0px');
+  await expect(linkRow).toHaveCSS('border-bottom-width', '0px');
   const simond = index.getByRole('link', { name: 'SIMOND' });
   if (isMobile) await simond.tap();
   else {
@@ -42,7 +45,7 @@ test('direct chapter links clear the sticky index at compact mobile widths', asy
     'location',
   );
   const nav = await index.boundingBox();
-  const heading = await title.boundingBox();
+  const heading = await title.locator(':scope > span').boundingBox();
   expect(heading!.y).toBeGreaterThan(nav!.y + nav!.height);
   const section = page.locator('#chapter-solognac');
   await expect
@@ -99,7 +102,6 @@ const indexedProjects = [
 for (const project of indexedProjects) {
   test(`aligns the mobile section divider with the index for ${project}`, async ({ isMobile, page }) => {
     test.skip(!isMobile, 'Mobile anchor alignment only');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/projects/${project}`);
     const index = page.getByRole('navigation', { name: 'On this page' });
     const links = await index.getByRole('link').all();
@@ -110,17 +112,30 @@ for (const project of indexedProjects) {
       .poll(() => study.evaluate((element) => element.style.getPropertyValue('--case-index-height')))
       .toMatch(/px$/);
 
-    let overviewRule: { top: number; numberTop: number } | undefined;
+    let overviewRule:
+      { top: number; numberTop: number; typography: string[]; border: string[] } | undefined;
     for (const link of [...links, links[0]!]) {
       const hash = (await link.getAttribute('href'))!;
+      const title = await link.innerText();
       await link.tap();
       await expect(page).toHaveURL(new RegExp(`${hash}$`));
       await expect(link).toHaveAttribute('aria-current', 'location');
 
       const geometry = () =>
         index.evaluate((nav, target) => {
-          const rule = document.querySelector(target)?.firstElementChild;
-          if (!rule) throw new Error('Missing divider');
+          const children = document
+            .querySelector(target)
+            ?.querySelectorAll(':scope > *, :scope > * > h2');
+          const rule = Array.from(children ?? []).find(
+            (element) =>
+              element.getBoundingClientRect().height > 0 &&
+              Number.parseFloat(getComputedStyle(element).borderTopWidth) > 0,
+          );
+          if (!rule) throw new Error('Missing visible divider');
+          const label = rule.querySelector('span');
+          if (!label) throw new Error('Missing divider label');
+          const labelStyle = getComputedStyle(label);
+          const ruleStyle = getComputedStyle(rule);
           const walker = document.createTreeWalker(rule, NodeFilter.SHOW_TEXT);
           let number = walker.nextNode();
           while (number && !/^\d+$/.test(number.textContent?.trim() ?? '')) {
@@ -135,6 +150,10 @@ for (const project of indexedProjects) {
             top,
             numberTop: range.getBoundingClientRect().top,
             gap: Math.abs(top - nav.getBoundingClientRect().bottom),
+            title: label.textContent?.replace(/^\d+/, '').trim(),
+            transform: labelStyle.textTransform,
+            typography: [labelStyle.fontSize, labelStyle.fontWeight, labelStyle.letterSpacing],
+            border: [ruleStyle.borderTopWidth, ruleStyle.borderTopColor],
           };
         }, hash);
 
@@ -143,6 +162,14 @@ for (const project of indexedProjects) {
       overviewRule ??= measured;
       expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(2);
       expect(Math.abs(measured.numberTop - overviewRule.numberTop)).toBeLessThan(2);
+      expect(measured.title).toBe(title);
+      expect(measured.transform).toBe('uppercase');
+      expect(measured.typography).toEqual(overviewRule.typography);
+      expect(measured.border[0]).toBe('1px');
+      expect(measured.border).toEqual(overviewRule.border);
+      if (hash !== '#overview') {
+        await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
+      }
     }
   });
 }

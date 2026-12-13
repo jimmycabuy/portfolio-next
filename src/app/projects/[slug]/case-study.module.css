@@ -88,6 +88,42 @@
   text-wrap: balance;
 }
 
+@media (width > 44rem) {
+  .heading .chapterHeading {
+    display: block;
+    min-height: 0;
+    border: 0;
+  }
+
+  .chapterHeading > span {
+    display: contents;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+  }
+
+  .chapterHeading > span::before,
+  .chapterHeading > span > [aria-hidden] {
+    display: none;
+  }
+}
+
+@media (max-width: 44rem) {
+  .chapterRule {
+    display: none;
+  }
+
+  .heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-block-start: 0;
+  }
+
+  :global([data-pointer-focus]) .heading .chapterHeading {
+    text-decoration: none;
+  }
+}
+
 @media (max-width: 700px) {
   .heading,
   .pair,
@@ -122,6 +158,12 @@
 
   .phone .imageFrame:is([data-reveal-pending], [data-revealed]) img {
     animation-delay: var(--motion-stagger);
+  }
+}
+
+@media (max-width: 44rem) and (prefers-reduced-motion: no-preference) {
+  .heading:is([data-reveal-pending], [data-revealed]) > .chapterHeading {
+    animation: none;
   }
 }
 

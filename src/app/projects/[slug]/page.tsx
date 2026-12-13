@@ -2,6 +2,7 @@ import styles from '@/features/projects/styles/CaseStudy.module.css';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import { notFound } from 'next/navigation';
 import { Divider } from '@/components/ui/Divider/Divider';
+import { IndexLabel } from '@/components/ui/IndexLabel/IndexLabel';
 import { PageIntro } from '@/components/ui/PageIntro/PageIntro';
 import { TextLink } from '@/components/ui/TextLink/TextLink';
 import caseStyles from './case-study.module.css';
@@ -101,11 +102,16 @@ function CaseChapter({
       tabIndex={-1}
       aria-labelledby={`${titleId}-heading`}
     >
-      <div className={`${caseStyles.chapterRule} ${styles.anchorDivider}`} aria-hidden="true">
+      <div className={caseStyles.chapterRule} aria-hidden="true">
         {index}
       </div>
       <EditorialReveal className={caseStyles.heading}>
-        <h2 id={`${titleId}-heading`}>{chapter.title}</h2>
+        <h2
+          id={`${titleId}-heading`}
+          className={`${caseStyles.chapterHeading} ${styles.anchorDivider} ${editorialStyles.divider}`}
+        >
+          <IndexLabel index={index}>{chapter.title}</IndexLabel>
+        </h2>
         <div>
           <p>{chapter.description}</p>
           {chapter.links?.length ? (
