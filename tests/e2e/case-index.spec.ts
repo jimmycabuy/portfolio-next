@@ -44,6 +44,15 @@ test('direct chapter links clear the sticky index at compact mobile widths', asy
   const nav = await index.boundingBox();
   const heading = await title.boundingBox();
   expect(heading!.y).toBeGreaterThan(nav!.y + nav!.height);
+  const section = page.locator('#chapter-solognac');
+  await expect
+    .poll(async () =>
+      Math.abs(
+        (await section.boundingBox())!.y -
+          ((await index.boundingBox())!.y + (await index.boundingBox())!.height),
+      ),
+    )
+    .toBeLessThan(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 });
 
@@ -77,3 +86,63 @@ test('keeps the C2C index pinned when returning to Overview', async ({ isMobile,
     expect(section!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height - 1);
   }
 });
+
+const indexedProjects = [
+  'decathlon-c2c',
+  'decathlon-expert-brands',
+  'evidensy',
+  'jimpad',
+  'uwork',
+  'thedailyjim',
+];
+
+for (const project of indexedProjects) {
+  test(`aligns the mobile section divider with the index for ${project}`, async ({ isMobile, page }) => {
+    test.skip(!isMobile, 'Mobile anchor alignment only');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/projects/${project}`);
+    const index = page.getByRole('navigation', { name: 'On this page' });
+    const links = await index.getByRole('link').all();
+    expect(links.length).toBeGreaterThan(1);
+
+    const study = page.locator('article');
+    await expect
+      .poll(() => study.evaluate((element) => element.style.getPropertyValue('--case-index-height')))
+      .toMatch(/px$/);
+
+    let overviewRule: { top: number; numberTop: number } | undefined;
+    for (const link of [...links, links[0]!]) {
+      const hash = (await link.getAttribute('href'))!;
+      await link.tap();
+      await expect(page).toHaveURL(new RegExp(`${hash}$`));
+      await expect(link).toHaveAttribute('aria-current', 'location');
+
+      const geometry = () =>
+        index.evaluate((nav, target) => {
+          const rule = document.querySelector(target)?.firstElementChild;
+          if (!rule) throw new Error('Missing divider');
+          const walker = document.createTreeWalker(rule, NodeFilter.SHOW_TEXT);
+          let number = walker.nextNode();
+          while (number && !/^\d+$/.test(number.textContent?.trim() ?? '')) {
+            number = walker.nextNode();
+          }
+          if (!number) throw new Error('Missing divider number');
+          const range = document.createRange();
+          range.selectNodeContents(number);
+
+          const top = rule.getBoundingClientRect().top;
+          return {
+            top,
+            numberTop: range.getBoundingClientRect().top,
+            gap: Math.abs(top - nav.getBoundingClientRect().bottom),
+          };
+        }, hash);
+
+      await expect.poll(async () => (await geometry()).gap).toBeLessThan(2);
+      const measured = await geometry();
+      overviewRule ??= measured;
+      expect(Math.abs(measured.top - overviewRule.top)).toBeLessThan(2);
+      expect(Math.abs(measured.numberTop - overviewRule.numberTop)).toBeLessThan(2);
+    }
+  });
+}

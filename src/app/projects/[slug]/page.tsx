@@ -50,7 +50,9 @@ function Screens({
       tabIndex={-1}
       aria-labelledby={heading}
     >
-      <Divider index={index}>{title}</Divider>
+      <Divider index={index} className={styles.anchorDivider}>
+        {title}
+      </Divider>
       <h2 className="sr-only" id={heading}>
         {title}
       </h2>
@@ -99,7 +101,7 @@ function CaseChapter({
       tabIndex={-1}
       aria-labelledby={`${titleId}-heading`}
     >
-      <div className={caseStyles.chapterRule} aria-hidden="true">
+      <div className={`${caseStyles.chapterRule} ${styles.anchorDivider}`} aria-hidden="true">
         {index}
       </div>
       <EditorialReveal className={caseStyles.heading}>
@@ -173,9 +175,10 @@ export default async function ProjectPage({ params }: Params) {
   const chapters = p.caseSections
     ? p.caseSections.map((chapter) => ({ id: `chapter-${chapter.id}`, label: chapter.title }))
     : screens.map(({ kind, title }) => ({ id: `screens-${kind}`, label: title }));
+  const hasIndex = chapters.length > 0;
   const index = [{ id: 'overview', label: 'Overview' }, ...chapters];
   return (
-    <article className={styles.caseStudy}>
+    <article className={hasIndex ? `${styles.caseStudy} ${styles.indexedCase}` : styles.caseStudy}>
       <CaseProgress />
       <WorkBreadcrumb title={p.label} section={section} />
       <div className={styles.caseHeading}>
@@ -184,14 +187,16 @@ export default async function ProjectPage({ params }: Params) {
       <div className={`wrap ${styles.caseHero} ${caseStyles.coverEntrance}`} data-testid="case-cover">
         <ProjectCover project={p} priority className={styles.caseCover} />
       </div>
-      {index.length > 1 && <CaseIndex entries={index} />}
+      {hasIndex && <CaseIndex entries={index} />}
       <section
         id="overview"
         className={`wrap ${styles.caseSection} ${styles.anchor}`}
         tabIndex={-1}
         aria-labelledby="case-context"
       >
-        <Divider index="01">Overview</Divider>
+        <Divider index="01" className={styles.anchorDivider}>
+          Overview
+        </Divider>
         <div className={styles.caseGrid}>
           <dl className={styles.caseFacts}>
             <div>

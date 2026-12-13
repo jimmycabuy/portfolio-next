@@ -56,8 +56,21 @@ export function CaseIndex({ entries }: { entries: readonly CaseIndexEntry[] }) {
       for (const { element } of sections) observer.observe(element);
     }
 
+    const linkedSection = sections.find(({ id }) => location.hash === `#${id}`)?.element;
+    const initialMargin = linkedSection
+      ? Number.parseFloat(getComputedStyle(linkedSection).scrollMarginBlockStart)
+      : 0;
+
     syncHash();
     syncObserver();
+
+    if (linkedSection && window.matchMedia('(max-width: 44rem)').matches) {
+      const currentMargin = Number.parseFloat(getComputedStyle(linkedSection).scrollMarginBlockStart);
+      const usedFallback = Math.abs(linkedSection.getBoundingClientRect().top - initialMargin) < 2;
+      if (usedFallback && Math.abs(currentMargin - initialMargin) >= 2) {
+        linkedSection.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
     const resize = 'ResizeObserver' in window ? new ResizeObserver(syncObserver) : undefined;
     resize?.observe(index);
     window.addEventListener('resize', syncObserver, { passive: true });
