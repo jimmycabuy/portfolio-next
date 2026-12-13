@@ -86,14 +86,14 @@ test('opens projects from Home and Work and returns to the right section', async
 });
 test('loads the gallery progressively and restores focus after viewing', async ({ page }) => {
   await page.goto('/gallery');
-  const buttons = page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*01/ });
+  const buttons = page.getByRole('button', { name: /The red road\s*Kenya\s*01/ });
   await expect(buttons).toBeVisible();
   await expect(page.getByTestId('photo-grid').locator('li')).toHaveCount(20);
   await buttons.click();
-  const viewer = page.getByRole('dialog', { name: 'Agafay Desert' });
+  const viewer = page.getByRole('dialog', { name: 'The red road' });
   await expect(viewer).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('dialog', { name: 'Antelope Canyon, Arizona' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Giraffe under a blue sky' })).toBeVisible();
   await page.getByRole('button', { name: 'Previous', exact: true }).click();
   await expect(viewer).toBeVisible();
   await page.keyboard.press('Escape');

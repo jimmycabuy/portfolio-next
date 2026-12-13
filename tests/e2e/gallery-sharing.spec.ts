@@ -14,7 +14,7 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
     });
   });
   await page.goto('/gallery?source=example');
-  await page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*01/ }).click();
+  await page.getByRole('button', { name: /Agafay Desert\s*Morocco\s*17/ }).click();
   const viewer = page.getByRole('dialog');
   await viewer.getByRole('button', { name: 'Next', exact: true }).click();
   await viewer.getByRole('button', { name: 'Copy photo link' }).click();
@@ -27,7 +27,7 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
   await expect(shared.getByRole('dialog', { name: 'Antelope Canyon, Arizona' })).toBeVisible();
   await shared.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(
-    shared.getByRole('button', { name: /Antelope Canyon, Arizona\s*USA\s*02/ }),
+    shared.getByRole('button', { name: /Antelope Canyon, Arizona\s*USA\s*18/ }),
   ).toBeFocused();
   await expect(shared).toHaveURL(/\/gallery\/?$/);
 });
@@ -64,4 +64,19 @@ test('honors hash navigation, browser Back and Forward, and invalid photo links'
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.goForward();
   await expect(page.getByRole('dialog', { name: 'Antelope Canyon, Arizona' })).toBeVisible();
+});
+
+test('features Kenya and Bali and opens a new photograph by its shared link', async ({ page }) => {
+  await page.goto('/gallery');
+  const grid = page.getByTestId('photo-grid');
+  await expect(grid.getByRole('button').first()).toHaveAccessibleName('The red road Kenya 01');
+  await expect(grid.getByRole('button').nth(8)).toHaveAccessibleName(
+    'Boards in the sun Bali, Indonesia 09',
+  );
+
+  await page.goto('/gallery#photo=bali-outrigger');
+  const viewer = page.getByRole('dialog', { name: 'An outrigger in turquoise water' });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole('img')).toHaveAttribute('data-ready', 'true');
+  await expect(viewer.getByRole('img')).toHaveAttribute('alt', /Bali, Indonesia/);
 });
