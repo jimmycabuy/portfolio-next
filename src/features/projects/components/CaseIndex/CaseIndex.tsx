@@ -64,7 +64,7 @@ export function CaseIndex({ entries }: { entries: readonly CaseIndexEntry[] }) {
     syncHash();
     syncObserver();
 
-    if (linkedSection && window.matchMedia('(max-width: 44rem)').matches) {
+    if (linkedSection) {
       const currentMargin = Number.parseFloat(getComputedStyle(linkedSection).scrollMarginBlockStart);
       const usedFallback = Math.abs(linkedSection.getBoundingClientRect().top - initialMargin) < 2;
       if (usedFallback && Math.abs(currentMargin - initialMargin) >= 2) {
