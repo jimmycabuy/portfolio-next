@@ -62,10 +62,22 @@ describe('portfolio content', () => {
     expect(featured[0]?.links[0]?.href).toBe('https://c2c.decathlon.be/');
     expect(featured[1]?.links).toHaveLength(4);
   });
-  it('includes all 92 photos with upright full frames and device-specific crops', () => {
-    expect(gallery).toHaveLength(92);
-    expect(gallery.map((x) => x.name)).toEqual(sources.map((x) => x.name));
+  it('features both studio series without dropping archive photos or their crops', () => {
+    const archiveNames = new Set(sources.map((photo) => photo.name));
+    const featured = gallery.filter((photo) => !archiveNames.has(photo.name));
+    const archive = gallery.filter((photo) => archiveNames.has(photo.name));
+    expect(gallery).toHaveLength(110);
+    expect(featured.filter((photo) => photo.country === 'Kenya')).toHaveLength(8);
+    expect(featured.filter((photo) => photo.country === 'Bali, Indonesia')).toHaveLength(10);
+    for (let start = 0; start < 100; start += 20) {
+      const countries = gallery.slice(start, start + 20).map((photo) => photo.country);
+      expect(countries).toContain('Kenya');
+      expect(countries).toContain('Bali, Indonesia');
+    }
+    expect(archive.map((x) => x.name)).toEqual(sources.map((x) => x.name));
+    expect(new Set(gallery.map((photo) => photo.name)).size).toBe(gallery.length);
     for (const x of gallery) {
+      expect(new Set([x.image.src, x.thumbnail.src, x.landscapeThumbnail.src]).size).toBe(3);
       for (const m of [x.image, x.landscapeThumbnail, x.thumbnail])
         expect(publicFile(m.src), m.src).toBe(true);
       expect(x.landscapeThumbnail.width / x.landscapeThumbnail.height).toBeCloseTo(1.5, 2);

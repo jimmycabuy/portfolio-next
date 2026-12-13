@@ -26,6 +26,7 @@ export function PhotoTile({ photo, index, buttonRef, onOpen }: PhotoTileProps) {
         ref={buttonRef}
         onClick={(event) => onOpen(index, event.currentTarget)}
         aria-haspopup="dialog"
+        data-photo-name={photo.name}
       >
         <picture className={styles.galleryTile}>
           <source media="(max-width: 700px)" srcSet={mobile.srcSet ?? mobile.src} sizes="47vw" />
