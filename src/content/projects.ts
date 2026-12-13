@@ -79,7 +79,7 @@ export const projects: readonly Project[] = [
         id: 'locker',
         title: 'Locker',
         description:
-          'I also contributed to Locker. Sellers choose an item from their past Decathlon purchases, see a suggested price range, and open a shorter form that reuses Decathlon product information. They still describe the item’s actual condition and set their own price.',
+          'I also contributed to Locker, which lets sellers resell past Decathlon purchases through Quick Resale. Because Decathlon already knows the product, its category and parcel size are included automatically when the listing is published. Sellers are never asked for those fields. They still select the item’s current condition and set their own price.',
       },
     ],
     media: [

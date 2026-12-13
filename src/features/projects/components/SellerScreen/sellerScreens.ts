@@ -91,7 +91,7 @@ const sellerScreens: Partial<Record<InternalPath, SellerScreenData>> = {
         id: 'catalogue',
         label: 'Reuse catalogue details',
         detail:
-          'A catalogue photo is included and the product title comes prefilled. Unlike the four-step route, sellers start from a known product in a single modal.',
+          'The catalogue photo and product title carry over. Category and parcel size are sent automatically on publish, so neither needs a field in the form.',
         x: 53,
         y: 13,
       },
