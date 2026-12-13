@@ -96,23 +96,18 @@ function CaseChapter({
       tabIndex={-1}
       aria-labelledby={`${titleId}-heading`}
     >
-      <div className={caseStyles.chapterRule} aria-hidden="true">
-        {index}
-      </div>
-      <EditorialReveal className={caseStyles.heading}>
-        <CaseSectionHeader id={`${titleId}-heading`} index={index} title={chapter.title} chapter />
-        <div>
-          <p>{chapter.description}</p>
-          {chapter.links?.length ? (
-            <div className={editorialStyles.linkGroup}>
-              {chapter.links.map(({ href, label }) => (
-                <TextLink href={href} key={href}>
-                  {label}
-                </TextLink>
-              ))}
-            </div>
-          ) : null}
-        </div>
+      <CaseSectionHeader id={`${titleId}-heading`} index={index} title={chapter.title} />
+      <EditorialReveal className={caseStyles.intro}>
+        <p>{chapter.description}</p>
+        {chapter.links?.length ? (
+          <div className={editorialStyles.linkGroup}>
+            {chapter.links.map(({ href, label }) => (
+              <TextLink href={href} key={href}>
+                {label}
+              </TextLink>
+            ))}
+          </div>
+        ) : null}
       </EditorialReveal>
       {illustrations.length > 0 && (
         <div

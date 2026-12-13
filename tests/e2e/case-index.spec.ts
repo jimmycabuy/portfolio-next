@@ -100,8 +100,7 @@ const indexedProjects = [
 ];
 
 for (const project of indexedProjects) {
-  test(`aligns the mobile section divider with the index for ${project}`, async ({ isMobile, page }) => {
-    test.skip(!isMobile, 'Mobile anchor alignment only');
+  test(`aligns the section divider with the index for ${project}`, async ({ isMobile, page }) => {
     await page.goto(`/projects/${project}`);
     const index = page.getByRole('navigation', { name: 'On this page' });
     const links = await index.getByRole('link').all();
@@ -117,7 +116,8 @@ for (const project of indexedProjects) {
     for (const link of [...links, links[0]!]) {
       const hash = (await link.getAttribute('href'))!;
       const title = await link.innerText();
-      await link.tap();
+      if (isMobile) await link.tap();
+      else await link.click();
       await expect(page).toHaveURL(new RegExp(`${hash}$`));
       await expect(link).toHaveAttribute('aria-current', 'location');
 
