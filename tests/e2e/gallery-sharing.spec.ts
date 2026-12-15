@@ -24,9 +24,12 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
   await expect(viewer.getByText('Link copied.', { exact: true })).toBeVisible();
 
   const copied = await page.locator('html').getAttribute('data-clipboard');
-  expect(copied).toBe(new URL(`/gallery#photo=${second.slug}`, page.url()).href);
+  expect(copied).toBe(new URL(`/gallery/photo/${second.slug}`, page.url()).href);
   const shared = await context.newPage();
   await shared.goto(copied!);
+  await expect(shared.getByRole('heading', { level: 1, name: second.title, exact: true })).toBeVisible();
+  await expect(shared.getByRole('main').getByRole('img')).toBeVisible();
+  await shared.getByRole('link', { name: 'View in gallery', exact: true }).click();
   await expect(shared.getByRole('dialog', { name: second.title, exact: true })).toBeVisible();
   await shared.getByRole('button', { name: 'Close', exact: true }).click();
   const sharedTile = shared.locator(`[data-photo-name="${second.slug}"]`);
@@ -47,7 +50,9 @@ test('opens photos beyond the initial grid and offers a manual clipboard fallbac
   await expect(page.getByTestId('photo-grid').locator('li')).toHaveCount(20);
   await viewer.getByRole('button', { name: 'Copy photo link' }).click();
   await expect(viewer.getByText('Select the link to copy it.', { exact: true })).toBeVisible();
-  await expect(viewer.getByRole('textbox', { name: 'Photo link' })).toHaveValue(page.url());
+  await expect(viewer.getByRole('textbox', { name: 'Photo link' })).toHaveValue(
+    new URL('/gallery/photo/zabriski', page.url()).href,
+  );
 
   await viewer.getByRole('button', { name: 'Close', exact: true }).click();
   const linkedTile = page.locator('[data-photo-name="zabriski"]');
