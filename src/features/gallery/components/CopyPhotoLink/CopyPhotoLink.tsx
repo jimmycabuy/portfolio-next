@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { photoShareUrl } from '../../photoLink';
+import { photoSharePath } from '../../photoLink';
 import styles from './CopyPhotoLink.module.css';
 
 type CopyResult = { name: string; url: string; copied: boolean };
@@ -9,7 +9,7 @@ export function CopyPhotoLink({ name }: { name: string }) {
   const current = result?.name === name ? result : null;
 
   async function copy() {
-    const url = photoShareUrl(window.location, name);
+    const url = new URL(photoSharePath(name), window.location.origin).href;
     try {
       await navigator.clipboard.writeText(url);
       setResult({ name, url, copied: true });

@@ -64,26 +64,49 @@ test('keeps the desktop navigation line aligned across routes and after resize',
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/projects');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  const marker = nav.getByTestId('desktop-nav-marker');
+  const marker = (name: string) => nav.getByRole('link', { name, exact: true });
+  const underline = (name: string) =>
+    marker(name).evaluate((link) => {
+      const style = getComputedStyle(link, '::after');
+      return {
+        fullWidth: new DOMMatrix(style.transform).a === 1,
+        color: style.backgroundColor,
+        inset: [style.left, style.right],
+        transitionDuration: style.transitionDuration,
+      };
+    });
   const assertMarker = async (label: string) => {
-    const link = nav.getByRole('link', { name: label, exact: true });
-    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(marker(label)).toHaveAttribute('aria-current', 'page');
     await expect
-      .poll(async () => {
-        const line = await marker.boundingBox();
-        const text = await link.boundingBox();
-        return line && text
-          ? Math.max(Math.abs(line.x - text.x), Math.abs(line.width - text.width))
-          : Infinity;
-      })
-      .toBeLessThan(1.25);
+      .poll(() => underline(label))
+      .toMatchObject({
+        fullWidth: true,
+        color: 'rgb(217, 58, 50)',
+        inset: ['0px', '0px'],
+      });
   };
   await assertMarker('Work');
-  await nav.getByRole('link', { name: 'About', exact: true }).click();
+  await marker('About').hover();
+  await expect.poll(async () => (await underline('About')).fullWidth).toBe(true);
+  await expect.poll(async () => (await underline('About')).color).toBe('rgb(25, 25, 25)');
+  await marker('About').evaluate((link) => {
+    link.addEventListener('transitionrun', (event) => {
+      if (
+        event instanceof TransitionEvent &&
+        event.pseudoElement === '::after' &&
+        event.propertyName === 'transform'
+      ) {
+        link.setAttribute('data-underline-restarted', '');
+      }
+    });
+  });
+  await marker('About').click();
   await assertMarker('About');
+  await expect(marker('About')).not.toHaveAttribute('data-underline-restarted', '');
   await page.setViewportSize({ width: 900, height: 800 });
   await assertMarker('About');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await nav.getByRole('link', { name: 'Photography', exact: true }).click();
   await assertMarker('Photography');
+  expect(Number.parseFloat((await underline('Photography')).transitionDuration)).toBeLessThan(0.001);
 });

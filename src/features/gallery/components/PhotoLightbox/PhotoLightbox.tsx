@@ -13,7 +13,7 @@ import { flushSync } from 'react-dom';
 import type { GalleryPhoto } from '@/content/gallery';
 import editorialStyles from '@/components/ui/Editorial.module.css';
 import { CopyPhotoLink } from '../CopyPhotoLink/CopyPhotoLink';
-import { photoHash, readPhotoHash } from '../../photoLink';
+import { closePhotoHistoryEntry, photoHash, readPhotoHash } from '../../photoLink';
 import { galleryIndex } from '../../galleryIndex';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { usePhotoSwipe } from '../../usePhotoSwipe';
@@ -211,13 +211,7 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
       }}
       onClose={() => {
         if (dialog.current?.open) return;
-        if (readPhotoHash(window.location.hash) !== null) {
-          window.history.replaceState(
-            window.history.state,
-            '',
-            window.location.pathname + window.location.search,
-          );
-        }
+        closePhotoHistoryEntry();
         backdropStart.current = null;
         resetPointer(stage.current);
         setSelection(null);

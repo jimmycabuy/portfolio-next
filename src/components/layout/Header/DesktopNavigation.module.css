@@ -18,45 +18,28 @@
   }
 }
 
-.navMarker {
-  position: absolute;
-  height: 1px;
-  background: var(--vermilion);
-  left: 0;
-  width: 100px;
-  bottom: 0.51rem;
-  display: none;
-  pointer-events: none;
-  transform-origin: left center;
-  transform: translateX(var(--marker-x, 0px)) scaleX(var(--marker-scale, 0));
-}
-
-.desktopNav[data-marker-ready] .navMarker {
-  display: block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .navMarker {
-    transition: transform var(--motion-medium) var(--motion-ease);
-  }
-}
-
-.desktopNav:not([data-marker-ready]) .navLink[aria-current]::after {
-  background: var(--vermilion);
-  transform: none;
-}
-
 .navLink::after {
   content: '';
   position: absolute;
   height: 1px;
   inset: auto 0 0.51rem;
-  background: var(--ink);
+  background-color: var(--ink);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--motion-medium) var(--motion-ease);
 }
 
-.navLink:not([aria-current]):is(:hover, :focus-visible)::after {
+.navLink:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
+}
+
+.navLink[aria-current]::after {
+  background-color: var(--vermilion);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navLink::after {
+    transition:
+      transform var(--motion-medium) var(--motion-ease),
+      background-color var(--motion-medium) var(--motion-ease);
+  }
 }
