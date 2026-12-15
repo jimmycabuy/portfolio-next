@@ -56,14 +56,14 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
         <h1 className={styles.title}>{place}</h1>
       </header>
       <Image
-        className={portrait ? styles.image : `${styles.image} ${styles.landscape}`}
+        className={portrait ? `${styles.image} ${styles.portrait}` : styles.image}
         src={image.src}
         alt={`${place}, ${country}. Photo by ${profile.name}.`}
         width={image.width}
         height={image.height}
         sizes={
           portrait
-            ? '(max-width: 44rem) 100vw, 540px'
+            ? '(max-width: 44rem) 100vw, (max-width: 84rem) calc(25vw + 33rem), 54rem'
             : '(max-width: 44rem) 100vw, (max-width: 1150px) 90vw, 1040px'
         }
         loading="eager"

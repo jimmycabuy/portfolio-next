@@ -1,4 +1,7 @@
 .photo {
+  --full-bleed-width: 44rem;
+  --photo-gutter: clamp(0px, calc((100vw - var(--full-bleed-width)) / 4), var(--gutter));
+  --photo-bleed: calc(var(--gutter) - var(--photo-gutter));
   max-inline-size: 65rem;
   padding-block: clamp(2.5rem, 7vw, 6rem);
 }
@@ -27,24 +30,18 @@
 
 .image {
   display: block;
-  inline-size: auto;
+  inline-size: calc(100% + var(--photo-bleed) * 2);
   block-size: auto;
-  max-inline-size: 100%;
-  max-block-size: 74svh;
+  max-inline-size: none;
+  margin-inline-start: calc(-1 * var(--photo-bleed));
 }
 
-.landscape {
-  inline-size: 100%;
-  max-block-size: none;
-}
-
-@media (max-width: 44rem) {
-  .image {
-    max-block-size: none;
-    inline-size: calc(100% + var(--gutter) * 2);
-    max-inline-size: none;
-    margin-inline: calc(-1 * var(--gutter));
-  }
+.portrait {
+  max-inline-size: clamp(
+    var(--full-bleed-width),
+    calc(var(--full-bleed-width) + (100vw - var(--full-bleed-width)) / 4),
+    54rem
+  );
 }
 
 .galleryLink {

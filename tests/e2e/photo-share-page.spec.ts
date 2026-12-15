@@ -54,3 +54,29 @@ for (const [slug, height] of [
     await expect(page.getByRole('link', { name: 'View in gallery' })).toBeVisible();
   });
 }
+
+test('resizes a portrait with the window instead of capping it to the viewport height', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/gallery/photo/archi');
+  const portrait = page.getByRole('main').getByRole('img');
+  const readWidth = async () => {
+    await expect(portrait).toBeVisible();
+    const bounds = (await portrait.boundingBox())!;
+    expect(bounds.height / bounds.width).toBeCloseTo(1.5, 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      page.viewportSize()?.width,
+    );
+    return bounds.width;
+  };
+
+  const wide = await readWidth();
+  expect(wide).toBeGreaterThan(800);
+  await page.setViewportSize({ width: 900, height: 800 });
+  expect(await readWidth()).toBeLessThan(wide - 80);
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await readWidth()).toBeCloseTo(390, 0);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  expect(await readWidth()).toBeCloseTo(wide, 0);
+});
