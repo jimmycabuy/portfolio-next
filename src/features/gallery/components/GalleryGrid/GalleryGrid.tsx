@@ -1,7 +1,7 @@
 'use client';
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { GalleryPhoto } from '@/content/gallery';
-import { readPhotoHash } from '../../photoLink';
+import { openPhotoHistoryEntry, readPhotoHash } from '../../photoLink';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { PhotoLightbox, type PhotoLightboxHandle } from '../PhotoLightbox/PhotoLightbox';
 import { PhotoTile, revealThumbnail } from '../PhotoTile/PhotoTile';
@@ -64,9 +64,15 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   const viewer = useRef<PhotoLightboxHandle>(null);
   const more = useRef<HTMLButtonElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const open = useCallback((index: number, trigger: HTMLButtonElement) => {
-    viewer.current?.open(index, trigger);
-  }, []);
+  const open = useCallback(
+    (index: number, trigger: HTMLButtonElement) => {
+      const photo = items[index];
+      if (!photo || !viewer.current) return;
+      openPhotoHistoryEntry(photo.name);
+      viewer.current.open(index, trigger);
+    },
+    [items],
+  );
 
   useEffect(() => {
     let frame = 0;

@@ -33,3 +33,24 @@ test('serves distinct photo previews and the photograph without JavaScript', asy
   const missing = await page.goto('/gallery/photo/does-not-exist');
   expect(missing?.status()).toBe(404);
 });
+
+for (const [slug, height] of [
+  ['archi-palm', 260],
+  ['archi', 585],
+] as const) {
+  test(`gives ${slug} the full phone width without cropping`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/gallery/photo/${slug}`);
+    const photo = page.getByRole('main').getByRole('img');
+    await expect(photo).toBeVisible();
+    expect(
+      await photo.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth)),
+    ).toBeGreaterThan(0);
+    const bounds = await photo.boundingBox();
+    expect(bounds?.x).toBeCloseTo(0);
+    expect(bounds?.width).toBeCloseTo(390);
+    expect(bounds?.height).toBeCloseTo(height, 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await expect(page.getByRole('link', { name: 'View in gallery' })).toBeVisible();
+  });
+}

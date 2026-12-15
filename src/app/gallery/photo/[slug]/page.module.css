@@ -33,6 +33,20 @@
   max-block-size: 74svh;
 }
 
+.landscape {
+  inline-size: 100%;
+  max-block-size: none;
+}
+
+@media (max-width: 44rem) {
+  .image {
+    max-block-size: none;
+    inline-size: calc(100% + var(--gutter) * 2);
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
+
 .galleryLink {
   display: inline-flex;
   min-block-size: 2.75rem;

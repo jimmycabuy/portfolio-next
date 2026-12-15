@@ -19,12 +19,24 @@ test('copies the current photo URL and opens that exact photo in a fresh tab', a
   const second = await visiblePhoto(page, 1);
   await first.button.click();
   const viewer = page.getByRole('dialog');
+  await expect(page).toHaveURL(`/gallery?source=example#photo=${first.slug}`);
   await viewer.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page).toHaveURL(`/gallery?source=example#photo=${second.slug}`);
   await viewer.getByRole('button', { name: 'Copy photo link' }).click();
   await expect(viewer.getByText('Link copied.', { exact: true })).toBeVisible();
 
   const copied = await page.locator('html').getAttribute('data-clipboard');
   expect(copied).toBe(new URL(`/gallery/photo/${second.slug}`, page.url()).href);
+  await page.goBack();
+  await expect(page).toHaveURL('/gallery?source=example');
+  await expect(viewer).not.toBeVisible();
+  await expect(first.button).toBeFocused();
+  await page.goForward();
+  await expect(viewer).toHaveAccessibleName(second.title);
+  await viewer.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page).toHaveURL('/gallery?source=example');
+  await expect(viewer).not.toBeVisible();
+
   const shared = await context.newPage();
   await shared.goto(copied!);
   await expect(shared.getByRole('heading', { level: 1, name: second.title, exact: true })).toBeVisible();
