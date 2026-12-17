@@ -307,10 +307,20 @@ test('dismisses the lightbox by clicking or tapping the backdrop without catchin
   await page.goto('/gallery');
   const first = page.getByTestId('photo-grid').getByRole('button').first();
   const dialog = page.getByRole('dialog');
-  if (isMobile) await first.tap();
-  else await first.click();
+  const thumbnail = first.locator('img');
+  await expect(thumbnail).toHaveCSS('pointer-events', 'none');
+  await thumbnail.scrollIntoViewIfNeeded();
+  const thumbnailBox = (await thumbnail.boundingBox())!;
+  const center = {
+    x: thumbnailBox.x + thumbnailBox.width / 2,
+    y: thumbnailBox.y + thumbnailBox.height / 2,
+  };
+  if (isMobile) await page.touchscreen.tap(center.x, center.y);
+  else await page.mouse.click(center.x, center.y);
   const frame = dialog.getByTestId('lightbox-photo');
-  await expect(frame.locator('img[data-active]')).toHaveAttribute('data-ready', 'true');
+  const activeImage = frame.locator('img[data-active]');
+  await expect(activeImage).toHaveAttribute('data-ready', 'true');
+  await expect(activeImage).toHaveCSS('pointer-events', 'none');
   if (isMobile) await frame.tap();
   else await frame.click();
   await expect(dialog).toBeVisible();

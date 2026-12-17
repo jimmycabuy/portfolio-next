@@ -1,6 +1,7 @@
 import { getImageProps } from 'next/image';
 import type { Ref } from 'react';
 import type { GalleryPhoto } from '@/content/gallery';
+import photoStyles from '@/features/gallery/GalleryPhoto.module.css';
 import styles from './PhotoTile.module.css';
 
 type PhotoTileProps = Readonly<{
@@ -30,7 +31,13 @@ export function PhotoTile({ photo, index, buttonRef, onOpen }: PhotoTileProps) {
       >
         <picture className={styles.galleryTile}>
           <source media="(max-width: 700px)" srcSet={mobile.srcSet ?? mobile.src} sizes="47vw" />
-          <img {...desktop} alt="" onLoad={(event) => revealThumbnail(event.currentTarget)} />
+          <img
+            {...desktop}
+            alt=""
+            className={photoStyles.image}
+            draggable={false}
+            onLoad={(event) => revealThumbnail(event.currentTarget)}
+          />
         </picture>
         <span className={styles.galleryLabel}>
           <strong>{photo.place}</strong>
