@@ -43,6 +43,7 @@ for (const [slug, height] of [
     await page.goto(`/gallery/photo/${slug}`);
     const photo = page.getByRole('main').getByRole('img');
     await expect(photo).toBeVisible();
+    await expect(photo).toHaveCSS('pointer-events', 'none');
     expect(
       await photo.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth)),
     ).toBeGreaterThan(0);

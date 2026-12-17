@@ -19,6 +19,7 @@ test('crops Escape horizontally and Skatepark vertically with independent positi
 
   await expect(image).toHaveAttribute('src', /escape\.webp/);
   await expect(image).toBeInViewport();
+  await expect(image).toHaveCSS('pointer-events', 'none');
   await expect(mobile).toHaveAttribute('aria-pressed', 'true');
   await expect(slider).toHaveValue('52');
   await slider.press('Home');

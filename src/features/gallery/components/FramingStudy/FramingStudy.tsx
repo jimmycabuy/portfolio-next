@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Media } from '@/components/ui/Media/Media';
 import type { GalleryPhoto } from '@/content/gallery';
 import { framingGeometry } from './framingGeometry';
+import photoStyles from '@/features/gallery/GalleryPhoto.module.css';
 import styles from './FramingStudy.module.css';
 
 type Format = 'wide' | 'portrait';
@@ -54,7 +55,7 @@ export function FramingStudy({ photos }: { photos: Record<Format, GalleryPhoto> 
               image={photo.image}
               alt={preset.alt}
               sizes="(max-width: 704px) 90vw, (max-width: 1600px) 56vw, 56rem"
-              className={styles.photo}
+              className={`${styles.photo} ${photoStyles.image}`}
             />
           </div>
           {view === 'guide' && (

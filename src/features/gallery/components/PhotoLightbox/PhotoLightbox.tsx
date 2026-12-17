@@ -17,6 +17,7 @@ import { closePhotoHistoryEntry, photoHash, readPhotoHash } from '../../photoLin
 import { galleryIndex } from '../../galleryIndex';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import { usePhotoSwipe } from '../../usePhotoSwipe';
+import photoStyles from '@/features/gallery/GalleryPhoto.module.css';
 import styles from './PhotoLightbox.module.css';
 
 function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
@@ -247,6 +248,7 @@ export function PhotoLightbox({ items, ref }: PhotoLightboxProps) {
               data-ready={selection.status.get(index) === 'ready' || undefined}
               loading="eager"
               fetchPriority={active ? 'high' : 'low'}
+              className={photoStyles.image}
               draggable={false}
               onLoad={() => settleFrame(index, 'ready')}
               onError={() => settleFrame(index, 'failed')}

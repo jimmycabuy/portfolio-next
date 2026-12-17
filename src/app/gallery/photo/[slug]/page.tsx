@@ -6,6 +6,7 @@ import { gallery } from '@/content/gallery';
 import { profile } from '@/content/profile';
 import { photoGalleryPath, photoSharePath } from '@/features/gallery/photoLink';
 import { isPreview, pageMetadata } from '@/lib/site';
+import photoStyles from '@/features/gallery/GalleryPhoto.module.css';
 import styles from './page.module.css';
 
 type PhotoPageProps = Readonly<{ params: Promise<{ slug: string }> }>;
@@ -56,7 +57,8 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
         <h1 className={styles.title}>{place}</h1>
       </header>
       <Image
-        className={portrait ? `${styles.image} ${styles.portrait}` : styles.image}
+        className={`${photoStyles.image} ${styles.image}${portrait ? ` ${styles.portrait}` : ''}`}
+        draggable={false}
         src={image.src}
         alt={`${place}, ${country}. Photo by ${profile.name}.`}
         width={image.width}

@@ -7,9 +7,9 @@ type Point = { x: number; y: number };
 
 const supportQuery =
   '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)';
-const nativeTargets =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), iframe, video, dialog[open]';
-const interactiveTargets = 'a[href], button:not([disabled]), [role="button"], summary';
+const rangeTarget = 'input[type="range"]:enabled';
+const nativeTargets = `input:not(${rangeTarget}), textarea, select, [contenteditable]:not([contenteditable="false"]), iframe, video`;
+const interactiveTargets = `a[href], button:enabled, [role="button"], summary, ${rangeTarget}`;
 const settleDistance = 0.35;
 const followTime = 58;
 
@@ -33,6 +33,27 @@ export function DesktopCursor() {
     let active = false;
     let interactive = false;
     let watching = false;
+    let modal: Element | null = null;
+    const supportsPopover = typeof layer.showPopover === 'function';
+    const mutations = new MutationObserver((records) => {
+      if (!records.some(({ target }) => target instanceof HTMLDialogElement)) return;
+      placeLayer(document.querySelector('dialog:modal'));
+      if (next) track(document.elementFromPoint(next.x, next.y), next);
+    });
+
+    function placeLayer(nextModal: Element | null) {
+      if (modal === nextModal) return;
+      modal = nextModal;
+      if (!supportsPopover) return;
+      if (layer!.hasAttribute('popover')) {
+        layer!.hidePopover();
+        layer!.removeAttribute('popover');
+      }
+      if (modal) {
+        layer!.setAttribute('popover', 'manual');
+        layer!.showPopover();
+      }
+    }
 
     function hide() {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -69,9 +90,8 @@ export function DesktopCursor() {
       if (!settled) frame = requestAnimationFrame(draw);
     }
 
-    function move(event: PointerEvent) {
-      const target = event.target instanceof Element ? event.target : null;
-      if (event.pointerType !== 'mouse' || !target || target.closest(nativeTargets)) {
+    function track(target: Element | null, position: Point) {
+      if ((!supportsPopover && modal) || !target || target.closest(nativeTargets)) {
         hide();
         return;
       }
@@ -81,9 +101,20 @@ export function DesktopCursor() {
         interactive = overControl;
         layer!.toggleAttribute('data-interactive', interactive);
       }
-      next = { x: event.clientX, y: event.clientY };
+      next = position;
       trail ??= { ...next };
       if (frame === null) frame = requestAnimationFrame(draw);
+    }
+
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') {
+        hide();
+        return;
+      }
+
+      const target = event.target instanceof Element ? event.target : null;
+      placeLayer(target?.closest('dialog:modal') ?? null);
+      track(target, { x: event.clientX, y: event.clientY });
     }
 
     function leave(event: PointerEvent) {
@@ -99,6 +130,8 @@ export function DesktopCursor() {
       document.removeEventListener('keydown', hide);
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('blur', hide);
+      mutations.disconnect();
+      placeLayer(null);
       hide();
     }
 
@@ -109,6 +142,8 @@ export function DesktopCursor() {
       }
       if (watching) return;
       watching = true;
+      mutations.observe(document.body, { subtree: true, attributeFilter: ['open'] });
+      placeLayer(document.querySelector('dialog:modal'));
       document.addEventListener('pointermove', move, { passive: true });
       document.addEventListener('pointerout', leave, { passive: true });
       document.addEventListener('pointercancel', hide, { passive: true });
