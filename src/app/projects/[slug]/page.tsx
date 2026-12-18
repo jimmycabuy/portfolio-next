@@ -27,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const p = getProject((await params).slug);
   if (!p) notFound();
-  return pageMetadata(p.title, p.intro, `/projects/${p.slug}`, p.cover ? [p.cover.src] : undefined);
+  return pageMetadata(p.title, p.intro, `/projects/${p.slug}`, p.cover);
 }
 function Screens({
   items,
