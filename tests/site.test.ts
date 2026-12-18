@@ -11,9 +11,27 @@ describe('portfolio metadata', () => {
     expect(() => canonicalOrigin('mailto:jimmy@example.com')).toThrow();
   });
 
-  it('gives each page a canonical path, matching Open Graph URL and image', () => {
-    const meta = pageMetadata('Work', 'Projects and case studies', '/projects', ['/work.webp']);
+  it('uses the project cover in both share formats without changing the canonical path', () => {
+    const meta = pageMetadata('Work', 'Projects and case studies', '/projects', {
+      src: '/work.webp',
+      width: 1200,
+      height: 630,
+      alt: 'Work project cover',
+    });
     expect(meta.alternates?.canonical).toBe('/projects');
-    expect(meta.openGraph).toMatchObject({ url: '/projects', images: ['/work.webp'] });
+    expect(meta.openGraph).toMatchObject({
+      url: '/projects',
+      images: [{ url: '/work.webp', width: 1200, height: 630, alt: 'Work project cover' }],
+    });
+    expect(meta.twitter).toMatchObject({
+      card: 'summary_large_image',
+      images: [{ url: '/work.webp', alt: 'Work project cover' }],
+    });
+  });
+
+  it('retains the default portfolio share artwork when no cover is provided', () => {
+    const meta = pageMetadata('Work', 'Projects and case studies', '/projects');
+    expect(meta.openGraph).toMatchObject({ images: ['/social.png'] });
+    expect(meta.twitter).toBeUndefined();
   });
 });
